@@ -1,0 +1,31 @@
+<div id="pauseOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div id="pausePanel">
+    <h1 id="pauseTitle">PAUSED</h1>
+    <div id="pauseMainView">
+      <p id="pauseControls"></p>
+      <div id="pauseButtons">
+        <button id="resumeBtn">Resume</button>
+        <button id="restartLevelBtn">Restart Level</button>
+        <button id="pauseSettingsBtn">Settings</button>
+        <button id="pauseHelpBtn">Help</button>
+        <button id="quitToMenuBtn">Quit to Menu</button>
+      </div>
+      <p class="pauseHint" id="pauseHint">Press P or Esc to resume</p>
+    </div>
+    <div id="pauseRestartConfirm" class="hidden">
+      <p>Restart this level? Progress in this attempt (score, cores, bricks) will be rolled back.</p>
+      <div id="pauseQuitButtons2" class="pauseConfirmButtons">
+        <button id="confirmRestartBtn">Restart Level</button>
+        <button id="cancelRestartBtn">Cancel</button>
+      </div>
+    </div>
+    <div id="pauseQuitConfirm" class="hidden">
+      <p>Quit to menu? Your current run (score, lives, and level progress) will be lost.</p>
+      <div id="pauseQuitButtons">
+        <button id="confirmQuitBtn">Quit Anyway</button>
+        <button id="cancelQuitBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+

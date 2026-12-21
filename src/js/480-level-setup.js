@@ -1,0 +1,302 @@
+  // ---------- Level setup ----------
+  let levelTime = 0; // seconds elapsed in the current level, drives mover-brick motion
+  let levelStartSnapshot = null; // score/cores/ammo/meter at level start, restored by Restart Level
+  function freshLevelStats(startScore) {
+    return {
+      impedimentsSpawned: 0, impedimentsCaught: 0, startScore: startScore || 0, startTime: 0,
+      basePoints: 0, comboTiers: { 3: { count: 0, points: 0 }, 4: { count: 0, points: 0 }, 5: { count: 0, points: 0 } },
+      lifeLostThisLevel: false
+    };
+  }
+  let levelStats = freshLevelStats(0);
+  // Whole-run stats (reset once per startGame(), not per level) — power the end-of-run summary.
+  let runStats = { startTime: 0, bricksBroken: 0, peakCombo: 0, levelsCleared: 0 };
+
+  // FUN: boss brick nicknames — flavor names for the recurring every-5th-level boss brick,
+  // giving it a bit of personality beyond just "the elevated-HP Metal brick."
+  const BOSS_NICKNAMES = [
+    'Rustbucket', 'The Anvil', 'Iron Duke', 'Old Ironsides', 'The Crusher',
+    'Warlord', 'The Bulwark', 'Ironclad', 'The Juggernaut', 'Steel Baron'
+  ];
+  function buildLevel(n) {
+    sceneMode = 'breakout';
+    bricks = [];
+    levelTime = 0;
+    levelStats = freshLevelStats(score);
+    levelStats.startTime = performance.now();
+    levelStartSnapshot = { score, cores, specialMeter, weaponAmmo: { ...weaponAmmo } };
+    const rng = levelRng(n);
+    const extraRows = Math.min(2, Math.floor((n - 1) / 2));
+    const rows = BRICK_ROWS + extraRows;
+    const iceFraction = DIFFICULTY_PRESETS[difficulty].impedimentChance * 0.6;
+    // Every 5th level uses a deliberate pictorial "boss" layout instead of the usual
+    // procedural pattern cycle — buildLevel always settles on 7 rows once n >= 5, which is
+    // exactly what BOSS_PATTERN_ROWS is authored for.
+    const isBossLevel = n % 5 === 0 && rows === 7;
+    // sectorCard.boss reuses isBossLevel directly rather than re-deriving `n % 5 === 0` a
+    // second time — the two conditions happen to always agree in practice (n % 5 === 0
+    // implies n >= 5, which always makes rows === 7 too), but there's no reason to keep two
+    // separately-written expressions for the same fact.
+    sectorCard = { level: n, life: 1.6, maxLife: 1.6, boss: isBossLevel };
+    const grid = isBossLevel ? bossBrickGrid() : brickGrid(rows, BRICK_COLS, n);
+    // grid2d mirrors `bricks` by row/col (rather than pixel x/y) purely so repairBrickLayout
+    // below can walk grid adjacency — it's discarded once repair finishes.
+    const grid2d = Array.from({ length: rows }, () => new Array(BRICK_COLS).fill(null));
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < BRICK_COLS; c++) {
+        if (!grid[r][c]) continue;
+        const baseHp = 1 + Math.floor(r / 2) + (n > 3 ? Math.floor(rng() * 2) : 0);
+        const type = pickBrickType(rng, n);
+        let hp = baseHp;
+        if (type === 'metal') hp = baseHp + 3;
+        if (type === 'gold') hp = 1;
+        if (type === 'wall') hp = Infinity;
+        const isFrozen = type === 'normal' && rng() < iceFraction;
+        const brick = {
+          x: BRICK_LEFT + c * (BRICK_W + BRICK_GAP),
+          y: BRICK_TOP + r * (BRICK_H + BRICK_GAP),
+          w: BRICK_W, h: BRICK_H,
+          hp, maxHp: hp,
+          alive: true,
+          type,
+          baseHp, // the row-based hp a 'normal' brick here would have — kept around (unused by
+                  // gameplay) so repairBrickLayout can recover/assign a tier-consistent hp for
+                  // this cell even if its type gets overridden away from 'normal' above
+          frozen: isFrozen,
+          wasFrozen: isFrozen, // stays true even after the ice cracks off — keeps a themed edge (better odds of a freeze-hazard drop) for the rest of the brick's life
+          hitCooldown: 0, // brief post-hit grace period so a single continuous overlap
+                          // (e.g. a phase ball crossing the brick over several frames)
+                          // can't register as several hits in one pass
+          moveOrigin: 0, moveRange: 0, moveSpeed: 0, movePhase: 0,
+          crackSeed: Math.floor(rng() * 10), // fixed at creation so a Mover brick's crack
+                                             // pattern doesn't wobble every frame (it used
+                                             // to be derived from the brick's live x, which
+                                             // changes continuously while it's moving)
+          // Level-start drop-in: staggered by row then column so the grid visibly builds
+          // itself top-to-bottom rather than popping in all at once.
+          spawnDelay: r * 0.05 + c * 0.015,
+          spawnProgress: 0,
+          isBoss: false, bossAttackTimer: 0,
+          glintFlash: 0
+        };
+        bricks.push(brick);
+        grid2d[r][c] = brick;
+      }
+    }
+    // Placement repair (never touches rng — see repairBrickLayout above): de-sandwich bricks
+    // boxed in by Wall on both sides, and grow any under-connected Conductor's same-tier
+    // cluster so its chain zap is guaranteed to actually fire. Runs before the boss-anchor
+    // override just below so a repaired cell there still loses to the fixed boss position.
+    repairBrickLayout(grid2d, rows, BRICK_COLS);
+    for (const b of bricks) {
+      if (b._repaired) {
+        b.hp = b.maxHp = b.baseHp;
+        b.wasFrozen = false; // frozen was already cleared by the repair pass itself
+        delete b._repaired;
+      }
+      delete b._zapTier; // internal-to-repair bookkeeping only, never read afterward
+    }
+    if (isBossLevel) {
+      // Anchor the boss on the brick at the exact horizontal center of the full middle row
+      // of the pictorial layout (row 3, col 4/5 — both always present in BOSS_PATTERN_ROWS).
+      const anchor = bricks.find(b => b.y === BRICK_TOP + 3 * (BRICK_H + BRICK_GAP) && b.x === BRICK_LEFT + 4 * (BRICK_W + BRICK_GAP));
+      if (anchor) {
+        anchor.type = 'metal'; // reuses metal's tankiness, splash-immunity and rendering wholesale
+        anchor.hp = anchor.maxHp = 18 + n;
+        anchor.isBoss = true;
+        anchor.bossAttackTimer = 2.5;
+        // FUN: boss brick nickname — picked off the level's own seeded rng, so replaying the
+        // same level seed always surfaces the same name rather than a fresh random one.
+        anchor.bossNickname = BOSS_NICKNAMES[Math.floor(rng() * BOSS_NICKNAMES.length)];
+        sectorCard.bossNickname = anchor.bossNickname;
+      }
+    }
+    // A couple of bricks drift back and forth once levels get busy enough to notice them
+    if (n >= 5) {
+      const candidates = bricks.filter(b => b.type === 'normal' && !b.frozen);
+      const moverCount = Math.min(2, candidates.length);
+      for (let i = 0; i < moverCount; i++) {
+        const idx = Math.floor(rng() * candidates.length);
+        const b = candidates.splice(idx, 1)[0];
+        if (!b) continue;
+        b.type = 'mover';
+        b.moveOrigin = b.x;
+        b.moveRange = 26;
+        b.moveSpeed = 1.1 + rng() * 0.6;
+        b.movePhase = rng() * Math.PI * 2;
+      }
+    }
+    ball.speed = (BALL_SPEED_BASE + (n - 1) * BALL_SPEED_INCREMENT) * DIFFICULTY_PRESETS[difficulty].ballSpeedMult;
+    capsules = [];
+    // A rocket can still be mid-flight (engine-whoosh loop and all) when a level clears and
+    // the next one builds — stop every in-flight loop here too, or it just keeps hissing into
+    // the next level with nothing left holding a reference to end it.
+    stopAllRocketFlightSfx();
+    projectiles = [];
+    extraBalls = [];
+    ballStatus = { big: 0, small: 0, slow: 0, fast: 0, phase: 0, explosiveCharges: 0 };
+    barrierTimeLeft = 0;
+    resetBall();
+  }
+
+  function resetBall() {
+    ball.launched = false;
+    ball.held = null;
+    ball.holdTimer = 0;
+    ball.x = centerBallX();
+    ball.y = PADDLE_Y - BALL_R - 2;
+    ball.vx = 0; ball.vy = 0;
+    lastPaddleHitKey = null;
+  }
+
+  function startGame(startLevel, isDaily) {
+    level = startLevel || 1; score = 0; lives = 3; cores = 0;
+    dailyChallengeActive = !!isDaily;
+    if (dailyChallengeActive) {
+      // Pin to a fixed difficulty for a fair, identical-for-everyone Daily Challenge —
+      // see the fairness note above dailyChallengeSavedDifficulty's declaration.
+      if (dailyChallengeSavedDifficulty === null) dailyChallengeSavedDifficulty = difficulty;
+      difficulty = DAILY_CHALLENGE_DIFFICULTY;
+      applyDifficultyTheme();
+    } else if (dailyChallengeSavedDifficulty !== null) {
+      difficulty = dailyChallengeSavedDifficulty;
+      dailyChallengeSavedDifficulty = null;
+      applyDifficultyTheme();
+    }
+    upgrades = { paddleWidth: 0, cannonDamage: 0, dropRate: 0, shipSpeed: 0 };
+    extraLivesBought = 0;
+    lastScoreMilestone = 0;
+    lowLifeVignetteTime = 0;
+    bigKillPulseTime = 0;
+    chromaticAberrationTime = 0;
+    meterChainFlashTime = 0;
+    paddleAssistCalloutCount = 0;
+    lowLifePulseTimer = 0;
+    specialMeter = 0;
+    weaponsOwned = { cannon: true, doublecannon: false, rocket: false, field: false };
+    weaponTiers = { cannon: 1, doublecannon: 0, rocket: 0, field: 0 };
+    weaponAmmo = { gun: STARTING_GUN_AMMO, rocket: 0 };
+    runStats = { startTime: performance.now(), bricksBroken: 0, peakCombo: 0, levelsCleared: 0 };
+    ACTIVE_KEYS = gameMode === 'single' ? ['red'] : ['red', 'green'];
+    recomputeUpgradeEffects();
+
+    paddles.red.equippedWeapon = 'cannon';
+    paddles.green.equippedWeapon = 'cannon';
+    paddles.red.fireCooldown = 0;
+    paddles.green.fireCooldown = 0;
+    paddles.red.recoilTimer = 0;
+    paddles.green.recoilTimer = 0;
+    paddles.red.status = freshStatus();
+    paddles.green.status = freshStatus();
+
+    if (gameMode === 'single') {
+      paddles.red.color = '#bcd8ff';
+      paddles.red.glow = 'rgba(188,216,255,0.85)';
+      paddles.red.width = PADDLE_W * SOLO_WIDTH_MULT;
+      paddles.red.x = W / 2 - paddles.red.width / 2;
+    } else {
+      paddles.red.color = '#ff5c6c';
+      paddles.red.glow = 'rgba(255,92,108,0.8)';
+      paddles.red.width = PADDLE_W;
+      paddles.red.x = W * 0.32 - PADDLE_W / 2;
+      paddles.green.width = PADDLE_W;
+      paddles.green.x = W * 0.68 - PADDLE_W / 2;
+    }
+
+    buildLevel(level);
+    state = 'playing';
+    overlay.classList.add('hidden');
+    shopOverlay.classList.add('hidden');
+    leaderboardOverlay.classList.add('hidden');
+    stageTimerEl.classList.add('hidden');
+    combo = 0; comboTimer = 0; comboPopupTimer = 0;
+    comboPopupEl.style.opacity = '0';
+    comboPopupEl.style.transform = 'translate(-50%, -50%) scale(1)';
+    comboTimerBarWrapEl.style.opacity = '0';
+    shake.time = 0;
+
+    if (isTouchDevice) fireGreenBtn.style.display = gameMode === 'single' ? 'none' : '';
+
+    updateHud();
+  }
+
+  function updateHud() {
+    lvlEl.textContent = level;
+    scoreEl.textContent = fmtNum(score);
+    coresEl.textContent = cores;
+    heartsRowEl.textContent = '♥'.repeat(Math.max(0, lives));
+    livesRowEl.setAttribute('aria-label', `Lives: ${Math.max(0, lives)}`);
+    bombIndicatorEl.classList.toggle('hidden', ballStatus.explosiveCharges <= 0);
+    bombCountEl.textContent = ballStatus.explosiveCharges;
+    modeDiffBadgeEl.textContent = `${DIFFICULTY_PRESETS[difficulty].label} · ${gameMode === 'single' ? 'Single' : 'Co-op'}`;
+    // Keep the mobile weapon-swap button's icon in sync with whatever Red currently has
+    // equipped, and dim it when there's nothing else owned yet to switch to — same
+    // "nothing to cycle to" state the keyboard's Q key already denies with a sound cue.
+    if (isTouchDevice) {
+      weaponSwapIconEl.textContent = WEAPON_DEFS[paddles.red.equippedWeapon].icon;
+      const ownedCount = WEAPON_ORDER.filter(w => weaponsOwned[w]).length;
+      weaponSwapBtn.classList.toggle('onlyOne', ownedCount <= 1);
+    }
+    // UX: weapon HUD strip — every owned weapon's icon + remaining ammo, always on screen
+    // during play (not just on touch, and not gated behind opening the shop). Mirrors the
+    // special-meter's own state-gated hide/show just below rather than a separate visibility
+    // rule, since both only make sense while actually playing a level.
+    weaponStripEl.classList.toggle('hidden', state !== 'playing');
+    if (state === 'playing') {
+      weaponStripEl.innerHTML = '';
+      for (const type of WEAPON_ORDER) {
+        if (!weaponsOwned[type]) continue;
+        const def = WEAPON_DEFS[type];
+        const chip = document.createElement('span');
+        chip.className = 'weaponChip';
+        chip.dataset.weapon = type;
+        if (paddles.red.equippedWeapon === type) chip.classList.add('eqRed');
+        if (gameMode === 'coop' && paddles.green.equippedWeapon === type) chip.classList.add('eqGreen');
+        if (weaponEquipFlash.red === type || (gameMode === 'coop' && weaponEquipFlash.green === type)) {
+          chip.classList.add('justEquipped');
+        }
+        // MOBILE: icon and ammo count live in separate spans (rather than one textContent
+        // string) so the landscape media query below can hide just the ammo span and keep
+        // the strip readable as a compact icon-only row instead of hiding the whole strip.
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'wIcon';
+        iconSpan.textContent = def.icon;
+        chip.appendChild(iconSpan);
+        if (def.ammoPool) {
+          const ammoSpan = document.createElement('span');
+          ammoSpan.className = 'wAmmo';
+          ammoSpan.textContent = ' ' + weaponAmmo[def.ammoPool];
+          chip.appendChild(ammoSpan);
+        }
+        chip.title = def.name;
+        weaponStripEl.appendChild(chip);
+      }
+      weaponEquipFlash.red = null;
+      weaponEquipFlash.green = null;
+    }
+    specialMeterWrapEl.classList.toggle('hidden', state !== 'playing');
+    specialMeterBarEl.style.width = (specialMeter / SPECIAL_METER_MAX * 100) + '%';
+    const specialReady = specialMeter >= SPECIAL_METER_MAX;
+    specialMeterWrapEl.classList.toggle('ready', specialReady);
+    // The label used to just say "V" the whole time, whether or not the meter was actually
+    // full — a bare letter that never told you what it does or when it's usable, even less
+    // self-explanatory than intended since "V" alone doesn't read as a key prompt without
+    // context. "SPECIAL" at least names what's filling; swap to an explicit "PRESS V!"
+    // call-to-action right when it becomes actionable, and fire a one-time explainer toast the
+    // first time that ever happens so the effect itself (clears the board) isn't a mystery.
+    specialMeterLabelEl.textContent = specialReady ? 'PRESS V!' : 'SPECIAL';
+    if (specialReady && !specialMeterWasReady) showSpecialMeterTipOnce();
+    specialMeterWasReady = specialReady;
+    // Every 10,000 points, a short ascending chime — checked here since this runs after
+    // essentially every score change, rather than threading a hook through each += site.
+    const milestone = Math.floor(score / 10000);
+    if (milestone > lastScoreMilestone) {
+      lastScoreMilestone = milestone;
+      sfx.scoreMilestone();
+      // A11y: visible/announced equivalent to the audio-only chime above — this was previously
+      // sound-only, so a deaf/hard-of-hearing player (or anyone playing muted) never got any
+      // signal that they'd crossed a milestone.
+      showToast(`${(milestone * 10000).toLocaleString()} points!`, false);
+    }
+  }
+

@@ -1,0 +1,48 @@
+  // ---------- Overlay helper ----------
+  let pendingContinue = null;
+  function showOverlay(title, text, btnLabel, onContinue, showSelectors) {
+    overlay.querySelector('h1').textContent = title;
+    introBlockEl.classList.add('hidden');
+    overlayMessageEl.textContent = text;
+    overlayMessageEl.classList.remove('hidden');
+    levelClearPanelEl.classList.add('hidden');
+    runSummaryEl.classList.add('hidden');
+    startBtn.textContent = btnLabel;
+    scoreEntryEl.classList.add('hidden');
+    menuConfigPanelEl.classList.toggle('hidden', !showSelectors);
+    mainMenuBtn.classList.add('hidden'); // only the game-over screen turns this back on
+    overlay.classList.remove('hidden');
+    pendingContinue = onContinue || startGame;
+  }
+  function showGameOver(title, text) {
+    stopAllRocketFlightSfx();
+    sfx.gameOver();
+    // No mode/difficulty selectors here — this screen is already crowded with the run
+    // summary and (often) a high-score entry form, and changing those mid-flow belongs on
+    // the actual main menu, not bolted onto the death screen. "New Game" (not "Try Again")
+    // because that's literally what it does — starts a fresh run at Sector 1, not a retry
+    // of the level you just died on.
+    showOverlay(title, text, 'New Game', null, false);
+    mainMenuBtn.classList.remove('hidden');
+    rsTimeEl.textContent = formatTime((performance.now() - runStats.startTime) / 1000);
+    rsLevelsEl.textContent = String(runStats.levelsCleared);
+    rsComboEl.textContent = `${runStats.peakCombo}x`;
+    rsBricksEl.textContent = String(runStats.bricksBroken);
+    runSummaryEl.classList.remove('hidden');
+    if (dailyChallengeActive) {
+      // The Daily Challenge leaderboard is small and resets every day, so every run's score
+      // is worth recording — no top-10 gate like the main leaderboard.
+      scoreEntryTextEl.textContent = `Daily Challenge complete! Enter your name for today's leaderboard:`;
+      scoreEntryEl.classList.remove('hidden');
+      initialsInput.value = '';
+      setTimeout(() => initialsInput.focus(), 50);
+    } else if (qualifiesForLeaderboard(score)) {
+      const rank = projectedRank(score);
+      scoreEntryTextEl.textContent = `New high score — #${rank} on the leaderboard! Enter your name:`;
+      scoreEntryEl.classList.remove('hidden');
+      initialsInput.value = '';
+      setTimeout(() => initialsInput.focus(), 50);
+    }
+    renderMenuStats();
+  }
+

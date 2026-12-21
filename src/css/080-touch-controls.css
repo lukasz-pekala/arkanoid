@@ -1,0 +1,116 @@
+  .touchFireBtn.red { left: 18px; background: rgba(255,92,108,0.35); box-shadow: 0 0 18px rgba(255,92,108,0.5); }
+  .touchFireBtn.green { right: 18px; background: rgba(92,255,154,0.35); box-shadow: 0 0 18px rgba(92,255,154,0.5); }
+  .touchFireBtn:active { filter: brightness(1.3); }
+  /* Mobile weapon-switch parity: touch play is always Single mode (Co-op is desktop-only), so
+     the GREEN FIRE slot in the bottom-right corner is always empty on a touchscreen — reuse it
+     for a dedicated weapon-cycle button rather than leaving keyboard-only players (Q key) with
+     the only way to switch a bought weapon. Same footprint/touch-target size as the fire
+     buttons so it's just as easy to hit. */
+  .touchWeaponBtn {
+    position: fixed; right: 18px; bottom: 22px; z-index: 6;
+    width: 74px; height: 74px; border-radius: 50%;
+    border: 2px solid rgba(203,168,255,0.6);
+    background: rgba(139,110,255,0.28); box-shadow: 0 0 18px rgba(139,110,255,0.5);
+    color: #fff; touch-action: none; user-select: none; -webkit-user-select: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  /* Mobile#3: an oversized invisible tap zone around the (visually unchanged, 74px) SWAP
+     button — same trick as .toggleHit elsewhere. SWAP is the one touch control that needs a
+     precise single tap mid-combat rather than being mashed like FIRE, so it's the one worth
+     growing beyond its sibling buttons' footprint without changing how any of them look. */
+  .touchWeaponBtn::before {
+    content: ''; position: absolute; top: -14px; left: -14px; right: -14px; bottom: -14px;
+    border-radius: 50%;
+  }
+  .touchWeaponBtn #weaponSwapIcon { font-size: 22px; line-height: 1; text-shadow: 0 0 6px rgba(0,0,0,0.6); }
+  .touchWeaponBtn #weaponSwapSub { font-size: 10px; font-weight: bold; letter-spacing: 1px; opacity: 0.85; }
+  .touchWeaponBtn:active { filter: brightness(1.3); }
+  .touchWeaponBtn.onlyOne { opacity: 0.45; }
+  /* Hidden during the spaceship stage — weapon switching is a breakout-only mechanic, and the
+     slot would otherwise sit there implying a control that does nothing mid-flight. */
+  .touchWeaponBtn.stageHidden { display: none; }
+  /* Mobile#2: one-handed layout. By default FIRE and SWAP sit in opposite corners — fine with
+     two thumbs, but a player holding the phone one-handed (the other hand busy, or a phone
+     just too big to span) has to stretch across the whole screen to reach both. Tucking the
+     off-side button in next to its neighbor keeps both within one thumb's reach; the paddle
+     slider already spans the width so it's reachable one-handed either way. */
+  body.oneHandedRight .touchFireBtn.red { left: auto; right: 108px; }
+  body.oneHandedLeft .touchWeaponBtn { right: auto; left: 108px; }
+  #touchHint {
+    position: fixed; bottom: 172px; left: 50%; transform: translateX(-50%);
+    color: rgba(255,255,255,0.6); font-size: 12px; pointer-events: none; text-align: center;
+  }
+  /* One-time tip nudging touch players toward fullscreen landscape, where there's room to
+     spread the touch controls out (see the landscape media query below). A real <button> (not
+     a div) so it's keyboard-focusable and has a proper tap/click semantics, min-height 44px for
+     the touch-target minimum. Starts translucent/off-screen and fades in via .show, mirroring
+     the .toast pattern elsewhere. */
+  #rotateHintBanner {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%) translateY(-8px);
+    z-index: 9; max-width: min(92vw, 420px); min-height: 44px;
+    background: rgba(20,12,44,0.94); border: 1px solid rgba(203,168,255,0.6); color: #e8e0ff;
+    font-size: 12.5px; font-weight: 600; padding: 10px 16px; border-radius: 22px; cursor: pointer;
+    box-shadow: 0 0 18px rgba(120,80,255,0.4); opacity: 0; transition: opacity 0.3s, transform 0.3s;
+  }
+  #rotateHintBanner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #rotateHintBanner.hidden { display: none; }
+  /* A dedicated drag strip below the play field for steering the paddle — replaces dragging
+     directly on the canvas, which used to cover the ball/bricks under the player's finger. */
+  #paddleSlider { display: none; position: fixed; left: 50%; bottom: 108px; z-index: 6; transform: translateX(-50%); width: min(620px, 92vw); }
+  #paddleSlider.active { display: block; }
+  #paddleSliderTrack {
+    position: relative; height: 54px; border-radius: 27px; touch-action: none;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(139,110,255,0.35);
+    box-shadow: 0 0 16px rgba(120,80,255,0.25) inset;
+  }
+  #paddleSliderTrack::before {
+    content: 'DRAG TO STEER'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: rgba(203,168,255,0.32); font-size: 11px; letter-spacing: 1.5px; font-weight: 700; pointer-events: none;
+  }
+  #paddleSliderThumb {
+    position: absolute; top: 4px; bottom: 4px; width: 64px; left: 0%; transform: translateX(-50%);
+    border-radius: 20px; pointer-events: none;
+    background: linear-gradient(180deg, #d8ecff, #7fb3ff); box-shadow: 0 0 14px rgba(139,196,255,0.7);
+  }
+  @media (max-width: 640px) {
+    /* The Capsule Guide's bonus/hazard columns and the Collection's achievement/cosmetic columns
+       both fall back to a single stacked column below this width — #capsuleLegendPanel and
+       #collectionPanel are already clamped to 92vw by then, and two columns of icon+text at
+       that width would be too cramped to read. */
+    #capsuleLegendList, .collectionColumns { grid-template-columns: 1fr; }
+    #hud { flex-direction: column; align-items: center; gap: 2px; padding: 6px 8px; font-size: 11px; }
+    /* display:flex is required here, not just flex-wrap/justify-content — without it these two
+       properties are no-ops (this row isn't a flex container otherwise, just a block div of
+       inline spans), so on the narrowest phones (~375px) the un-wrapped content quietly
+       overflowed past both edges and got clipped by html's overflow:hidden instead of wrapping
+       to a second line. */
+    #hud span { margin: 0 6px; }
+    #muteBtn { top: auto; bottom: 22px; left: 50%; right: auto; transform: translateX(27px); }
+    #settingsBtn { top: auto; bottom: 22px; left: 50%; right: auto; transform: translateX(-17px); }
+    #fullscreenBtn { top: auto; bottom: 22px; left: 50%; right: auto; transform: translateX(-61px); }
+    /* Fullscreen/Settings/Mute relocate to a centered row at the very bottom on narrow screens
+       (above) — same three 34px buttons with a 10px gap apiece, just re-centered as a group of
+       three instead of two (was -39/+5, now -61/-17/+27).
+       The special-move meter defaults to that same bottom-center strip (see #specialMeterWrap),
+       so on mobile it has to move clear of that row instead — bumped up above it, and narrowed
+       a touch so it doesn't reach into the touch fire buttons on the smallest phone widths. */
+    #specialMeterWrap { bottom: 60px; width: 130px; }
+    #stageTimer { top: 62px; font-size: 15px; }
+    #comboPopup { font-size: 22px; }
+    #overlay h1, #shopPanel h1, #leaderboardPanel h1 { font-size: 22px; }
+    #overlay p, #overlay p.tagline { font-size: 11.5px; max-width: 94vw; }
+    #overlay { gap: 8px; padding: 10px; }
+    #overlay button { padding: 9px 20px; font-size: 14px; }
+    #shopPanel { padding: 16px 14px; }
+    #shopItems { grid-template-columns: 1fr; }
+    #leaderboardPanel { padding: 18px 16px; }
+    #levelSelectPanel { padding: 14px 12px; max-height: 90vh; }
+    #levelSelectPanel h1 { font-size: 22px; }
+    #levelSelectBody { flex-direction: column; overflow-y: auto; }
+    #levelSelectListHeader { grid-template-columns: 32px 1fr 56px 44px 0; }
+    #levelSelectListHeader .lsColStatus { display: none; }
+    .lsRow { grid-template-columns: 32px 1fr 56px 44px 0; font-size: 11.5px; }
+    .lsRow .lsStatus { display: none; }
+    #levelSelectListWrap { max-height: 40vh; }
+    #levelSelectDetail { min-height: 220px; }
+  }

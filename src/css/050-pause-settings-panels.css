@@ -1,0 +1,115 @@
+  #pausePanel h1 { font-size: 28px; margin: 0 0 12px; color: #cba8ff; text-shadow: 0 0 14px #7a4bff; letter-spacing: 3px; }
+  #pauseControls { font-size: 13px; color: #b8adde; line-height: 1.6; margin: 0 0 20px; white-space: pre-line; }
+  #pauseButtons, #pauseQuitButtons { display: flex; flex-direction: column; gap: 10px; }
+  #pauseButtons button, #pauseQuitButtons button {
+    background: linear-gradient(180deg, var(--accent), var(--accent2)); border: none; color: #fff;
+    padding: 11px 20px; font-size: 15px; border-radius: 8px; cursor: pointer;
+  }
+  #quitToMenuBtn, #cancelQuitBtn { background: linear-gradient(180deg, #55506e, #332f4a) !important; }
+  #pauseButtons button:hover, #pauseQuitButtons button:hover { filter: brightness(1.15); }
+  .pauseHint { font-size: 11px; color: #756a94; margin: 16px 0 0; }
+  #pauseQuitConfirm { display: flex; flex-direction: column; gap: 10px; }
+  #pauseQuitConfirm p { font-size: 13px; color: #ffd3a8; line-height: 1.5; margin: 0 0 4px; }
+  #confirmQuitBtn { background: linear-gradient(180deg, #ff7a6b, #c73f2f) !important; }
+  #settingsOverlay, #brickLegendOverlay, #helpOverlay, #capsuleLegendOverlay, #collectionOverlay, #howToPlayOverlay {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(2,1,8,0.88); z-index: 7;
+  }
+  #settingsPanel, #brickLegendPanel, #helpPanel, #capsuleLegendPanel, #collectionPanel, #howToPlayPanel {
+    width: 400px; max-width: 92vw; max-height: 86vh; overflow-y: auto;
+    background: linear-gradient(180deg, #140c2c, #0a0618);
+    border: 2px solid #5b4a99; border-radius: 12px; padding: 24px 26px;
+    color: #fff; text-align: center; box-shadow: 0 0 40px rgba(120,80,255,0.4);
+  }
+  /* Capsule Guide and Collection lay their contents out as two side-by-side columns (bonuses/
+     hazards, achievements/cosmetics) — wider than the other single-column reference panels so
+     each column still has room to breathe instead of squeezing two lists into 400px. */
+  #capsuleLegendPanel, #collectionPanel { width: 600px; }
+  #settingsPanel h1, #brickLegendPanel h1, #helpPanel h1, #capsuleLegendPanel h1, #collectionPanel h1, #howToPlayPanel h1 { font-size: 24px; margin: 0 0 16px; color: #cba8ff; text-shadow: 0 0 14px #7a4bff; }
+  #helpButtons { display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px; }
+  #helpButtons button {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(139,110,255,0.4); color: #cba8ff;
+    padding: 12px 18px; font-size: 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+  }
+  #helpButtons button:hover { background: rgba(255,255,255,0.12); }
+  /* How to Play — a scannable list of short labeled rows (Objective, Controls, Capsules, ...)
+     instead of one long unbroken paragraph, so a player can find the one thing they're looking
+     for at a glance rather than reading the whole thing every time. */
+  #howToPlayList { text-align: left; margin: 0 0 18px; }
+  .howToPlayRow { padding: 10px 0; border-bottom: 1px solid rgba(139,110,255,0.15); }
+  .howToPlayRow:last-child { border-bottom: none; }
+  .howToPlayRow h2 {
+    font-size: 13px; color: #cba8ff; text-transform: uppercase; letter-spacing: 1px;
+    margin: 0 0 4px; font-weight: normal;
+  }
+  .howToPlayRow p { margin: 0; font-size: 12.5px; line-height: 1.5; color: #cfc7ea; }
+  .settingsRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; text-align: left; font-size: 14px; color: #e8e0ff; }
+  .settingsRow label { cursor: pointer; }
+  .toggleSwitch {
+    appearance: none; -webkit-appearance: none; flex: none; margin: 0; cursor: pointer;
+    width: 40px; height: 23px; border-radius: 999px; position: relative;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(139,110,255,0.35);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .toggleSwitch::before {
+    content: ''; position: absolute; top: 2px; left: 2px; width: 17px; height: 17px;
+    border-radius: 50%; background: #a89cd8; transition: transform 0.2s cubic-bezier(.4,0,.2,1), background 0.2s;
+  }
+  .toggleSwitch:checked { background: linear-gradient(180deg, #9a6bff, #6b3fd7); border-color: #cba8ff; }
+  .toggleSwitch:checked::before { transform: translateX(17px); background: #fff; }
+  .toggleSwitch:hover { filter: brightness(1.15); }
+  /* Touch-target audit: the switch itself is only 40x23 (kept small so it still reads as a
+     compact toggle), which is under the ~44px minimum recommended for touch. Rather than
+     inflating the visual switch, wrap it in a same-sized-or-larger invisible hit area — a
+     <label> with no text content that just contains the input, so tapping anywhere in the
+     44x44 zone toggles it without changing how the row looks. */
+  .toggleHit { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; cursor: pointer; }
+  #volumeSlider, #dragSensitivitySlider { flex: 1; margin: 0 10px; accent-color: #8a5bff; }
+  /* Settings panel tabs (Sound / Graphics / Controls) */
+  #settingsTabs { display: flex; gap: 6px; margin: 0 0 18px; border-bottom: 1px solid rgba(139,110,255,0.25); padding-bottom: 10px; }
+  .settingsTabBtn {
+    flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(139,110,255,0.3); color: #a89cd8;
+    padding: 9px 8px; font-size: 13px; font-weight: 600; border-radius: 7px; cursor: pointer;
+    min-height: 44px;
+  }
+  .settingsTabBtn:hover { background: rgba(255,255,255,0.1); }
+  .settingsTabBtn.active { background: linear-gradient(180deg, #9a6bff, #6b3fd7); border-color: #cba8ff; color: #fff; }
+  .settingsTabPanel.hidden { display: none; }
+  /* GFX: paddle-skin/ball-trail cosmetic pickers are clickable color swatches instead of a
+     dropdown, so choosing a look is a single tap on the actual color rather than reading text
+     labels out of a <select>. */
+  .swatchRow { display: flex; gap: 10px; flex-wrap: wrap; }
+  .swatchBtn {
+    width: 34px; height: 34px; border-radius: 50%; cursor: pointer; flex: none;
+    border: 2px solid rgba(255,255,255,0.25); box-shadow: 0 0 6px rgba(255,255,255,0.1);
+    padding: 0; position: relative;
+  }
+  .swatchBtn:hover { filter: brightness(1.2); }
+  .swatchBtn.active { border-color: #fff; box-shadow: 0 0 0 3px rgba(203,168,255,0.55), 0 0 10px rgba(255,255,255,0.3); }
+  .swatchBtn.active::after {
+    content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,0.8);
+  }
+  /* Controls tab: rebindable keys as label/value pairs rather than combined icon+key text. */
+  .keybindRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; text-align: left; }
+  /* Desktop#1: dual-player rebind groups — a small colored heading separating RED's rows from
+     GREEN's, so it's clear at a glance which paddle each rebind row belongs to. */
+  .keybindGroupLabel { font-size: 12px; font-weight: 700; letter-spacing: 1px; margin: 0 0 10px; text-align: left; }
+  .keybindGroupLabelRed { color: #ff8a97; }
+  .keybindGroupLabelGreen { color: #7fe89a; margin-top: 20px; }
+  .keybindLabel { font-size: 14px; color: #e8e0ff; }
+  .keybindValueBtn, #resetKeybindsBtn {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(139,110,255,0.4); color: #cba8ff;
+    padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer; font-weight: 600;
+    min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .keybindValueBtn.listening { background: rgba(255,179,92,0.25); border-color: #ffb35c; color: #ffe8a8; }
+  .keybindValueBtn:hover, #resetKeybindsBtn:hover { background: rgba(255,255,255,0.12); }
+  #resetKeybindsBtn { width: 100%; margin-top: 4px; }
+  #onscreenPauseBtn {
+    position: fixed; top: 10px; left: 10px; z-index: 20; width: 34px; height: 34px;
+    border-radius: 50%; background: rgba(255,255,255,0.08); border: 1px solid rgba(139,110,255,0.5);
+    color: #cba8ff; font-size: 15px; cursor: pointer;
+  }
+  #onscreenPauseBtn:hover { filter: brightness(1.25); }
+  #onscreenPauseBtn.hidden { display: none; }

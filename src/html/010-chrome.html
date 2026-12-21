@@ -1,0 +1,28 @@
+<button id="fullscreenBtn" title="Enter fullscreen" aria-label="Enter fullscreen">⛶</button>
+<span id="gamepadIndicator" class="hidden" title="Gamepad connected — steering RED" aria-label="Gamepad connected, steering RED">🎮</span>
+<button id="settingsBtn" title="Settings" aria-label="Settings">⚙</button>
+<button id="muteBtn" title="Mute sound" aria-label="Mute sound">♪</button>
+<button id="onscreenPauseBtn" title="Pause" aria-label="Pause" class="hidden">❚❚</button>
+<div id="toastContainer" aria-live="polite"></div>
+<div id="resumeCountdown" class="hidden" aria-live="assertive"></div>
+<div id="wrap">
+  <div id="hud">
+    <div>
+      <span>Level: <b id="lvl">1</b></span><span id="modeDiffBadge"></span>
+      <span>Score: <b id="score">0</b></span>
+      <span>Cores: <b id="cores">0</b></span>
+      <span id="livesRow" aria-label="Lives: 3">Lives: <b id="heartsRow" aria-hidden="true">♥♥♥</b></span>
+      <span id="bombIndicator" class="hidden">💣 <b id="bombCount">0</b></span>
+    </div>
+  </div>
+  <div id="stageTimer" class="hidden"></div>
+  <div id="comboPopup"></div>
+  <div id="comboTimerBarWrap"><div id="comboTimerBar"></div></div>
+  <div id="specialMeterWrap" class="hidden" title="Special meter — fills from combo kills, press V when full" role="status" aria-label="Special meter — fills from combo kills, press V when full">
+    <div id="specialMeterBar"></div>
+    <span id="specialMeterLabel">SPECIAL</span>
+  </div>
+  <canvas id="game" width="900" height="620"></canvas>
+  <div id="weaponStrip" class="hidden"></div>
+  <div id="touchHint" class="hidden">Drag to steer — tap FIRE</div>
+</div>

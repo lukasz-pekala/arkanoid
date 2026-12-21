@@ -1,0 +1,115 @@
+  .shopItem .pip { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.12); }
+  .shopItem .pip.filled { background: linear-gradient(90deg, #8a5bff, #cba8ff); }
+  .shopItem .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .shopItem .row .level:empty { display: none; }
+  .shopItem .level { font-size: 11px; color: #8a7fc0; }
+  .shopItem button {
+    background: linear-gradient(180deg, var(--accent), var(--accent2)); border: none; color: #fff;
+    padding: 6px 14px; font-size: 13px; border-radius: 6px; cursor: pointer;
+    /* Touch-target audit: buy buttons were ~28px tall — bump to the ~44px minimum via
+       min-height + flex centering rather than more padding, so the label stays vertically
+       centered at any text length ("Buy — 1234" vs "MAXED"). */
+    min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .shopItem button:disabled { background: #33294f; color: #756a94; cursor: not-allowed; }
+  .shopItem.justBought { animation: shopFlash 0.5s ease-out; }
+  @keyframes shopFlash {
+    0% { box-shadow: inset 0 0 0 2px rgba(255,232,168,0.9), 0 0 20px rgba(255,232,168,0.5); }
+    100% { box-shadow: inset 0 0 0 2px rgba(255,232,168,0), 0 0 0 rgba(255,232,168,0); }
+  }
+  /* VFX: shop card purchase confetti — the purchase that just capped a weapon's final tier or
+     an upgrade's max level gets its own bigger, longer, color-cycling celebration instead of
+     the plain single-color justBought flash every other purchase gets. Pure CSS (no canvas
+     particles — this panel is regular DOM, not the game canvas) but reads as a small confetti
+     burst via the scale-pop plus the gold-to-green color cycle. Takes priority over justBought
+     when both would otherwise apply (a card is never both mid-flash AND capped-out at once in
+     practice, since renderShop only ever sets one lastBoughtKey/lastMaxedKey pair per purchase,
+     but the more specific animation still wins here since it's declared second).*/
+  .shopItem.justMaxed { animation: shopMaxedPop 0.9s ease-out; }
+  @keyframes shopMaxedPop {
+    0% { transform: scale(1); box-shadow: inset 0 0 0 2px rgba(255,232,168,0.9), 0 0 24px rgba(255,232,168,0.6); }
+    25% { transform: scale(1.035); box-shadow: inset 0 0 0 3px rgba(255,214,90,1), 0 0 36px rgba(255,214,90,0.85); }
+    55% { transform: scale(1.015); box-shadow: inset 0 0 0 2px rgba(140,255,154,0.9), 0 0 28px rgba(140,255,154,0.6); }
+    100% { transform: scale(1); box-shadow: inset 0 0 0 2px rgba(255,232,168,0), 0 0 0 rgba(255,232,168,0); }
+  }
+  #shopContinueBtn {
+    background: linear-gradient(180deg, #ff9c5c, #c75b2f); border: none; color: #fff;
+    padding: 12px 28px; font-size: 16px; border-radius: 8px; cursor: pointer;
+    box-shadow: 0 0 20px rgba(255, 140, 60, 0.5);
+  }
+  #shopContinueBtn:hover { filter: brightness(1.1); }
+  #muteBtn, #settingsBtn, #fullscreenBtn {
+    position: fixed; top: 8px; z-index: 5;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(139,110,255,0.35);
+    color: #e8e0ff; border-radius: 6px; cursor: pointer;
+    width: 34px; height: 34px; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; line-height: 1;
+  }
+  #muteBtn { right: 10px; }
+  #settingsBtn { right: 54px; } /* 34px button width + 10px gap from muteBtn */
+  #fullscreenBtn { right: 98px; } /* another 34px + 10px gap, left of settingsBtn */
+  #muteBtn:hover, #settingsBtn:hover, #fullscreenBtn:hover { filter: brightness(1.25); }
+  /* Hidden by default — shown via JS only when the Fullscreen API is actually available, so
+     browsers/embeds (e.g. an iframe without allowfullscreen) that can't support it never show
+     a button that would just silently fail. */
+  #fullscreenBtn.unsupported { display: none; }
+  /* Desktop#2: a quiet, non-interactive badge confirming a gamepad is actually connected and
+     driving RED — pointer-events:none since it's status-only, nothing to click. Hidden by
+     default (see JS) both before any gamepad connects and unconditionally on touch devices,
+     where a physical gamepad pairing is a vanishingly rare setup not worth the screen space. */
+  #gamepadIndicator {
+    position: fixed; top: 8px; right: 142px; z-index: 5;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(139,110,255,0.35);
+    color: #e8e0ff; border-radius: 6px; width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; line-height: 1; pointer-events: none;
+  }
+  #comboPopup {
+    position: fixed; top: 46%; left: 50%; transform: translate(-50%, -50%) scale(1);
+    font-size: 30px; font-weight: bold; color: #ffe8a8; text-shadow: 0 0 16px rgba(255,180,60,0.9);
+    pointer-events: none; opacity: 0; letter-spacing: 1px;
+    /* Backs the growing-with-combo scale set in registerBrickKill() with an actual animated
+       step instead of a jump-cut, so each bigger combo visibly "pops" in larger. */
+    transition: transform 0.15s cubic-bezier(.2,1.4,.4,1);
+  }
+  /* PLAY: combo-window countdown — a small decreasing progress bar just under the combo
+     popup, showing how much of the COMBO_WINDOW is left before the streak breaks. Visible
+     alongside the popup (positioned a fixed offset below its vertically-centered anchor
+     point) so a player watching for "how much time do I have left" doesn't have to infer it
+     purely from when the popup itself happens to vanish. */
+  #comboTimerBarWrap {
+    position: fixed; top: calc(46% + 30px); left: 50%; transform: translateX(-50%);
+    width: 130px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.12);
+    pointer-events: none; opacity: 0; transition: opacity 0.15s;
+    overflow: hidden;
+  }
+  #comboTimerBar { height: 100%; width: 100%; background: #ffe8a8; transform-origin: left center; transition: background-color 0.15s; }
+  #specialMeterWrap {
+    position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
+    width: 160px; height: 14px; border-radius: 8px; background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(139,110,255,0.4); overflow: hidden; z-index: 15; display: flex; align-items: center;
+  }
+  #specialMeterWrap.hidden { display: none; }
+  #specialMeterBar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #ffe8a8); transition: width 0.15s; }
+  #specialMeterWrap.ready #specialMeterBar { background: linear-gradient(90deg, #ffe8a8, #fff6c8); box-shadow: 0 0 10px rgba(255,232,168,0.9); }
+  /* PLAY: meter fill-rate feedback — a bright cyan overlay flash while meterChainFlashTime is
+     active (a Conductor chain just fed the meter a big instant chunk), layered on top of
+     whatever gradient the bar already has, so a "big feed" reads as visually distinct from
+     the meter's ordinary smooth trickle-fill. */
+  #specialMeterBar.chainFill { box-shadow: 0 0 14px rgba(122,246,255,0.95), inset 0 0 8px rgba(255,255,255,0.6); }
+  #specialMeterLabel {
+    position: absolute; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700;
+    color: #fff; text-shadow: 0 0 3px #000;
+  }
+  #menuButtons { display: flex; flex-direction: column; gap: 12px; width: 340px; max-width: 100%; margin: 2px auto 0; }
+  #menuConfigPanel {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(139,110,255,0.22);
+    border-radius: 12px; padding: 16px 22px 14px; width: 360px; max-width: 100%; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+    margin: 2px 0;
+  }
+  #overlay button#startBtn {
+    padding: 15px 34px; font-size: 17px; font-weight: 700; letter-spacing: 0.3px;
+    background: linear-gradient(100deg, #4ee87a, #8a5bff); box-shadow: 0 0 26px rgba(120,200,140,0.5);
+  }

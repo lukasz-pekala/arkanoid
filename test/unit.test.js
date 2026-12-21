@@ -1,0 +1,85 @@
+'use strict';
+// Run with: node --test   (or: npm test)
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
+
+const rng = require('../src/pure/rng.js');
+const bricks = require('../src/pure/bricks.js');
+const economy = require('../src/pure/economy.js');
+const ach = require('../src/pure/achievements.js');
+
+test('mulberry32 is deterministic and in [0,1)', () => {
+  const a = rng.mulberry32(12345), b = rng.mulberry32(12345);
+  const seqA = [a(), a(), a()];
+  assert.deepEqual(seqA, [b(), b(), b()]);
+  assert.deepEqual(seqA, [0.9797282677609473, 0.3067522644996643, 0.484205421525985]); // golden: changing this breaks every saved level/daily
+  const c = rng.mulberry32(1);
+  for (let i = 0; i < 1000; i++) { const v = c(); assert.ok(v >= 0 && v < 1); }
+});
+
+test('levelSeed: formula, mode and difficulty separation, daily override', () => {
+  assert.equal(rng.levelSeed(7, { difficulty: 'hard', gameMode: 'single' }), 7 * 7919 + 3 * 104729 + 500000);
+  assert.notEqual(rng.levelSeed(7, { difficulty: 'hard', gameMode: 'single' }), rng.levelSeed(7, { difficulty: 'hard', gameMode: 'coop' }));
+  assert.notEqual(rng.levelSeed(7, { difficulty: 'easy' }), rng.levelSeed(7, { difficulty: 'hard' }));
+  assert.equal(rng.levelSeed(3, { dailyChallengeActive: true, dailySeedNum: 20261221 }), 20261221 * 1000003 + 3 * 7919);
+  assert.equal(rng.levelSeed(1), 7919); // no opts at all must not throw
+});
+
+test('daily date key and seed number', () => {
+  const d = new Date(2026, 0, 5); // local time, month is 0-based
+  assert.equal(rng.dailyDateKey(d), '2026-01-05');
+  assert.equal(rng.dailySeedNumber(d), 20260105);
+});
+
+test('brickGrid: dimensions, never empty, patterns cycle every 8 levels', () => {
+  for (let n = 1; n <= 16; n++) {
+    const g = bricks.brickGrid(5, 10, n);
+    assert.equal(g.length, 5);
+    assert.ok(g.every(r => r.length === 10));
+    assert.ok(g.flat().some(Boolean), `level ${n} has at least one brick`);
+  }
+  assert.deepEqual(bricks.brickGrid(5, 10, 3), bricks.brickGrid(5, 10, 3 + bricks.LEVEL_PATTERNS.length));
+  assert.ok(bricks.brickGrid(5, 10, 1).flat().every(Boolean)); // level 1 = full grid
+});
+
+test('bossBrickGrid is left-right symmetric', () => {
+  const g = bricks.bossBrickGrid();
+  assert.equal(g.length, 7);
+  for (const row of g) assert.deepEqual(row, [...row].reverse());
+});
+
+test('economy cost curves', () => {
+  assert.equal(economy.computeUpgradeCost({ base: 100, growth: 1.5 }, 0), 100);
+  assert.equal(economy.computeUpgradeCost({ base: 100, growth: 1.5 }, 3), 338);
+  assert.equal(economy.computeExtraLifeCost(0, 200, 2), 200);
+  assert.equal(economy.computeExtraLifeCost(2, 200, 2), 800);
+});
+
+test('cosmetic unlocks follow achievements', () => {
+  assert.deepEqual(ach.computeCosmeticUnlockIds({}), ['default']);
+  assert.deepEqual(ach.computeCosmeticUnlockIds(null), ['default']);
+  assert.deepEqual(ach.computeCosmeticUnlockIds({ firstGold: true, combo20: true }), ['default', 'aurum', 'ember']);
+  assert.deepEqual(ach.computeCosmeticUnlockIds({ unrelated: true }), ['default']);
+});
+
+test('every cosmetic requirement is a known achievement badge', () => {
+  for (const def of Object.values(ach.COSMETIC_DEFS)) {
+    if (def.requires) assert.ok(def.requires in ach.ACHIEVEMENT_BADGES, def.requires);
+  }
+});
+
+test('build assembles a valid single-file game', () => {
+  execFileSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'build.js'), '--check'], { stdio: 'pipe' });
+});
+
+test('every @include in src/js points at an existing pure module', () => {
+  const fs = require('node:fs');
+  const dir = path.join(__dirname, '..', 'src', 'js');
+  for (const f of fs.readdirSync(dir)) {
+    for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/\/\/@include (pure\/[\w.-]+\.js)/g)) {
+      assert.ok(fs.existsSync(path.join(__dirname, '..', 'src', m[1])), `${f} includes missing ${m[1]}`);
+    }
+  }
+});

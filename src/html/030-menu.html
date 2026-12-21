@@ -1,0 +1,84 @@
+<div id="overlay">
+  <div id="menuHero">
+    <h1>GALAXY BREAKERS</h1>
+    <div id="introBlock">
+      <p id="firstRunHint">New here? Tap <b>Help</b> below for controls — score and lives are shared by the whole crew.</p>
+      <p id="storageWarning" class="hidden">Heads up — this browser isn't letting the game save progress, settings, or high scores (common in private/incognito windows). You can still play, it just won't be remembered next time.</p>
+      <p class="tagline">Co-op galaxy Arkanoid — break bricks, dodge asteroids, upgrade your fleet.</p>
+    </div>
+  </div>
+  <p id="menuStats" class="hidden"><span class="statStar">★</span> <span id="menuStatsText"></span></p>
+  <p id="overlayMessage" class="hidden"></p>
+  <div id="levelClearPanel" class="hidden">
+    <div id="lcTimeRow">Time: <b id="lcTimeVal">0s</b> <span id="lcTimeBest"></span></div>
+    <div class="lcRow"><span>Bricks Broken</span><b id="lcBase">0</b></div>
+    <div class="lcRow lcComboRow hidden" id="lcCombo5Row"><span>5x+ Combo <span class="lcFormula" id="lcCombo5Formula"></span></span><b id="lcCombo5">0</b></div>
+    <div class="lcRow lcComboRow hidden" id="lcCombo4Row"><span>4x Combo <span class="lcFormula" id="lcCombo4Formula"></span></span><b id="lcCombo4">0</b></div>
+    <div class="lcRow lcComboRow hidden" id="lcCombo3Row"><span>3x Combo <span class="lcFormula" id="lcCombo3Formula"></span></span><b id="lcCombo3">0</b></div>
+    <div class="lcRow"><span id="lcDodgeLabel">Hazard Dodge Bonus</span><b id="lcDodge">0</b></div>
+    <div class="lcRow"><span>No Life Lost Bonus</span><b id="lcLife">0</b></div>
+    <div id="lcBar"><div id="lcBarBase"></div><div id="lcBarDodge"></div><div id="lcBarLife"></div></div>
+    <div class="lcRow lcTotal"><span>Total Score Gained</span><b id="lcTotal">0</b></div>
+    <div id="lcBestBadge" class="hidden">★ NEW BEST! ★</div>
+  </div>
+  <div id="runSummary" class="hidden">
+    <div class="rsRow"><span>Time Played</span><b id="rsTime">0s</b></div>
+    <div class="rsRow"><span>Levels Cleared</span><b id="rsLevels">0</b></div>
+    <div class="rsRow"><span>Peak Combo</span><b id="rsCombo">0x</b></div>
+    <div class="rsRow"><span>Bricks Broken</span><b id="rsBricks">0</b></div>
+    <button type="button" id="shareScorecardBtn">📷 Save Scorecard Image</button>
+  </div>
+  <div id="menuConfigPanel">
+    <div id="modeSelect" class="selectorRow">
+      <span class="selectorLabel">Mode</span>
+      <div class="selectorBtns">
+        <button class="modeBtn active" data-mode="coop">Co-op</button>
+        <button class="modeBtn" data-mode="single">Single</button>
+      </div>
+    </div>
+    <p id="coopMobileHint" class="hidden">Co-op needs two players' controls — single player only on mobile.</p>
+    <div class="selectorDivider"></div>
+    <div id="difficultySelect" class="selectorRow">
+      <span class="selectorLabel">Difficulty</span>
+      <div class="selectorBtns">
+        <button class="diffBtn" data-diff="easy">Easy</button>
+        <button class="diffBtn active" data-diff="medium">Medium</button>
+        <button class="diffBtn" data-diff="hard">Hard</button>
+        <button class="diffBtn" data-diff="veryhard">Very Hard</button>
+      </div>
+    </div>
+  </div>
+  <div id="coopSetupPrompt" class="hidden">
+    <h1>Two Players, One Fleet</h1>
+    <div id="coopSetupRow">
+      <div class="coopSetupSide coopSetupRed">
+        <div class="coopSetupTag">Player 1 — RED</div>
+        <div id="coopSetupRedSteer"></div>
+        <div id="coopSetupRedFire"></div>
+      </div>
+      <div class="coopSetupSide coopSetupGreen">
+        <div class="coopSetupTag">Player 2 — GREEN</div>
+        <div id="coopSetupGreenSteer"></div>
+        <div id="coopSetupGreenFire"></div>
+      </div>
+    </div>
+    <p class="coopSetupNote">One shared score, one shared set of lives — you sink or fly together.</p>
+    <button id="coopSetupContinueBtn">Got it — Let's Go</button>
+  </div>
+  <div id="scoreEntry" class="hidden">
+    <p id="scoreEntryText">New high score! Enter your name:</p>
+    <input id="initialsInput" maxlength="16" placeholder="Your name" />
+    <button id="saveScoreBtn">Save Score</button>
+  </div>
+  <div id="menuButtons">
+    <button id="startBtn">▶ Start Mission</button>
+    <div id="menuSecondaryRow">
+      <button id="mainMenuBtn" class="hidden">Main Menu</button>
+      <button id="levelSelectBtn" class="hidden">Level Select</button>
+      <button id="highScoresBtn">High Scores</button>
+      <button id="dailyChallengeBtn" type="button">Daily Challenge</button>
+      <button id="helpBtn" type="button">Help</button>
+    </div>
+  </div>
+</div>
+

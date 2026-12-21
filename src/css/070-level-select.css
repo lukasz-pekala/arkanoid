@@ -1,0 +1,117 @@
+  #firstRunHint {
+    background: rgba(140,255,154,0.08); border: 1px solid rgba(140,255,154,0.35); color: #b8ffc2;
+    font-size: 12px; border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; line-height: 1.4;
+  }
+  #storageWarning {
+    background: rgba(255,180,60,0.1); border: 1px solid rgba(255,180,60,0.4); color: #ffd8a0;
+    font-size: 12px; border-radius: 8px; padding: 8px 12px; margin: 0 0 10px; line-height: 1.4;
+  }
+  #menuStats {
+    font-size: 12.5px; color: #cfe8d4; margin: 0; display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(140,255,154,0.07); border: 1px solid rgba(140,255,154,0.3); border-radius: 20px;
+    padding: 6px 16px;
+  }
+  #menuStats .statStar { color: #8cff9a; }
+  #menuStats b { color: #8cff9a; font-weight: 700; }
+  #runSummary { width: 300px; max-width: 90vw; margin: 4px 0 6px; }
+  .rsRow { display: flex; justify-content: space-between; font-size: 13px; padding: 3px 2px; color: #cfc7ea; }
+  .rsRow b { color: #cba8ff; font-variant-numeric: tabular-nums; }
+  /* Desktop#9: shareable scorecard — styled like the menu's secondary action row (High Scores,
+     Daily Challenge, etc.) rather than the big primary "New Game" gradient button, since saving
+     an image is a secondary action on this screen. */
+  #shareScorecardBtn {
+    width: 100%; margin-top: 10px; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(139,110,255,0.4); color: #cba8ff; box-shadow: none;
+    padding: 10px 10px; font-size: 13px;
+  }
+  #shareScorecardBtn:hover { background: rgba(255,255,255,0.1); filter: none; }
+  #toastContainer {
+    position: fixed; top: 46px; left: 50%; transform: translateX(-50%); z-index: 8;
+    display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;
+  }
+  .toast {
+    background: rgba(20,12,44,0.92); border: 1px solid rgba(139,110,255,0.5); color: #fff;
+    font-size: 13px; font-weight: 600; padding: 7px 16px; border-radius: 20px;
+    box-shadow: 0 0 16px rgba(120,80,255,0.35); opacity: 0; transform: translateY(-8px);
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.achievement { border-color: rgba(255,211,92,0.6); color: #ffe8b0; }
+  button:focus-visible, .modeBtn:focus-visible, .diffBtn:focus-visible, input:focus-visible {
+    outline: 2px solid #cba8ff; outline-offset: 2px;
+  }
+  #levelSelectOverlay {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(2,1,8,0.85);
+  }
+  #levelSelectPanel {
+    width: 760px; max-width: 94vw; max-height: 86vh;
+    background: linear-gradient(180deg, #140c2c, #0a0618);
+    border: 2px solid #5b4a99; border-radius: 12px; padding: 22px 24px;
+    color: #fff; text-align: center; box-shadow: 0 0 40px rgba(120,80,255,0.4);
+    display: flex; flex-direction: column;
+  }
+  #levelSelectPanel h1 { font-size: 26px; margin: 0 0 4px; color: #cba8ff; text-shadow: 0 0 14px #7a4bff; }
+  #levelSelectIntro { font-size: 13px; color: #b8adde; margin: 0 0 14px; }
+  #levelSelectBody { display: flex; gap: 16px; text-align: left; min-height: 0; flex: 1; }
+  #levelSelectListWrap {
+    flex: 1.15; min-width: 0; display: flex; flex-direction: column;
+    border: 1px solid rgba(139,110,255,0.25); border-radius: 10px; overflow: hidden;
+  }
+  #levelSelectListHeader {
+    display: grid; grid-template-columns: 44px 1fr 72px 56px 64px; gap: 6px;
+    padding: 8px 10px; font-size: 10px; letter-spacing: 0.6px; text-transform: uppercase;
+    color: #8a80ac; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(139,110,255,0.2);
+  }
+  #levelSelectList { overflow-y: auto; flex: 1; }
+  .lsRow {
+    display: grid; grid-template-columns: 44px 1fr 72px 56px 64px; gap: 6px; align-items: center;
+    padding: 9px 10px; cursor: pointer; border-bottom: 1px solid rgba(139,110,255,0.08);
+    font-size: 12.5px; color: #cfc7ea; background: none;
+  }
+  .lsRow:last-child { border-bottom: none; }
+  .lsRow:hover { background: rgba(255,255,255,0.05); }
+  .lsRow.selected { background: rgba(139,110,255,0.16); }
+  .lsRow .lsNum { font-weight: 700; color: #b8adde; font-variant-numeric: tabular-nums; }
+  .lsRow .lsName { color: #fff; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lsRow .lsScore, .lsRow .lsTime { font-variant-numeric: tabular-nums; color: #b8adde; font-size: 11.5px; }
+  .lsRow.locked { opacity: 0.4; cursor: not-allowed; }
+  .lsRow.locked .lsName { color: #8a80ac; font-style: italic; }
+  .lsStatus {
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.4px; padding: 2px 6px; border-radius: 10px;
+    text-align: center; white-space: nowrap;
+  }
+  .lsStatus.cleared { background: rgba(255,232,168,0.14); color: #ffe8a8; border: 1px solid rgba(255,232,168,0.4); }
+  .lsStatus.active { background: rgba(140,255,154,0.14); color: #8cff9a; border: 1px solid rgba(140,255,154,0.4); }
+  .lsStatus.locked { background: rgba(255,255,255,0.04); color: #756a94; border: 1px solid rgba(255,255,255,0.08); }
+  #levelSelectDetail {
+    flex: 0.85; min-width: 0; border: 1px solid rgba(139,110,255,0.25); border-radius: 10px;
+    padding: 14px 16px; display: flex; flex-direction: column; overflow-y: auto;
+  }
+  #lsdEmpty { margin: auto; color: #756a94; font-size: 13px; text-align: center; }
+  #lsdPreview {
+    display: grid; gap: 1.5px; margin: 0 auto 10px; align-self: center;
+    background: rgba(255,255,255,0.03); padding: 5px; border-radius: 6px;
+  }
+  .lsdCell { width: 9px; height: 6px; border-radius: 1px; }
+  #lsdTitle { font-size: 15px; margin: 0 0 4px; color: #fff; }
+  #lsdStars { font-size: 13px; color: #423868; margin-bottom: 8px; letter-spacing: 1px; }
+  #lsdStars .filled { color: #ffe8a8; }
+  #lsdBrief { font-size: 12px; color: #b8adde; line-height: 1.5; margin: 0 0 14px; flex: 1; }
+  #lsdBests { font-size: 11.5px; color: #8cff9a; margin: 0 0 12px; }
+  #lsdLaunchBtn {
+    background: linear-gradient(180deg, #ff9c5c, #c75b2f); border: none; color: #fff;
+    padding: 11px 16px; font-size: 14px; border-radius: 8px; cursor: pointer;
+    box-shadow: 0 0 16px rgba(255, 140, 60, 0.4);
+  }
+  #lsdLaunchBtn:hover { filter: brightness(1.1); }
+  #lsdLocked { font-size: 12px; color: #756a94; margin: 0; }
+  #touchControls { display: none; }
+  #touchControls.active { display: block; }
+  .touchFireBtn {
+    position: fixed; bottom: 22px; z-index: 6;
+    width: 74px; height: 74px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.4);
+    color: #fff; font-size: 12px; font-weight: bold; letter-spacing: 1px;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }

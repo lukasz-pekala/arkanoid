@@ -1,0 +1,72 @@
+  // ---------- Owned-weapon helpers ----------
+  function weaponTierIndex(type) { return Math.max(0, weaponTiers[type] - 1); } // clamp for array lookups
+  function weaponMaxTier(type) { return WEAPON_DEFS[type].costs.length; }
+  // Cost to advance `type` to its next tier (unlock, if not yet owned) — null once maxed.
+  function weaponNextCost(type) {
+    const tier = weaponTiers[type];
+    if (tier >= weaponMaxTier(type)) return null;
+    return WEAPON_DEFS[type].costs[tier];
+  }
+  // UX7: first-equip nudge — set when a brand-new weapon is bought (not a tier-up of one
+  // already owned), consumed the moment the player is actually back looking at the HUD (see
+  // shopContinueBtn below). Buying happens inside the Shop overlay, which sits above the HUD —
+  // pulsing HUD elements right now would finish playing out unseen behind the overlay, so the
+  // visual nudge is deferred to when it'll actually be visible; the toast (which layers above
+  // every overlay, shop included) still fires immediately as the first, always-visible cue.
+  let pendingWeaponNudge = null;
+  function buyWeaponTier(type) {
+    const cost = weaponNextCost(type);
+    if (cost === null || cores < cost) return;
+    const coresBefore = cores;
+    const wasOwned = weaponsOwned[type];
+    cores -= cost;
+    weaponTiers[type] += 1;
+    weaponsOwned[type] = true;
+    // Buying a Rocket Launcher radius upgrade (tier 2/3 — not the initial unlock) also
+    // hands over a free rocket, since a bigger blast radius is worth celebrating with
+    // ammo to actually use it with.
+    if (type === 'rocket' && wasOwned) weaponAmmo.rocket = Math.min(999, weaponAmmo.rocket + 1);
+    recomputeUpgradeEffects();
+    sfx.purchase();
+    updateHud();
+    lastBoughtKey = 'weapon:' + type;
+    lastMaxedKey = weaponTiers[type] >= weaponMaxTier(type) ? ('weapon:' + type) : null;
+    if (!wasOwned) {
+      const def = WEAPON_DEFS[type];
+      showToast(`${def.name} unlocked!`, true, def.icon);
+      pendingWeaponNudge = type;
+    }
+    renderShop(coresBefore);
+  }
+  // Cycles a paddle to the next OWNED weapon in WEAPON_ORDER (wrapping). A no-op (with a denial
+  // blip) if the player owns nothing beyond the default Single Cannon.
+  // GFX: which weapon type each player key just switched to, consumed (cleared) by the very
+  // next updateHud() call so the HUD chip's justEquipped glow fires exactly once per swap
+  // rather than replaying every frame — same one-shot-flag pattern as the shop's
+  // lastBoughtKey/lastMaxedKey.
+  let weaponEquipFlash = { red: null, green: null };
+  // Returns true if the swap actually happened, false if it was denied (nothing else owned
+  // to cycle to) — MOBILE's touchSwapWeapon uses this to only fire a haptic buzz on a real swap.
+  function cycleWeapon(playerKey) {
+    const p = paddles[playerKey];
+    const owned = WEAPON_ORDER.filter(w => weaponsOwned[w]);
+    if (owned.length <= 1) { sfx.weaponDenied(); flashWeaponDenied(playerKey); return false; }
+    const idx = owned.indexOf(p.equippedWeapon);
+    p.equippedWeapon = owned[(idx + 1) % owned.length];
+    p.fireCooldown = 0;
+    weaponEquipFlash[playerKey] = p.equippedWeapon;
+    updateHud();
+    return true;
+  }
+  // Direct-select by WEAPON_ORDER index (0-3). No-ops with a denial blip if that slot isn't
+  // owned yet, rather than silently failing.
+  function selectWeaponByIndex(playerKey, idx) {
+    const type = WEAPON_ORDER[idx];
+    if (!type || !weaponsOwned[type]) { sfx.weaponDenied(); flashWeaponDenied(playerKey); return; }
+    const p = paddles[playerKey];
+    p.equippedWeapon = type;
+    p.fireCooldown = 0;
+    weaponEquipFlash[playerKey] = type;
+    updateHud();
+  }
+

@@ -1,0 +1,118 @@
+  html, body {
+    margin: 0; padding: 0; height: 100%; background: #04010a;
+  }
+  :root {
+    --accent: #8a5bff; --accent2: #5b2fc7; /* difficulty-themed accent, shifted by applyDifficultyTheme() */
+  }
+  html {
+    font-family: 'Segoe UI', Arial, sans-serif; overflow: hidden;
+    user-select: none;
+  }
+  #wrap {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 100%;
+  }
+  canvas {
+    background: radial-gradient(ellipse at center, #0b0620 0%, #020108 100%);
+    border: 2px solid #3a2d6b;
+    box-shadow: 0 0 40px rgba(120, 80, 255, 0.35);
+    cursor: none;
+    /* Both width and height left 'auto' with max-width/max-height set is the standard
+       replaced-element "fit inside this box, keep aspect ratio" sizing (same trick as a
+       responsive <img>) — needed because a fixed `width: min(900px, 96vw); height: auto`
+       only ever accounts for viewport WIDTH. On a short/wide viewport (a phone in landscape)
+       that let the 900x620-ratio canvas compute a height taller than the viewport itself,
+       clipping the top rows of bricks clean off-screen under the fixed HUD. max-height keeps
+       it inside the viewport on both axes; the mobile landscape media query below tightens it
+       further to leave room for the relocated touch controls. */
+    width: auto; height: auto;
+    max-width: min(900px, 96vw);
+    max-height: 92vh;
+    touch-action: none;
+  }
+  /* DESKTOP: aspect-ratio lock toggle, OFF state — the canvas normally always preserves its
+     native 900:620 ratio (the width:auto/height:auto trick above), which is the "locked"
+     default and matches the game's original look exactly. Unchecking the Settings toggle
+     opts into stretching the canvas to both fill more of the screen — explicit width AND
+     height instead of one axis driving the other via aspect ratio — trading a bit of visual
+     distortion for more screen real estate on ultra-wide or unusually-shaped windows. Higher
+     specificity (a class-scoped descendant selector) than the plain `canvas` rules above and
+     in the mobile landscape query below, so it wins regardless of source order. */
+  body.stretchCanvas canvas { width: min(900px, 96vw); height: 92vh; max-height: none; }
+  /* The top HUD bar now holds just one row — Level/Difficulty/Score/Cores/Lives — centered both
+     horizontally (across the full-width fixed bar) and vertically (align-items, plus a min-height
+     so short/tall content like the mode/difficulty badge doesn't shift the row off-center). The
+     RED/GREEN keyboard-control legend text and the always-visible weapon/ammo strip both used to
+     live in here too — the legend text was removed outright (the pause screen, co-op setup
+     prompt, and self-labeled touch controls already cover controls without it), and the weapon
+     strip moved to its own block below the play field (see #weaponStrip below) so this bar
+     doesn't have to carry both a stats readout and a whole second row of ammo chips. */
+  #hud {
+    position: fixed; top: 0; left: 0; right: 0; min-height: 40px;
+    display: flex; justify-content: center; align-items: center; flex-wrap: wrap; row-gap: 2px;
+    padding: 10px 14px; color: #e8e0ff; font-size: 13px;
+    letter-spacing: 0.5px; pointer-events: none; text-shadow: 0 0 6px rgba(0,0,0,0.8);
+    white-space: nowrap;
+  }
+  #hud > div { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; }
+  #hud span { margin: 0 6px; }
+  /* DESKTOP: compact HUD density toggle — a tighter alternative to the default HUD sizing for
+     players who'd rather have more of the screen given to the play field. Purely cosmetic
+     (font-size/padding/gaps only); doesn't touch layout structure, so it composes cleanly with
+     the mobile media queries below (whichever set of rules matches wins on specificity/order
+     same as any other override) and with aspect-ratio lock/stretch above. */
+  body.hudCompact #hud { padding: 5px 10px; font-size: 11px; min-height: 30px; }
+  body.hudCompact #hud span { margin: 0 4px; }
+  body.hudCompact #weaponStrip { gap: 4px; margin-top: 4px; }
+  body.hudCompact .weaponChip { padding: 1px 6px; font-size: 11px; }
+  #bombIndicator { color: #ff8a5c; margin-left: 3px; }
+  .red { color: #ff5c6c; }
+  .green { color: #5cff9a; }
+  /* UX: always-visible weapon strip — every owned weapon + its ammo, so a player never has to
+     open the shop or squint at the paddle turret to remember what they're carrying. Lives below
+     the play field as its own normal-flow block in #wrap (right after the canvas), not inside
+     the fixed top #hud bar — keeps the ammo readout close to the action instead of piling onto
+     an already-busy top bar, and gives it as much width as the canvas itself to lay out in. */
+  #weaponStrip {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px;
+    max-width: min(900px, 96vw); pointer-events: none;
+  }
+  #weaponStrip.hidden { display: none; }
+  .weaponChip {
+    display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 10px;
+    font-size: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(139,110,255,0.35);
+    color: #cfc6ff; white-space: nowrap;
+  }
+  .weaponChip.eqRed { border-color: #ff5c6c; color: #ffb0b8; box-shadow: 0 0 6px rgba(255,92,108,0.5); }
+  .weaponChip.eqGreen { border-color: #5cff9a; color: #b8ffce; box-shadow: 0 0 6px rgba(92,255,154,0.5); }
+  .weaponChip.eqRed.eqGreen { border-color: #ffe8a8; color: #fff3cf; box-shadow: 0 0 8px rgba(255,232,168,0.6); }
+  /* GFX: weapon icon glow-on-equip — a brief bright flash on a weapon's HUD chip the moment
+     it's switched to (Q key, number-key select, or the mobile swap button), so the swap
+     itself reads as an event rather than only being visible via the (subtler, static)
+     eqRed/eqGreen border already applied above. */
+  .weaponChip.justEquipped { animation: weaponEquipGlow 0.6s ease-out; }
+  @keyframes weaponEquipGlow {
+    0% { box-shadow: 0 0 4px rgba(255,255,255,0); background: rgba(255,255,255,0.06); }
+    30% { box-shadow: 0 0 16px rgba(255,255,255,0.95); background: rgba(255,255,255,0.35); }
+    100% { box-shadow: 0 0 6px rgba(255,255,255,0); background: rgba(255,255,255,0.06); }
+  }
+  /* Playability#3: red denial flash on a weapon chip — fires/switches attempted with nothing
+     to back them up (dry ammo, nothing else owned). Twinned with sfx.weaponDenied(). */
+  .weaponChip.denied { animation: weaponDeniedFlash 0.4s ease-out; }
+  @keyframes weaponDeniedFlash {
+    0% { box-shadow: 0 0 4px rgba(255,92,92,0); background: rgba(255,255,255,0.06); border-color: rgba(139,110,255,0.35); }
+    25% { box-shadow: 0 0 14px rgba(255,60,60,0.9); background: rgba(255,60,60,0.35); border-color: #ff5c5c; }
+    100% { box-shadow: 0 0 4px rgba(255,92,92,0); background: rgba(255,255,255,0.06); border-color: rgba(139,110,255,0.35); }
+  }
+  body.reduceMotion .weaponChip.denied { animation: none; background: rgba(255,60,60,0.3); border-color: #ff5c5c; }
+  /* UX7: first-equip nudge — a few seconds of pulsing glow on whichever control actually
+     equips a weapon just bought, right when the player lands back on the HUD. Desktop pulses
+     the weapon strip itself (the legend text this used to highlight is gone); touch still
+     pulses the on-screen SWAP button. */
+  @keyframes nudgePulse { 0%, 100% { box-shadow: none; } 50% { box-shadow: 0 0 16px 4px rgba(255,232,168,0.85); } }
+  .touchWeaponBtn.nudge { animation: nudgePulse 0.8s ease-in-out infinite; }
+  #weaponStrip.nudge { animation: nudgePulse 0.8s ease-in-out infinite; border-radius: 10px; }
+  /* MOBILE/A11y: reduceMotion dampens the two looping nudge animations above (and the badge
+     shelf shine, defined near .collectionBadge below) to a static glow instead of turning
+     them fully invisible — still legible as "this is the highlighted one," just without the
+     continuous pulsing motion reduceMotion is meant to cut down on. */

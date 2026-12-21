@@ -1,0 +1,66 @@
+  /* Phone-in-landscape layout. Targeted by max-height (not max-width, which the portrait query
+     above uses) because a landscape phone is WIDE — the constraint that actually bites is
+     vertical room, not horizontal. Tablets in landscape are comfortably taller than 500px so
+     this correctly leaves them on the roomier desktop-style layout instead of cramming them
+     into a phone-sized control scheme they don't need.
+     This is also the layout the mobile fullscreen/rotate prompt (#rotateHintBanner) is steering
+     players toward — landscape gives the canvas its full available height (see the canvas
+     max-height rule above) instead of the letterboxed-by-width view portrait is stuck with,
+     which is exactly why it's worth spreading the touch controls out for. */
+  @media (orientation: landscape) and (max-height: 500px) {
+    /* Trimmed a bit further than the general max-height rule (84vh instead of 92vh) to leave
+       clearance for the weapon strip that now renders below the canvas as its own line (see
+       #weaponStrip below) instead of sharing the fixed top HUD bar with the stats row. */
+    canvas { max-height: 78vh; }
+    #hud { flex-direction: row; align-items: center; padding: 3px 8px; font-size: 10.5px; gap: 0; }
+    /* Clears the compact fullscreen/settings/mute icon row in the top-right corner (see
+       below) — those three 26px buttons plus gaps span ~86px, so without this the stats row's
+       own centering can push "Lives: ♥♥♥" straight underneath them. */
+    #hud > div { justify-content: flex-end; flex-wrap: wrap; padding-right: 92px; }
+    /* MOBILE: landscape icon-only weapon strip — the touch SWAP button already shows the
+       CURRENTLY-equipped weapon's icon at this width, but gave no way to see what else is
+       owned without opening the shop. Rather than hiding the strip outright (as before),
+       shrink it to icon-only chips (see .wAmmo below) so every owned weapon stays visible in
+       the tight vertical space landscape leaves, without the ammo-count text pushing width
+       past what's available. */
+    #weaponStrip { gap: 3px; margin-top: 4px; }
+    #weaponStrip .weaponChip { padding: 1px 5px; font-size: 10px; }
+    #weaponStrip .wAmmo { display: none; }
+    #onscreenPauseBtn { width: 26px; height: 26px; top: 4px; left: 4px; font-size: 12px; }
+    /* Explicitly reset left/transform, not just set top/right — at narrow-AND-short viewports
+       (e.g. iPhone SE landscape) BOTH this query and the portrait max-width query above are
+       active at once, and the portrait rules already pinned these buttons via left:50% plus a
+       translateX() offset. Leaving that unset here would win over this block's own `right`
+       (CSS drops an over-constrained `right` in favor of an already-resolved `left`), silently
+       putting the buttons back at their portrait bottom-center position — on top of the HUD
+       text instead of clear of it in the top-right corner. */
+    #muteBtn, #settingsBtn, #fullscreenBtn {
+      top: 4px; bottom: auto; left: auto; transform: none; width: 26px; height: 26px; font-size: 12px;
+    }
+    #muteBtn { right: 4px; }
+    #settingsBtn { right: 34px; }
+    #fullscreenBtn { right: 64px; }
+    #stageTimer { top: 30px; font-size: 13px; }
+    /* Fire buttons, the weapon-swap button, and the paddle slider all collapse onto one shared
+       bottom band instead of stacking (slider above, fire buttons below it) the way portrait
+       does — there simply isn't enough vertical room in landscape to stack them without eating
+       into the canvas. Sized down slightly from portrait's 74px so the row comfortably clears
+       44px (still well over the touch-target minimum) with room to spare beside the slider. */
+    .touchFireBtn, .touchWeaponBtn { width: 58px; height: 58px; bottom: 8px; font-size: 10.5px; }
+    .touchFireBtn.red { left: 8px; }
+    .touchFireBtn.green, .touchWeaponBtn { right: 8px; }
+    body.oneHandedRight .touchFireBtn.red { left: auto; right: 82px; }
+    body.oneHandedLeft .touchWeaponBtn { right: auto; left: 82px; }
+    .touchWeaponBtn #weaponSwapIcon { font-size: 18px; }
+    .touchWeaponBtn #weaponSwapSub { font-size: 8.5px; }
+    #paddleSlider { bottom: 8px; width: min(56vw, 460px); }
+    #paddleSliderTrack { height: 44px; }
+    #paddleSliderTrack::before { font-size: 10px; }
+    #paddleSliderThumb { width: 52px; }
+    /* The instructional line above the slider ("Use the slider below to steer...") is the same
+       redundant-with-the-rotate-hint text as the HUD legend above — cut in this cramped mode
+       for the same reason, freeing the vertical room it used to take. */
+    #touchHint { display: none; }
+    #specialMeterWrap { bottom: 66px; width: 110px; height: 11px; }
+    #rotateHintBanner { top: 34px; font-size: 11px; padding: 8px 14px; }
+  }

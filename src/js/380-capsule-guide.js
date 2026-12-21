@@ -1,0 +1,54 @@
+  // ---------- UX5: Capsule guide (legend) ----------
+  // Same reference-screen idea as the Brick Guide above, reachable both from Help (menu) and
+  // from the pause menu mid-run — capsules fly by fast during play, so "what was that hazard
+  // that just hit me" is exactly the kind of question a player wants answered without quitting
+  // to the main menu first.
+  function openCapsuleLegend() {
+    // PLAY: difficulty-aware capsule drop hinting — read live off the same CAPSULE_DROP_CHANCE
+    // / IMPEDIMENT_DROP_CHANCE globals brick kills actually roll against (see spawnCapsule),
+    // so this always matches the real odds, upgrade bonuses included, rather than a separate
+    // hardcoded copy that could drift out of sync.
+    const diffLabel = (DIFFICULTY_PRESETS[difficulty] || DIFFICULTY_PRESETS.medium).label;
+    // Extra Life is rolled INSIDE the bonus branch (see pickBonusType) — it only ever comes up
+    // once CAPSULE_DROP_CHANCE has already hit, not as an independent per-kill roll. This used
+    // to display EXTRA_LIFE_CHANCE bare (e.g. "4%"), reading as "4% of all kills," when the
+    // real per-kill odds are the two chances compounded — showing the compounded number instead.
+    const extraLifePerKillPct = Math.round(CAPSULE_DROP_CHANCE * EXTRA_LIFE_CHANCE * 1000) / 10;
+    capsuleLegendDropHintEl.innerHTML =
+      `On <b>${diffLabel}</b>: <b>${Math.round(CAPSULE_DROP_CHANCE * 100)}%</b> of broken bricks drop a bonus, ` +
+      `<b>${Math.round(IMPEDIMENT_DROP_CHANCE * 100)}%</b> drop a hazard, and one of those bonuses has a ` +
+      `<b>${extraLifePerKillPct}%</b> chance per kill of being an Extra Life instead. Bonus odds go up with the Salvage Scanner upgrade in the shop.`;
+    capsuleLegendListEl.innerHTML = '';
+    // Each section is its own column (bonuses left, hazards right) rather than one flat flowing
+    // list — see #capsuleLegendList's grid rule — so its title + rows all live together in a
+    // dedicated wrapper instead of being appended straight into the shared grid container
+    // (which would otherwise interleave bonus/hazard rows across the two grid columns).
+    function addSection(title, kind, kindClass) {
+      const col = document.createElement('div');
+      col.className = 'capsuleLegendColumn';
+      const h2 = document.createElement('h2');
+      h2.className = 'capsuleLegendSectionTitle';
+      h2.textContent = title;
+      col.appendChild(h2);
+      for (const key in CAPSULE_INFO) {
+        const info = CAPSULE_INFO[key];
+        if (info.kind !== kind) continue;
+        const row = document.createElement('div');
+        row.className = 'capsuleLegendRow';
+        const sw = document.createElement('span');
+        sw.className = 'capsuleSwatch ' + kindClass;
+        sw.style.color = info.color;
+        sw.textContent = info.label;
+        const txt = document.createElement('span');
+        txt.textContent = info.name;
+        row.appendChild(sw); row.appendChild(txt);
+        col.appendChild(row);
+      }
+      capsuleLegendListEl.appendChild(col);
+    }
+    addSection('Bonuses — green glow', 'bonus', 'bonus');
+    addSection('Hazards — red dashed glow', 'impediment', 'hazard');
+    capsuleLegendOverlay.classList.remove('hidden');
+  }
+  capsuleLegendCloseBtn.addEventListener('click', () => capsuleLegendOverlay.classList.add('hidden'));
+

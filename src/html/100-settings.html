@@ -1,0 +1,110 @@
+<div id="settingsOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div id="settingsPanel">
+    <h1 id="settingsTitle">SETTINGS</h1>
+    <div id="settingsTabs" role="tablist">
+      <button type="button" class="settingsTabBtn active" data-tab="sound" role="tab" aria-selected="true">Sound</button>
+      <button type="button" class="settingsTabBtn" data-tab="graphics" role="tab" aria-selected="false">Graphics</button>
+      <button type="button" class="settingsTabBtn" data-tab="controls" role="tab" aria-selected="false">Controls</button>
+    </div>
+
+    <div class="settingsTabPanel" id="settingsTabSound" data-tab-panel="sound">
+      <div class="settingsRow">
+        <label for="volumeSlider">♪ SFX Volume</label>
+        <input type="range" id="volumeSlider" min="0" max="100" value="70" />
+        <button id="settingsMuteBtn">Mute</button>
+      </div>
+    </div>
+
+    <div class="settingsTabPanel hidden" id="settingsTabGraphics" data-tab-panel="graphics">
+      <div class="settingsRow">
+        <label for="reduceMotionToggle">Reduce motion (less screen shake &amp; particles)</label>
+        <label class="toggleHit"><input type="checkbox" id="reduceMotionToggle" class="toggleSwitch" /></label>
+      </div>
+      <div class="settingsRow">
+        <label for="reduceFlashToggle">Reduce flashing (dims bright one-shot flashes)</label>
+        <label class="toggleHit"><input type="checkbox" id="reduceFlashToggle" class="toggleSwitch" /></label>
+      </div>
+      <div class="settingsRow">
+        <label for="pickupToastToggle">Show pickup notifications (e.g. "Wide Paddle!")</label>
+        <label class="toggleHit"><input type="checkbox" id="pickupToastToggle" class="toggleSwitch" /></label>
+      </div>
+      <div class="settingsRow">
+        <label for="colorblindToggle">Colorblind aid (label paddles/ships R/G)</label>
+        <label class="toggleHit"><input type="checkbox" id="colorblindToggle" class="toggleSwitch" /></label>
+      </div>
+      <div class="settingsRow">
+        <label for="aspectLockToggle">Lock aspect ratio (uncheck to fill more of the screen)</label>
+        <label class="toggleHit"><input type="checkbox" id="aspectLockToggle" class="toggleSwitch" checked /></label>
+      </div>
+      <div class="settingsRow">
+        <label for="hudDensityToggle">Compact HUD (smaller text, tighter spacing)</label>
+        <label class="toggleHit"><input type="checkbox" id="hudDensityToggle" class="toggleSwitch" /></label>
+      </div>
+      <div class="settingsRow hidden" id="multiMonitorRow">
+        <label id="multiMonitorLabel">Fullscreen target</label>
+        <button type="button" id="multiMonitorBtn" aria-labelledby="multiMonitorLabel">Other monitor</button>
+      </div>
+      <div class="settingsRow">
+        <label id="textSizeLabel">Menu &amp; panel text size</label>
+        <div class="selectorBtns" role="group" aria-labelledby="textSizeLabel">
+          <button type="button" class="textSizeBtn active" data-scale="normal">A</button>
+          <button type="button" class="textSizeBtn" data-scale="large">A</button>
+          <button type="button" class="textSizeBtn" data-scale="larger">A</button>
+        </div>
+      </div>
+      <div class="settingsRow" id="cosmeticSkinRow">
+        <label id="skinSwatchesLabel">Paddle skin</label>
+        <div id="skinSwatches" class="swatchRow" role="group" aria-labelledby="skinSwatchesLabel"></div>
+      </div>
+      <div class="settingsRow" id="cosmeticTrailRow">
+        <label id="trailSwatchesLabel">Ball trail</label>
+        <div id="trailSwatches" class="swatchRow" role="group" aria-labelledby="trailSwatchesLabel"></div>
+      </div>
+    </div>
+
+    <div class="settingsTabPanel hidden" id="settingsTabControls" data-tab-panel="controls">
+      <p class="keybindGroupLabel keybindGroupLabelRed">RED (Player 1)</p>
+      <div class="keybindRow">
+        <span class="keybindLabel">Move Left</span>
+        <button type="button" id="rebindLeftBtn" class="keybindValueBtn" data-action="left">...</button>
+      </div>
+      <div class="keybindRow">
+        <span class="keybindLabel">Move Right</span>
+        <button type="button" id="rebindRightBtn" class="keybindValueBtn" data-action="right">...</button>
+      </div>
+      <div class="keybindRow">
+        <span class="keybindLabel">Fire</span>
+        <button type="button" id="rebindFireBtn" class="keybindValueBtn" data-action="fire">...</button>
+      </div>
+      <p class="keybindGroupLabel keybindGroupLabelGreen" id="greenKeybindGroupLabel">GREEN (Player 2, Co-op only)</p>
+      <div class="keybindRow">
+        <span class="keybindLabel">Move Left</span>
+        <button type="button" id="rebindGreenLeftBtn" class="keybindValueBtn" data-action="greenLeft">...</button>
+      </div>
+      <div class="keybindRow">
+        <span class="keybindLabel">Move Right</span>
+        <button type="button" id="rebindGreenRightBtn" class="keybindValueBtn" data-action="greenRight">...</button>
+      </div>
+      <div class="keybindRow">
+        <span class="keybindLabel">Fire</span>
+        <button type="button" id="rebindGreenFireBtn" class="keybindValueBtn" data-action="greenFire">...</button>
+      </div>
+      <button type="button" id="resetKeybindsBtn">Reset to Defaults</button>
+      <div class="settingsRow hidden" id="oneHandedRow">
+        <label id="oneHandedLabel">One-handed layout (touch)</label>
+        <div class="selectorBtns" role="group" aria-labelledby="oneHandedLabel">
+          <button type="button" class="oneHandedBtn active" data-hand="off">Off</button>
+          <button type="button" class="oneHandedBtn" data-hand="left">Left</button>
+          <button type="button" class="oneHandedBtn" data-hand="right">Right</button>
+        </div>
+      </div>
+      <div class="settingsRow hidden" id="dragSensitivityRow">
+        <label for="dragSensitivitySlider">Touch drag sensitivity</label>
+        <input type="range" id="dragSensitivitySlider" min="50" max="150" value="100" />
+      </div>
+    </div>
+
+    <button id="settingsCloseBtn">← Back</button>
+  </div>
+</div>
+

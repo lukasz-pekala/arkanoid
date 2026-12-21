@@ -1,0 +1,32 @@
+<div id="levelSelectOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="levelSelectTitle">
+  <div id="levelSelectPanel">
+    <h1 id="levelSelectTitle">LEVEL SELECT</h1>
+    <p id="levelSelectIntro">Select a sector to see details, then launch or replay it.</p>
+    <div id="levelSelectBody">
+      <div id="levelSelectListWrap">
+        <div id="levelSelectListHeader">
+          <span>Sector</span>
+          <span>Name</span>
+          <span>High Score</span>
+          <span>Best Time</span>
+          <span class="lsColStatus">Status</span>
+        </div>
+        <div id="levelSelectList"></div>
+      </div>
+      <div id="levelSelectDetail">
+        <div id="lsdEmpty">Select a sector to see details.</div>
+        <div id="lsdContent" class="hidden">
+          <div id="lsdPreview"></div>
+          <h2 id="lsdTitle"></h2>
+          <div id="lsdStars"></div>
+          <p id="lsdBrief"></p>
+          <p id="lsdBests" class="hidden"></p>
+          <button id="lsdLaunchBtn">Launch Sector</button>
+          <p id="lsdLocked" class="hidden">Clear the sector before this one to unlock it.</p>
+        </div>
+      </div>
+    </div>
+    <button id="levelSelectCloseBtn">← Back</button>
+  </div>
+</div>
+
