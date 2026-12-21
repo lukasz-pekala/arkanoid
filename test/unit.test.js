@@ -9,6 +9,7 @@ const rng = require('../src/pure/rng.js');
 const bricks = require('../src/pure/bricks.js');
 const economy = require('../src/pure/economy.js');
 const ach = require('../src/pure/achievements.js');
+const streak = require('../src/pure/streak.js');
 
 test('mulberry32 is deterministic and in [0,1)', () => {
   const a = rng.mulberry32(12345), b = rng.mulberry32(12345);
@@ -68,6 +69,23 @@ test('every cosmetic requirement is a known achievement badge', () => {
   for (const def of Object.values(ach.COSMETIC_DEFS)) {
     if (def.requires) assert.ok(def.requires in ach.ACHIEVEMENT_BADGES, def.requires);
   }
+});
+
+test('daily streak: same day idempotent, next day extends, gaps restart', () => {
+  assert.deepEqual(streak.nextDailyStreak({}, '2026-12-21'), { last: '2026-12-21', streak: 1, best: 1 });
+  assert.deepEqual(streak.nextDailyStreak({ last: '2026-12-21', streak: 1, best: 1 }, '2026-12-21'), { last: '2026-12-21', streak: 1, best: 1 });
+  assert.deepEqual(streak.nextDailyStreak({ last: '2026-12-21', streak: 1, best: 1 }, '2026-12-22'), { last: '2026-12-22', streak: 2, best: 2 });
+  // month boundary + leap day are consecutive calendar days
+  assert.deepEqual(streak.nextDailyStreak({ last: '2026-12-31', streak: 4, best: 9 }, '2027-01-01'), { last: '2027-01-01', streak: 5, best: 9 });
+  assert.equal(streak.streakDayDiff('2028-02-28', '2028-02-29'), 1);
+  assert.equal(streak.streakDayDiff('2028-02-29', '2028-03-01'), 1);
+  // a skipped day (or a backwards clock) restarts at 1 but never lowers best
+  assert.deepEqual(streak.nextDailyStreak({ last: '2026-12-21', streak: 3, best: 7 }, '2026-12-23'), { last: '2026-12-23', streak: 1, best: 7 });
+  assert.deepEqual(streak.nextDailyStreak({ last: '2026-12-21', streak: 3, best: 7 }, '2026-12-20'), { last: '2026-12-20', streak: 1, best: 7 });
+  // garbage previous records degrade to a fresh streak instead of throwing
+  assert.deepEqual(streak.nextDailyStreak(null, '2026-12-21'), { last: '2026-12-21', streak: 1, best: 1 });
+  assert.deepEqual(streak.nextDailyStreak({ last: 42, streak: 'x' }, '2026-12-21'), { last: '2026-12-21', streak: 1, best: 1 });
+  assert.equal(streak.streakDayDiff('nonsense', '2026-12-21'), null);
 });
 
 test('build assembles a valid single-file game', () => {

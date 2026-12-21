@@ -19,12 +19,12 @@
   /* Desktop#9: shareable scorecard — styled like the menu's secondary action row (High Scores,
      Daily Challenge, etc.) rather than the big primary "New Game" gradient button, since saving
      an image is a secondary action on this screen. */
-  #shareScorecardBtn {
+  #shareScorecardBtn, #shareResultBtn {
     width: 100%; margin-top: 10px; background: rgba(255,255,255,0.05);
     border: 1px solid rgba(139,110,255,0.4); color: #cba8ff; box-shadow: none;
     padding: 10px 10px; font-size: 13px;
   }
-  #shareScorecardBtn:hover { background: rgba(255,255,255,0.1); filter: none; }
+  #shareScorecardBtn:hover, #shareResultBtn:hover { background: rgba(255,255,255,0.1); filter: none; }
   #toastContainer {
     position: fixed; top: 46px; left: 50%; transform: translateX(-50%); z-index: 8;
     display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;

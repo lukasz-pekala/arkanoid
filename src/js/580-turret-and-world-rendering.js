@@ -111,7 +111,7 @@
     if (def.ammoPool) {
       ctx.save();
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      ctx.font = 'bold 9px Segoe UI, Arial';
+      ctx.font = scaledCanvasFont(9);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
       ctx.shadowColor = 'rgba(0,0,0,0.8)';
@@ -227,7 +227,7 @@
       ctx.fillStyle = '#160e2e';
       ctx.strokeStyle = '#160e2e';
       if (!drawCapsuleIcon(ctx, c.type)) {
-        ctx.font = 'bold 13px Segoe UI, Arial';
+        ctx.font = scaledCanvasFont(13);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(info.label, 0, 1);
@@ -365,7 +365,7 @@
       // Co-op, where red/green is the only thing telling the two paddles apart.
       if (colorblindMode && gameMode !== 'single') {
         ctx.fillStyle = '#160e2e';
-        ctx.font = 'bold 10px Segoe UI, Arial';
+        ctx.font = scaledCanvasFont(10);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(key === 'red' ? 'R' : 'G', p.x + p.width / 2, PADDLE_Y + PADDLE_H / 2 + 1);
@@ -465,7 +465,7 @@
 
     if (state === 'playing' && !ball.launched) {
       ctx.fillStyle = 'rgba(255,255,255,0.7)';
-      ctx.font = '14px Segoe UI, Arial';
+      ctx.font = scaledCanvasFont(14, '');
       ctx.textAlign = 'center';
       ctx.fillText(isTouchDevice ? 'Tap FIRE to launch' : 'Click or press SPACE to launch', W / 2, PADDLE_Y - 30);
     }
@@ -502,7 +502,7 @@
       // FUN: boss brick nickname — a small subtitle naming this level's boss brick, giving
       // the recurring encounter a bit of character/memorability beyond just "the tanky one."
       if (sectorCard.boss && sectorCard.bossNickname) {
-        ctx.font = '13px Segoe UI, Arial';
+        ctx.font = scaledCanvasFont(13, '');
         ctx.fillStyle = '#ffd9a0';
         ctx.shadowBlur = 8;
         ctx.fillText(`"${sectorCard.bossNickname}"`, W / 2, H / 2 + 27);

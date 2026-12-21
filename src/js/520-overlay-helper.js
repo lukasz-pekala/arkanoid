@@ -17,6 +17,7 @@
   function showGameOver(title, text) {
     stopAllRocketFlightSfx();
     sfx.gameOver();
+    announceSR(`${title}. ${text}`);
     // No mode/difficulty selectors here — this screen is already crowded with the run
     // summary and (often) a high-score entry form, and changing those mid-flow belongs on
     // the actual main menu, not bolted onto the death screen. "New Game" (not "Try Again")

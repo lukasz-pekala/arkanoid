@@ -10,6 +10,7 @@ Co-op galaxy Arkanoid. Developed as many small files in `src/`, shipped as **one
 | `npm run dev` | rebuild on save + serve http://localhost:8080 (reload the tab after saving) |
 | `npm run build` | write `dist/index.html` |
 | `npm test` | unit tests + a build sanity check (syntax, duplicate element ids) |
+| `npm run smoke` | headless Edge/Chrome playthrough: menu → play → pause → resume → quit (no deps; `SMOKE_BROWSER` overrides the browser path; skipped locally if none is installed, required in CI) |
 
 Needs Node 22+. No dependencies. `dist/` is not committed.
 

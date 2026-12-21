@@ -533,6 +533,7 @@
       if (bricks.every(b => !b.alive || b.type === 'wall')) {
         const clearedLevel = level;
         state = 'levelclear';
+        announceSR(`Sector ${clearedLevel} cleared`);
         // A brief light-sweep flash plays over the last live frame — since update()/draw()
         // decay and render it regardless of state, it's still visible (dimly, through the
         // semi-transparent results overlay) for its short life even after the state flip.

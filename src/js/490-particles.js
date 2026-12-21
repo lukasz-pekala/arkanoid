@@ -3,11 +3,18 @@
   // angleMin/angleMax (radians, 0 = +x, PI/2 = down), speedMin/speedMax, gravity (px/s^2),
   // drift (horizontal wobble strength for snow), spin (max rad/s rotation for shards),
   // spawnSpreadX (randomize spawn x across this width, e.g. for snow shed off a whole brick).
+  // Hard ceiling on live particles: bursts can stack (multiball + explosions + flame trails
+  // spawning every frame), and an unbounded array of objects is exactly what tanks low-end
+  // phones. Past the cap, new spawns are simply dropped — the oldest particles still die on
+  // schedule, so this degrades density, never correctness.
+  const MAX_PARTICLES = 600;
   function spawnParticles(x, y, color, opts) {
     opts = opts || {};
     const kind = opts.kind || 'circle';
     const baseCount = opts.count != null ? opts.count : 10;
-    const count = reduceMotion ? Math.max(2, Math.round(baseCount * 0.4)) : baseCount;
+    const room = MAX_PARTICLES - particles.length;
+    if (room <= 0) return;
+    const count = Math.min(room, reduceMotion ? Math.max(2, Math.round(baseCount * 0.4)) : baseCount);
     const angleMin = opts.angleMin != null ? opts.angleMin : 0;
     const angleMax = opts.angleMax != null ? opts.angleMax : Math.PI * 2;
     const speedMin = opts.speedMin != null ? opts.speedMin : 40;

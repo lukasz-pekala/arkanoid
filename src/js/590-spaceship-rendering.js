@@ -62,7 +62,7 @@
       // Single mode only ever has one ship, so labeling it "R" told a solo player nothing.
       if (colorblindMode && gameMode !== 'single') {
         ctx.fillStyle = '#160e2e';
-        ctx.font = 'bold 10px Segoe UI, Arial';
+        ctx.font = scaledCanvasFont(10);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(key === 'red' ? 'R' : 'G', 0, 3);

@@ -1,5 +1,10 @@
   // ---------- Settings (volume, mute, reduce-motion, pickup toasts, mode/difficulty) — persisted across sessions ----------
   const SETTINGS_KEY = 'galaxyBreakersSettings';
+  // Bumped only when the saved settings shape changes incompatibly. applySettings() below is
+  // deliberately lenient (unknown/missing fields fall back to defaults), so old saves keep
+  // loading across versions; the version exists so a future migration has something to key on
+  // and so exported save files (125-save-transfer.js) can declare what they contain.
+  const SETTINGS_SCHEMA_VERSION = 1;
   // Default to the OS-level "reduce motion" preference; a saved setting (applySettings) overrides it.
   let reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let pickupToasts = false;
@@ -37,6 +42,7 @@
   let dailyChallengeSavedDifficulty = null; // the player's real difficulty, while a Daily Challenge run has it pinned
   function saveSettings() {
     const data = {
+      schemaVersion: SETTINGS_SCHEMA_VERSION,
       gameMode, difficulty: dailyChallengeSavedDifficulty !== null ? dailyChallengeSavedDifficulty : difficulty, muted, volume, reduceMotion, pickupToasts, seenIntro,
       reduceFlash, colorblindMode, keymap, selectedSkin, selectedTrail,
       seenCoopSetup, uiTextScale, seenRotateHint, aspectLock, hudCompact, seenFullscreenEscHint,

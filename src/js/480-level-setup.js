@@ -204,6 +204,7 @@
     }
 
     buildLevel(level);
+    announceSR(`Sector ${level}${dailyChallengeActive ? ', Daily Challenge' : ''}`);
     state = 'playing';
     overlay.classList.add('hidden');
     shopOverlay.classList.add('hidden');

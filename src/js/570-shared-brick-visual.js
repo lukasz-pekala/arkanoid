@@ -43,29 +43,36 @@
     // read as "metallic/precious" rather than just another flat HP-tier color — gold in
     // particular used to sit close enough to the normal-brick yellow/orange tiers that it
     // was easy to miss entirely.
-    if (b.type === 'gold') {
-      const grad = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
-      grad.addColorStop(0, '#fff3b8');
-      grad.addColorStop(0.5, '#f0b429');
-      grad.addColorStop(1, '#a8690e');
-      ctx.fillStyle = grad;
-    } else if (b.type === 'metal') {
-      const grad = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
-      if (b.isBoss) {
-        // Boss brick reuses Metal's tankiness/splash-immunity wholesale (see buildLevel), but
-        // used to also reuse its exact grey fill — indistinguishable from the ordinary Metal
-        // bricks scattered through the rest of the boss's own pictorial layout. A hostile
-        // crimson/gold palette here is the fastest "that one's different" signal, before a
-        // player even reads its HP.
-        grad.addColorStop(0, '#ffd9a0');
-        grad.addColorStop(0.5, '#c93a3a');
-        grad.addColorStop(1, '#4a1414');
-      } else {
-        grad.addColorStop(0, '#ccd3e2');
-        grad.addColorStop(0.5, BRICK_TYPE_INFO.metal.color);
-        grad.addColorStop(1, '#5c6478');
+    if (b.type === 'gold' || b.type === 'metal') {
+      // PERF: cache the per-brick gradient instead of allocating a new CanvasGradient every
+      // frame for every gold/metal brick. The key covers everything the stops/coords depend
+      // on (type, position for movers, boss-ness); a Mover-style position change just misses
+      // the cache and rebuilds once. Bricks are recreated per level, so no stale entries.
+      const gradKey = b.type + '|' + b.x + '|' + b.y + '|' + b.h + '|' + (b.isBoss ? 1 : 0);
+      if (b._gradKey !== gradKey || !b._grad) {
+        const grad = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
+        if (b.type === 'gold') {
+          grad.addColorStop(0, '#fff3b8');
+          grad.addColorStop(0.5, '#f0b429');
+          grad.addColorStop(1, '#a8690e');
+        } else if (b.isBoss) {
+          // Boss brick reuses Metal's tankiness/splash-immunity wholesale (see buildLevel), but
+          // used to also reuse its exact grey fill — indistinguishable from the ordinary Metal
+          // bricks scattered through the rest of the boss's own pictorial layout. A hostile
+          // crimson/gold palette here is the fastest "that one's different" signal, before a
+          // player even reads its HP.
+          grad.addColorStop(0, '#ffd9a0');
+          grad.addColorStop(0.5, '#c93a3a');
+          grad.addColorStop(1, '#4a1414');
+        } else {
+          grad.addColorStop(0, '#ccd3e2');
+          grad.addColorStop(0.5, BRICK_TYPE_INFO.metal.color);
+          grad.addColorStop(1, '#5c6478');
+        }
+        b._grad = grad;
+        b._gradKey = gradKey;
       }
-      ctx.fillStyle = grad;
+      ctx.fillStyle = b._grad;
     } else if (b.type === 'wall') {
       ctx.fillStyle = BRICK_TYPE_INFO.wall.color;
     } else if (b.type === 'explosive') {
@@ -342,7 +349,7 @@
       const bob = Math.sin(t * 5 + b.x * 0.1) * 1.5;
       ctx.save();
       ctx.fillStyle = 'rgba(20,10,30,0.6)';
-      ctx.font = 'bold 15px Segoe UI, Arial';
+      ctx.font = scaledCanvasFont(15);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('↔', b.x + b.w / 2 + bob, b.y + b.h / 2 + 1);
       ctx.restore();
@@ -363,7 +370,7 @@
       roundRect(ctx, b.x - 2, b.y - 2, b.w + 4, b.h + 4, 6);
       ctx.stroke();
       ctx.shadowBlur = 0;
-      ctx.font = 'bold 13px Segoe UI, Arial';
+      ctx.font = scaledCanvasFont(13);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.shadowColor = 'rgba(0,0,0,0.6)';
       ctx.shadowBlur = 3;
@@ -409,7 +416,10 @@
   // paddle — those used to have no on-screen duration indicator at all.
   function drawStatusBadgeRow(items, centerX, by) {
     if (!items.length) return;
-    const badgeR = 8, spacing = 20;
+    // Badge circle + label scale together with the text-size setting (see 065 helpers) —
+    // scaling only the glyph would spill out of its ring.
+    const badgeScale = canvasTextScale();
+    const badgeR = 8 * badgeScale, spacing = 20 * badgeScale;
     const cx0 = centerX - (items.length - 1) * spacing / 2;
     items.forEach((s, i) => {
       const bx = cx0 + i * spacing;
@@ -440,7 +450,7 @@
       ctx.arc(bx, by, r - 3, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = col;
-      ctx.font = 'bold 10px Segoe UI, Arial';
+      ctx.font = scaledCanvasFont(10);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(s.info.label, bx, by + 1);
