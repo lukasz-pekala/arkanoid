@@ -4,11 +4,21 @@
       ctx.save();
       ctx.translate(a.x, a.y);
       ctx.rotate(a.rot);
-      ctx.fillStyle = '#8a7a63';
-      ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+      const rock = ctx.createLinearGradient(-a.r, -a.r, a.r, a.r);
+      rock.addColorStop(0, '#b8a18a');
+      rock.addColorStop(0.45, '#78685e');
+      rock.addColorStop(1, '#39394a');
+      ctx.fillStyle = rock;
+      ctx.strokeStyle = 'rgba(207,200,174,0.55)';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(0, 0, a.r, 0, Math.PI * 2);
+      for (let i = 0; i < 12; i++) {
+        const angle = i * Math.PI / 6;
+        const r = a.r * (0.93 + 0.06 * Math.sin(i * 2.7 + a.r));
+        if (i === 0) ctx.moveTo(Math.cos(angle) * r, Math.sin(angle) * r);
+        else ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+      }
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
@@ -50,14 +60,7 @@
       ctx.translate(s.x, s.y);
       ctx.shadowColor = s.glow;
       ctx.shadowBlur = 16;
-      ctx.fillStyle = s.color;
-      ctx.beginPath();
-      ctx.moveTo(0, -16);
-      ctx.lineTo(12, 14);
-      ctx.lineTo(0, 8);
-      ctx.lineTo(-12, 14);
-      ctx.closePath();
-      ctx.fill();
+      drawSurveyShip(ctx, s.color);
       // Colorblind aid: same "only meaningful in Co-op" scoping as the paddle label above —
       // Single mode only ever has one ship, so labeling it "R" told a solo player nothing.
       if (colorblindMode && gameMode !== 'single') {

@@ -9,9 +9,17 @@
 
     <div class="settingsTabPanel" id="settingsTabSound" data-tab-panel="sound">
       <div class="settingsRow">
-        <label for="volumeSlider">♪ SFX Volume</label>
+        <label for="volumeSlider">Audio volume</label>
         <input type="range" id="volumeSlider" min="0" max="100" value="70" />
         <button id="settingsMuteBtn">Mute</button>
+      </div>
+      <div class="settingsRow">
+        <label for="soundscapeToggle">Music and ambience</label>
+        <label class="toggleHit"><input type="checkbox" id="soundscapeToggle" class="toggleSwitch" checked /></label>
+      </div>
+      <div class="settingsRow">
+        <label for="soundtrackSelect">Soundtrack</label>
+        <select id="soundtrackSelect"><option value="auto">Automatic</option></select>
       </div>
     </div>
 

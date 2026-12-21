@@ -28,11 +28,21 @@
     ctx.save();
     ctx.shadowColor = shadowColor;
     ctx.shadowBlur = isExtra ? 10 : 14;
-    ctx.fillStyle = fill;
+    const core = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.08, x, y, r);
+    core.addColorStop(0, '#ffffff');
+    core.addColorStop(0.45, fill);
+    core.addColorStop(1, ballStatus.phase > 0 ? '#7945b5' : '#78b7bb');
+    ctx.fillStyle = core;
     ctx.globalAlpha = ballStatus.phase > 0 ? 0.7 : 1;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255,255,255,.8)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.72, Math.PI * 1.05, Math.PI * 1.65);
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -43,8 +53,8 @@
       const intensity = shake.magnitude * (shake.time / shake.duration);
       ctx.translate((Math.random() - 0.5) * intensity * 2, (Math.random() - 0.5) * intensity * 2);
     }
-    drawNebula();
-    drawStars(16);
+    drawOrbitalBackdrop();
+    drawStars(reduceMotion ? 0 : 16);
     if (state === 'menu') drawMenuBackground(0.016);
 
     if (sceneMode === 'spaceship') drawSpaceship(); else drawBreakout();

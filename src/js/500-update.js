@@ -1,6 +1,7 @@
   // ---------- Update ----------
   let lastTime = performance.now();
   function update(dt) {
+    updateSoundscape();
     pollGamepadFire(); // Desktop#2 — checked every frame regardless of state, same as it's a no-op when nothing's connected
     if (state === 'playing') updateBreakout(dt);
     else if (state === 'spaceship') updateSpaceship(dt);

@@ -12,7 +12,10 @@
   // each individual sound's own volume.
   let masterBus = null;
   function ensureAudio() {
-    if (audioCtx) return;
+    if (audioCtx) {
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return;
+    }
     try {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       masterBus = audioCtx.createDynamicsCompressor();
@@ -155,11 +158,11 @@
     // Pitch rises a step per combo tier (0-4), so a hot streak audibly climbs instead of
     // sounding identical to the very first hit of a run. Takes the raw combo count (not a
     // pre-bucketed tier) and buckets it here via Math.min(..., 4).
-    paddleHit: (combo) => beep(220 + Math.min(combo || 0, 4) * 45, 0.06, 'square', 0.12),
-    brickHit: () => beep(330, 0.045, 'square', 0.10),
+    paddleHit: (combo) => impactCue('paddle', combo),
+    brickHit: () => impactCue('hit'),
     // Pitched by the broken brick's HP-tier index (0=red/lowest .. 4=blue/highest), so a
     // level's brick-break chatter has some melodic variety instead of one flat note.
-    brickBreak: (tier) => beep(560 + Math.min(Math.max(tier || 0, 0), 4) * 70, 0.09, 'triangle', 0.14),
+    brickBreak: (tier) => impactCue('break', tier),
     fire: () => beep(180, 0.05, 'sawtooth', 0.10),
     // A heavier, lower "whump" for the Rocket Launcher — distinct from the cannon's quick
     // sawtooth blip, reads as launching something with actual mass behind it. Layered with a
@@ -180,7 +183,7 @@
     // (an unowned weapon slot, or firing with an empty magazine) — distinct from silence, which
     // reads as "did my input even register?"
     weaponDenied: () => beep(140, 0.05, 'square', 0.07),
-    capsule: () => beep(700, 0.14, 'sine', 0.15),
+    capsule: () => impactCue('pickup'),
     lifeLost: () => beep(100, 0.3, 'sawtooth', 0.18),
     levelClear: () => playJingle([{ freq: 523, delay: 0, dur: 0.12 }, { freq: 659, delay: 0.1, dur: 0.12 }, { freq: 784, delay: 0.2, dur: 0.22 }]),
     shipHit: () => beep(90, 0.25, 'sawtooth', 0.18),
@@ -268,7 +271,7 @@
     ]),
     // A very light tap for menu/UI buttons — quiet enough to sit under any button's own,
     // more specific sound (e.g. a shop purchase chime) without fighting it.
-    uiClick: () => beep(1200, 0.035, 'sine', 0.05),
+    uiClick: () => impactCue('ui'),
     // A soft two-note thump (not a beep) at 1 life remaining — tension without being shrill.
     lowLifePulse: () => playJingle([{ freq: 90, delay: 0, dur: 0.12, type: 'sine', vol: 0.1 }, { freq: 70, delay: 0.09, dur: 0.16, type: 'sine', vol: 0.09 }]),
     // A quiet single tick synced to the Extra Life capsule's own heartbeat pulse while it falls.

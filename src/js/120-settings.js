@@ -46,7 +46,7 @@
       gameMode, difficulty: dailyChallengeSavedDifficulty !== null ? dailyChallengeSavedDifficulty : difficulty, muted, volume, reduceMotion, pickupToasts, seenIntro,
       reduceFlash, colorblindMode, keymap, selectedSkin, selectedTrail,
       seenCoopSetup, uiTextScale, seenRotateHint, aspectLock, hudCompact, seenFullscreenEscHint,
-      oneHandedMode, dragSensitivity
+      oneHandedMode, dragSensitivity, soundscapeEnabled, soundtrackChoice
     };
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(data)); } catch (e) { memorySettings = data; markStorageUnavailable(); }
   }
@@ -68,6 +68,10 @@
     applyDifficultyTheme();
     if (typeof s.muted === 'boolean') muted = s.muted;
     if (typeof s.volume === 'number' && isFinite(s.volume)) volume = clamp(s.volume, 0, 1);
+    if (typeof s.soundscapeEnabled === 'boolean') soundscapeEnabled = s.soundscapeEnabled;
+    document.getElementById('soundscapeToggle').checked = soundscapeEnabled;
+    if (ORBITAL_TRACKS.some(t => t.id === s.soundtrackChoice)) soundtrackChoice = s.soundtrackChoice;
+    soundtrackSelect.value = soundtrackChoice;
     if (typeof s.reduceMotion === 'boolean') reduceMotion = s.reduceMotion;
     if (typeof s.pickupToasts === 'boolean') pickupToasts = s.pickupToasts;
     if (typeof s.reduceFlash === 'boolean') reduceFlash = s.reduceFlash;
@@ -109,6 +113,17 @@
   volumeSliderEl.addEventListener('input', () => {
     volume = clamp(parseInt(volumeSliderEl.value, 10) / 100, 0, 1);
     applyMuteUI();
+    saveSettings();
+  });
+  const soundtrackSelect = document.getElementById('soundtrackSelect');
+  for (const track of ORBITAL_TRACKS) soundtrackSelect.add(new Option(track.title, track.id));
+  soundtrackSelect.addEventListener('change', () => {
+    soundtrackChoice = soundtrackSelect.value;
+    saveSettings();
+  });
+  document.getElementById('soundscapeToggle').addEventListener('change', e => {
+    soundscapeEnabled = e.target.checked;
+    if (soundscapeEnabled && !muted) ensureAudio();
     saveSettings();
   });
   settingsMuteBtn.addEventListener('click', () => {

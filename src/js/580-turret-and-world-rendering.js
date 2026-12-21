@@ -351,10 +351,26 @@
 
       ctx.save();
       ctx.shadowColor = p.glow;
-      ctx.shadowBlur = 16;
-      ctx.fillStyle = p.status.freeze > 0 ? '#8fd8ff' : p.color;
+      ctx.shadowBlur = 8;
+      const hull = ctx.createLinearGradient(0, PADDLE_Y, 0, PADDLE_Y + PADDLE_H);
+      hull.addColorStop(0, '#d7e8df');
+      hull.addColorStop(0.28, p.status.freeze > 0 ? '#8fd8ff' : p.color);
+      hull.addColorStop(0.75, '#3c6570');
+      hull.addColorStop(1, '#1a303e');
+      ctx.fillStyle = hull;
       roundRect(ctx, p.x, PADDLE_Y, p.width, PADDLE_H, 6);
       ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#18333f';
+      for (const x of [p.x + 7, p.x + p.width - 11]) {
+        ctx.fillRect(x, PADDLE_Y + 4, 4, PADDLE_H - 8);
+      }
+      ctx.strokeStyle = 'rgba(220,245,230,.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(p.x + 14, PADDLE_Y + 3);
+      ctx.lineTo(p.x + p.width - 14, PADDLE_Y + 3);
+      ctx.stroke();
       // Unlockable cosmetic skin: a thin racing-stripe band in the skin's theme color down
       // the middle of the paddle — purely decorative, doesn't change gameplay at all.
       if (selectedSkin !== 'default' && COSMETIC_DEFS[selectedSkin]) {

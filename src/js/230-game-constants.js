@@ -12,7 +12,7 @@
   const BRICK_TOP = 70;
   const BRICK_LEFT = (W - (BRICK_COLS * (BRICK_W + BRICK_GAP) - BRICK_GAP)) / 2;
 
-  const BRICK_COLORS = ['#ff5c6c', '#ffb35c', '#f6ff5c', '#5cff9a', '#5cc9ff'];
+  const BRICK_COLORS = ['#e77968', '#e8a65e', '#d2bd67', '#5eb99c', '#62aec9'];
 
   // ---------- Seeded RNG (level layouts are deterministic per level+difficulty so
   // "beat your best score/time" comparisons on a replayed level are actually fair —

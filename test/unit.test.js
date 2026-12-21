@@ -10,6 +10,28 @@ const bricks = require('../src/pure/bricks.js');
 const economy = require('../src/pure/economy.js');
 const ach = require('../src/pure/achievements.js');
 const streak = require('../src/pure/streak.js');
+const soundtrack = require('../src/pure/soundtrack.js');
+
+test('orbital tracks share a motif and develop in stages', () => {
+  const { ORBITAL_TRACKS, ORBITAL_MOTIF, orbitalScoreEvents } = soundtrack;
+  assert.equal(ORBITAL_TRACKS.length, 4);
+  assert.equal(new Set(ORBITAL_TRACKS.map(t => t.id)).size, 4);
+  assert.equal(new Set(ORBITAL_TRACKS.map(t => t.bpm)).size, 4);
+  for (const [index, track] of ORBITAL_TRACKS.entries()) {
+    const events = Array.from({ length: 64 }, (_, step) => orbitalScoreEvents(index, step, 'playing'));
+    assert.ok(events.slice(0, 16).every(row => row.every(e => e.voice !== 'arp')));
+    assert.ok(events.slice(16).some(row => row.some(e => e.voice === 'arp')));
+    assert.ok(events.slice(0, 32).every(row => row.every(e => e.voice !== 'synth')));
+    assert.ok(events[32].some(e => e.voice === 'synth'));
+    assert.equal(events[0].find(e => e.voice === 'lead').midi, track.tonic + 12 + ORBITAL_MOTIF[0]);
+    for (const row of events) for (const e of row) {
+      assert.ok(Number.isFinite(e.midi) && e.length > 0 && e.level > 0);
+    }
+    assert.ok(orbitalScoreEvents(index, 32, 'menu').every(e => ['pad', 'bell'].includes(e.voice)));
+  }
+  assert.deepEqual(orbitalScoreEvents(-1, 0, 'playing'), []);
+  assert.deepEqual(orbitalScoreEvents(0, -1, 'playing'), []);
+});
 
 test('mulberry32 is deterministic and in [0,1)', () => {
   const a = rng.mulberry32(12345), b = rng.mulberry32(12345);

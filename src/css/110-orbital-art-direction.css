@@ -1,0 +1,131 @@
+  /* Orbital salvage console. The illustration is embedded by the build step. */
+  :root {
+    --ink: #08131e;
+    --panel: #102331;
+    --line: #345461;
+    --signal: #79dfc9;
+    --warm: #ffb677;
+    --paper: #e0eee9;
+  }
+  html, body {
+    background: radial-gradient(ellipse at 70% 15%, #193746 0%, #0a1622 48%, #050c15 100%);
+    color: var(--paper);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  canvas#game {
+    background: #08131f;
+    border: 1px solid #41616a;
+    box-shadow: 0 0 0 4px #0e202d, 0 0 0 5px #29404c, 0 18px 65px #030910aa;
+  }
+  #hud {
+    background: linear-gradient(180deg, #102330f2, #0a1823e8);
+    border-bottom: 1px solid #345461;
+    color: var(--paper);
+    text-shadow: none;
+    letter-spacing: .06em;
+  }
+  #hud b { color: var(--signal); font-variant-numeric: tabular-nums; }
+  #hud #score { color: var(--warm); }
+  #muteBtn, #settingsBtn, #fullscreenBtn, #onscreenPauseBtn {
+    background: #122734;
+    border: 1px solid #42616a;
+    color: var(--paper);
+    box-shadow: inset 0 1px #ffffff12;
+  }
+  #overlay {
+    background: radial-gradient(ellipse at 70% 20%, #193344, #091522 60%, #060e18);
+  }
+  #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
+    background-image: url("data:image/svg+xml,__ORBITAL_ART__"),
+      linear-gradient(90deg, #091522 0%, #091522dd 35%, transparent 68%),
+      radial-gradient(ellipse at 75% 30%, #1a3645, #091522 65%, #060e18);
+    background-repeat: no-repeat;
+    background-position: right 3vw center, center, center;
+    background-size: min(60vw, 88vh), cover, cover;
+  }
+  #menuHero {
+    background: none;
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+  #overlay:has(#menuConfigPanel:not(.hidden)) #menuHero::before {
+    content: 'ORBITAL SALVAGE   /   FLIGHT CONTROL';
+    color: var(--signal);
+    font: 600 11px/1.4 'Segoe UI', system-ui, sans-serif;
+    letter-spacing: .23em;
+  }
+  #menuHero h1 {
+    color: var(--paper);
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    font-size: clamp(30px, 4.5vw, 58px);
+    line-height: 1.04;
+    letter-spacing: .035em;
+    filter: none;
+    animation: none;
+    text-shadow: 0 3px 0 #294753;
+  }
+  #overlay p, #overlay p.tagline { color: #b7c9cd; }
+  #menuConfigPanel, #shopPanel, #settingsPanel, #pausePanel {
+    background: linear-gradient(145deg, #18303d, #0d1d2a);
+    border: 1px solid var(--line);
+    box-shadow: inset 0 1px #ffffff12, 0 12px 35px #02091155;
+    border-radius: 10px;
+  }
+  #overlay button, #shopContinueBtn {
+    background: linear-gradient(180deg, #213e4b, #142a37);
+    border: 1px solid #42616a;
+    color: var(--paper);
+    box-shadow: inset 0 1px #ffffff15;
+    border-radius: 7px;
+  }
+  #overlay button#startBtn, #shopContinueBtn {
+    background: linear-gradient(180deg, #a4ead6, #70cbb7);
+    border: 1px solid #b6f4df;
+    color: #09232a;
+    box-shadow: 0 4px 0 #376f69, 0 8px 20px #02091166;
+    font-weight: 750;
+  }
+  .modeBtn.active, .diffBtn.active {
+    color: #b5f4e3;
+    border-color: #69bcae;
+    background: #21483f;
+  }
+  button:focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
+  #soundtrackSelect {
+    background: var(--panel); color: var(--paper); border: 1px solid var(--line);
+    border-radius: 6px; padding: 8px 12px; font: inherit;
+  }
+  #soundtrackSelect:focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
+  @media (min-width: 1050px) and (min-height: 600px) {
+    #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
+      align-items: flex-start;
+      text-align: left;
+      padding-left: max(6vw, calc((100vw - 1380px) / 2));
+      padding-right: 58vw;
+      gap: 22px;
+    }
+    #overlay:has(#menuConfigPanel:not(.hidden)) #menuHero,
+    #overlay:has(#menuConfigPanel:not(.hidden)) #introBlock { align-items: flex-start; }
+    #overlay:has(#menuConfigPanel:not(.hidden)) #menuButtons { margin: 0; }
+    #overlay:has(#menuConfigPanel:not(.hidden)) #menuConfigPanel { margin: 0; }
+  }
+  @media (max-width: 1049px), (max-height: 599px) {
+    #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
+      background-image: radial-gradient(ellipse at 50% 0%, #214555, #091522 65%, #060e18);
+      background-size: cover;
+    }
+    #overlay:has(#menuConfigPanel:not(.hidden)) #menuHero::after {
+      content: '';
+      display: block;
+      width: min(280px, 70vw);
+      height: 110px;
+      background: url("data:image/svg+xml,__ORBITAL_ART__") center / contain no-repeat;
+    }
+  }
+  @media (max-height: 599px) {
+    #overlay { gap: 10px; }
+    #overlay:has(#menuConfigPanel:not(.hidden)) #menuHero::after { display: none; }
+    #menuHero h1 { font-size: 30px; }
+  }

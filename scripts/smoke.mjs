@@ -132,6 +132,28 @@ async function main() {
 
   step('load menu');
   await waitFor(`!!document.getElementById('startBtn') && ${visible('overlay')}`, 'menu overlay visible');
+  step('soundscape preference persists');
+  const soundscape = await evalJs(`(() => {
+    const toggle = document.getElementById('soundscapeToggle');
+    const original = toggle.checked;
+    toggle.click();
+    const saved = JSON.parse(localStorage.getItem('galaxyBreakersSettings'));
+    const changed = saved.soundscapeEnabled === !original;
+    toggle.click();
+    return changed && JSON.parse(localStorage.getItem('galaxyBreakersSettings')).soundscapeEnabled === original;
+  })()`);
+  if (!soundscape) throw new Error('soundscape setting was not saved');
+  const trackChoice = await evalJs(`(() => {
+    const select = document.getElementById('soundtrackSelect');
+    const count = select.options.length;
+    select.value = 'vector';
+    select.dispatchEvent(new Event('change'));
+    const saved = JSON.parse(localStorage.getItem('galaxyBreakersSettings')).soundtrackChoice;
+    select.value = 'auto';
+    select.dispatchEvent(new Event('change'));
+    return count === 5 && saved === 'vector';
+  })()`);
+  if (!trackChoice) throw new Error('soundtrack selection was not saved');
   step('start mission');
   const how = await evalJs(`(() => {
     document.getElementById('startBtn').click();

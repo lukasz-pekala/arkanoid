@@ -78,7 +78,18 @@
     } else if (b.type === 'explosive') {
       ctx.fillStyle = BRICK_TYPE_INFO.explosive.color;
     } else {
-      ctx.fillStyle = BRICK_COLORS[Math.min(b.maxHp - 1, BRICK_COLORS.length - 1)];
+      const color = BRICK_COLORS[Math.min(b.maxHp - 1, BRICK_COLORS.length - 1)];
+      const key = 'hull|' + color + '|' + b.x + '|' + b.y + '|' + b.h;
+      if (b._hullKey !== key) {
+        const hull = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
+        hull.addColorStop(0, '#e1e9d8');
+        hull.addColorStop(0.14, color);
+        hull.addColorStop(0.72, color);
+        hull.addColorStop(1, '#344552');
+        b._hullGrad = hull;
+        b._hullKey = key;
+      }
+      ctx.fillStyle = b._hullGrad;
     }
     roundRect(ctx, b.x, b.y, b.w, b.h, 4);
     ctx.fill();
@@ -127,6 +138,7 @@
     ctx.lineWidth = 1;
     roundRect(ctx, b.x, b.y, b.w, b.h, 4);
     ctx.stroke();
+    drawHullEtching(ctx, b);
 
     // Ice tint fill goes down BEFORE the cracks so the cracks stay visible through the
     // ice rather than being painted over by it — an ice brick should visibly show its
