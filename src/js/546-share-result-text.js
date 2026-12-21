@@ -6,7 +6,7 @@
   function buildResultText() {
     const diffLabel = (DIFFICULTY_PRESETS[difficulty] || DIFFICULTY_PRESETS.medium).label;
     const kind = dailyChallengeActive
-      ? `Daily Challenge ${dailyDateKey()}`
+      ? `Daily Challenge ${dailyDateKey()}${activeMutator ? ' (' + activeMutator.label + ')' : ''}`
       : `${gameMode === 'single' ? 'Single' : 'Co-op'} · ${diffLabel}`;
     let streakNote = '';
     if (dailyChallengeActive && typeof loadDailyStreak === 'function') {

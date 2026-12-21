@@ -101,3 +101,22 @@ test('every @include in src/js points at an existing pure module', () => {
     }
   }
 });
+
+test('daily mutators: deterministic, valid, varied, and sane', () => {
+  const mut = require('../src/pure/mutators.js');
+  assert.equal(mut.pickMutator(20261221), mut.pickMutator(20261221));
+  const seen = new Set();
+  for (let d = 0; d < 365; d++) {
+    const seed = 20260101 + d; // not real dates, just many distinct seeds
+    const i = mut.pickMutatorIndex(seed);
+    assert.ok(Number.isInteger(i) && i >= 0 && i < mut.MUTATORS.length);
+    seen.add(i);
+  }
+  assert.equal(seen.size, mut.MUTATORS.length, 'every mutator gets picked sometimes');
+  for (const m of mut.MUTATORS) {
+    assert.ok(m.id && m.label && m.desc);
+    assert.ok(m.ball > 0 && m.paddle > 0 && Number.isInteger(m.lives) && m.lives >= 1);
+  }
+  assert.equal(new Set(mut.MUTATORS.map(m => m.id)).size, mut.MUTATORS.length, 'ids unique');
+  assert.ok(mut.pickMutatorIndex(0) >= 0 && mut.pickMutatorIndex(-5) >= 0 && mut.pickMutatorIndex(2 ** 40) >= 0);
+});

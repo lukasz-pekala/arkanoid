@@ -198,6 +198,7 @@
     if (gameMode === 'single') w *= SOLO_WIDTH_MULT;
     if (p.status.wide > 0) w *= 1.35;
     if (p.status.shrink > 0) w *= 0.65;
+    w *= mutatorMult('paddle'); // Daily Challenge mutator (x1 otherwise)
     return w;
   }
 

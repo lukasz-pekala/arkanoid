@@ -174,6 +174,15 @@ async function main() {
   await evalJs(`document.getElementById('dailyChallengeBtn').click()`);
   await waitFor(hidden('overlay'), 'daily run started');
   await sleep(300);
+  const mut = await evalJs(`(() => ({
+    badge: document.getElementById('modeDiffBadge').textContent,
+    hearts: document.getElementById('heartsRow').textContent.length,
+    note: document.getElementById('dailyMutatorNote').textContent,
+  }))()`);
+  const m = /Today's mutator: (.+?) — /.exec(mut.note);
+  if (!m) throw new Error(`menu mutator note missing: ${JSON.stringify(mut)}`);
+  if (!mut.badge.includes(m[1])) throw new Error(`HUD badge lacks mutator "${m[1]}": ${JSON.stringify(mut)}`);
+  if (mut.hearts < 1 || mut.hearts > 4) throw new Error(`unexpected life count for mutator: ${JSON.stringify(mut)}`);
   await pressEscape();
   await waitFor(visible('pauseOverlay'), 'pause overlay visible in daily run');
   await evalJs(`document.getElementById('quitToMenuBtn').click()`);

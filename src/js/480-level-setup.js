@@ -126,7 +126,7 @@
         b.movePhase = rng() * Math.PI * 2;
       }
     }
-    ball.speed = (BALL_SPEED_BASE + (n - 1) * BALL_SPEED_INCREMENT) * DIFFICULTY_PRESETS[difficulty].ballSpeedMult;
+    ball.speed = (BALL_SPEED_BASE + (n - 1) * BALL_SPEED_INCREMENT) * DIFFICULTY_PRESETS[difficulty].ballSpeedMult * mutatorMult('ball');
     capsules = [];
     // A rocket can still be mid-flight (engine-whoosh loop and all) when a level clears and
     // the next one builds — stop every in-flight loop here too, or it just keeps hissing into
@@ -150,8 +150,10 @@
   }
 
   function startGame(startLevel, isDaily) {
-    level = startLevel || 1; score = 0; lives = 3; cores = 0;
+    level = startLevel || 1; score = 0; cores = 0;
     dailyChallengeActive = !!isDaily;
+    activeMutator = dailyChallengeActive ? todaysMutator() : null;
+    lives = mutatorLives();
     if (dailyChallengeActive) {
       // Pin to a fixed difficulty for a fair, identical-for-everyone Daily Challenge —
       // see the fairness note above dailyChallengeSavedDifficulty's declaration.
@@ -204,7 +206,8 @@
     }
 
     buildLevel(level);
-    announceSR(`Sector ${level}${dailyChallengeActive ? ', Daily Challenge' : ''}`);
+    announceSR(`Sector ${level}${dailyChallengeActive ? `, Daily Challenge, mutator ${activeMutator.label}: ${activeMutator.desc}` : ''}`);
+    if (activeMutator) showToast(`Today's mutator: ${activeMutator.label} — ${activeMutator.desc}`, false);
     state = 'playing';
     overlay.classList.add('hidden');
     shopOverlay.classList.add('hidden');
@@ -229,7 +232,7 @@
     livesRowEl.setAttribute('aria-label', `Lives: ${Math.max(0, lives)}`);
     bombIndicatorEl.classList.toggle('hidden', ballStatus.explosiveCharges <= 0);
     bombCountEl.textContent = ballStatus.explosiveCharges;
-    modeDiffBadgeEl.textContent = `${DIFFICULTY_PRESETS[difficulty].label} · ${gameMode === 'single' ? 'Single' : 'Co-op'}`;
+    modeDiffBadgeEl.textContent = `${DIFFICULTY_PRESETS[difficulty].label} · ${gameMode === 'single' ? 'Single' : 'Co-op'}${activeMutator ? ' · ' + activeMutator.label : ''}`;
     // Keep the mobile weapon-swap button's icon in sync with whatever Red currently has
     // equipped, and dim it when there's nothing else owned yet to switch to — same
     // "nothing to cycle to" state the keyboard's Q key already denies with a sound cue.

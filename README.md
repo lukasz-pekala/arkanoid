@@ -52,3 +52,9 @@ A pure module is pulled in with a line `  //@include pure/<name>.js`; the build 
 Levels are seeded (`pure/rng.js`): same level + difficulty + mode ⇒ same layout, and the Daily
 Challenge uses a date seed. Changing `mulberry32`, `levelSeed`, or the brick patterns changes
 every player's levels — the golden values in `test/unit.test.js` exist to make that deliberate.
+
+## Daily mutators
+`src/pure/mutators.js` defines the rule twists (ball speed, paddle width, starting lives). One is
+picked per day from the date seed, so everyone's daily score was set under the same rules. They
+never touch level layouts. **Append new mutators at the end** — the pick is index-based, so
+inserting in the middle changes which day gets which. Balance numbers are a first guess.
