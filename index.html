@@ -451,6 +451,21 @@
     position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
     background: rgba(2,1,8,0.85);
   }
+  #resumeCountdown {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 120px; font-weight: 800; color: #fff; pointer-events: none; z-index: 60;
+    text-shadow: 0 0 24px #7a4bff, 0 0 6px rgba(0,0,0,0.8);
+  }
+  #resumeCountdown.hidden { display: none; }
+  #pauseRestartConfirm { display: flex; flex-direction: column; gap: 10px; }
+  #pauseRestartConfirm p { font-size: 13px; color: #ffd3a8; line-height: 1.5; margin: 0 0 4px; }
+  #pauseRestartConfirm.hidden { display: none; }
+  .pauseConfirmButtons { display: flex; flex-direction: column; gap: 10px; }
+  .pauseConfirmButtons button {
+    padding: 11px 20px; font-size: 15px; border-radius: 8px; cursor: pointer;
+    color: #fff; border: 1px solid #5b4a99; background: linear-gradient(180deg, #6a45d6, #3f2a8a);
+  }
+  #cancelRestartBtn { background: linear-gradient(180deg, #55506e, #332f4a) !important; }
   #pausePanel {
     width: 360px; max-width: 90vw;
     background: linear-gradient(180deg, #140c2c, #0a0618);
@@ -998,6 +1013,7 @@
 <button id="muteBtn" title="Mute sound" aria-label="Mute sound">♪</button>
 <button id="onscreenPauseBtn" title="Pause" aria-label="Pause" class="hidden">❚❚</button>
 <div id="toastContainer" aria-live="polite"></div>
+<div id="resumeCountdown" class="hidden" aria-live="assertive"></div>
 <div id="wrap">
   <div id="hud">
     <div>
@@ -1232,6 +1248,13 @@
         <button id="quitToMenuBtn">Quit to Menu</button>
       </div>
       <p class="pauseHint" id="pauseHint">Press P or Esc to resume</p>
+    </div>
+    <div id="pauseRestartConfirm" class="hidden">
+      <p>Restart this level? Progress in this attempt (score, cores, bricks) will be rolled back.</p>
+      <div id="pauseQuitButtons2" class="pauseConfirmButtons">
+        <button id="confirmRestartBtn">Restart Level</button>
+        <button id="cancelRestartBtn">Cancel</button>
+      </div>
     </div>
     <div id="pauseQuitConfirm" class="hidden">
       <p>Quit to menu? Your current run (score, lives, and level progress) will be lost.</p>
@@ -1511,6 +1534,10 @@
   const pauseHintEl = document.getElementById('pauseHint');
   const pauseMainViewEl = document.getElementById('pauseMainView');
   const pauseQuitConfirmEl = document.getElementById('pauseQuitConfirm');
+  const pauseRestartConfirmEl = document.getElementById('pauseRestartConfirm');
+  const confirmRestartBtn = document.getElementById('confirmRestartBtn');
+  const cancelRestartBtn = document.getElementById('cancelRestartBtn');
+  const resumeCountdownEl = document.getElementById('resumeCountdown');
   const resumeBtn = document.getElementById('resumeBtn');
   const restartLevelBtn = document.getElementById('restartLevelBtn');
   const pauseSettingsBtn = document.getElementById('pauseSettingsBtn');
@@ -2225,7 +2252,8 @@
 
   // ---------- Settings (volume, mute, reduce-motion, pickup toasts, mode/difficulty) — persisted across sessions ----------
   const SETTINGS_KEY = 'galaxyBreakersSettings';
-  let reduceMotion = false;
+  // Default to the OS-level "reduce motion" preference; a saved setting (applySettings) overrides it.
+  let reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let pickupToasts = false;
   let reduceFlash = false; // distinct from reduceMotion — dampens bright one-shot flashes (level clear, low-life vignette, weapon impacts) without thinning particles
   let colorblindMode = false; // adds letter labels to the red/green paddles & ships so team identity doesn't rely on color alone
@@ -2269,7 +2297,12 @@
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(data)); } catch (e) { memorySettings = data; markStorageUnavailable(); }
   }
   function applySettings(s) {
-    if (!s) return;
+    if (!s) {
+      // First run: no saved settings, but still mirror the OS-derived reduceMotion default into the UI.
+      reduceMotionToggleEl.checked = reduceMotion;
+      document.body.classList.toggle('reduceMotion', reduceMotion);
+      return;
+    }
     if (s.gameMode === 'coop' || s.gameMode === 'single') {
       gameMode = s.gameMode;
       document.querySelectorAll('.modeBtn').forEach(b => b.classList.toggle('active', b.dataset.mode === gameMode));
@@ -3969,7 +4002,7 @@
     if (greenSelectIdx !== undefined && state === 'playing' && gameMode !== 'single') { e.preventDefault(); selectWeaponByIndex('green', greenSelectIdx); }
     if (e.key.toLowerCase() === 'p' || e.key === 'Escape') {
       if (state === 'playing' || state === 'spaceship') { e.preventDefault(); pauseGame(); }
-      else if (state === 'paused') { e.preventDefault(); resumeGame(); }
+      else if (state === 'paused') { e.preventDefault(); if (resumeCountdownTimer !== null) pauseGame(); else resumeGame(); }
       else if (e.key === 'Escape') { if (closeTopOverlay()) e.preventDefault(); }
     }
     if (e.key.toLowerCase() === 'v' && state === 'playing') { e.preventDefault(); triggerSpecialBurst(); }
@@ -4149,8 +4182,12 @@
   // ---------- Pause ----------
   let pausedFromState = 'playing';
   function pauseGame() {
-    if (state === 'paused') return; // already paused — guards against blur + visibilitychange both firing
-    pausedFromState = state;
+    // A pause during the resume countdown (blur, P/Esc) cancels it and re-shows the pause screen;
+    // pausedFromState is kept because state is still 'paused' then.
+    const wasCounting = resumeCountdownTimer !== null;
+    cancelResumeCountdown();
+    if (state === 'paused' && !wasCounting) return; // already paused — guards against blur + visibilitychange both firing
+    if (!wasCounting) pausedFromState = state;
     state = 'paused';
     // Drop held-key state: a keyup that lands while paused/blurred may never reach us, which
     // would leave the paddle/ship sliding after resume.
@@ -4177,16 +4214,40 @@
       : 'Press P or Esc to resume';
     pauseMainViewEl.classList.remove('hidden');
     pauseQuitConfirmEl.classList.add('hidden');
+    pauseRestartConfirmEl.classList.add('hidden');
     pauseOverlay.classList.remove('hidden');
   }
+  // Short 3-2-1 before play actually resumes, so alt-tabbing back (auto-pause) or clicking Resume
+  // doesn't cost a ball. state stays 'paused' during the countdown so the sim is frozen.
+  let resumeCountdownTimer = null;
+  const RESUME_COUNT_STEP_MS = 600;
+  function cancelResumeCountdown() {
+    if (resumeCountdownTimer !== null) { clearTimeout(resumeCountdownTimer); resumeCountdownTimer = null; }
+    resumeCountdownEl.classList.add('hidden');
+  }
   function resumeGame() {
-    state = pausedFromState;
+    if (resumeCountdownTimer !== null) return;
     pauseOverlay.classList.add('hidden');
     settingsOverlay.classList.add('hidden');
     brickLegendOverlay.classList.add('hidden');
     capsuleLegendOverlay.classList.add('hidden');
     collectionOverlay.classList.add('hidden');
     helpOverlay.classList.add('hidden');
+    let n = 3;
+    const tick = () => {
+      if (n === 0) {
+        resumeCountdownTimer = null;
+        resumeCountdownEl.classList.add('hidden');
+        for (const k in keys) keys[k] = false; // drop anything pressed during the countdown
+        state = pausedFromState;
+        return;
+      }
+      resumeCountdownEl.textContent = String(n);
+      resumeCountdownEl.classList.remove('hidden');
+      n--;
+      resumeCountdownTimer = setTimeout(tick, RESUME_COUNT_STEP_MS);
+    };
+    tick();
   }
   resumeBtn.addEventListener('click', resumeGame);
   if (onscreenPauseBtn) onscreenPauseBtn.addEventListener('click', () => {
@@ -4194,6 +4255,17 @@
   });
   restartLevelBtn.addEventListener('click', () => {
     if (pausedFromState !== 'playing') return;
+    pauseMainViewEl.classList.add('hidden');
+    pauseRestartConfirmEl.classList.remove('hidden');
+  });
+  cancelRestartBtn.addEventListener('click', () => {
+    pauseRestartConfirmEl.classList.add('hidden');
+    pauseMainViewEl.classList.remove('hidden');
+  });
+  confirmRestartBtn.addEventListener('click', () => {
+    if (pausedFromState !== 'playing') return;
+    pauseRestartConfirmEl.classList.add('hidden');
+    pauseMainViewEl.classList.remove('hidden');
     // Roll back anything earned in this attempt so restarting can't be used to farm cores/score.
     if (levelStartSnapshot) {
       score = levelStartSnapshot.score;
