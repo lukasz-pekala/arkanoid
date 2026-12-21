@@ -1,5 +1,5 @@
   // ---------- Mode / difficulty selection ----------
-  let gameMode = 'coop';   // 'coop' | 'single'
+  let gameMode = 'single'; // 'coop' | 'single' — Single is the first-run default (a saved choice overrides it)
   let difficulty = 'medium'; // 'easy' | 'medium' | 'hard' | 'veryhard'
   document.querySelectorAll('.modeBtn').forEach(btn => {
     btn.addEventListener('click', () => {
