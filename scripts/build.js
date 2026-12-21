@@ -39,7 +39,10 @@ function includePure(jsText, file) {
 }
 
 const js = listDir('js', '.js').map(f => includePure(read(`js/${f}`), f)).join('');
-const html = read('shell/head.html') + '<style>\n' + concat('css', '.css') + '</style>\n</head>\n<body>\n' +
+// Inline the original orbital illustration so file:// builds remain self-contained.
+const css = concat('css', '.css').replaceAll('__ORBITAL_ART__',
+  encodeURIComponent(read('art/orbital-drydock.svg')));
+const html = read('shell/head.html') + '<style>\n' + css + '</style>\n</head>\n<body>\n' +
   concat('html', '.html') + '<script>\n' + js + '</script>\n</body>\n</html>\n';
 
 // Cheap sanity checks so a bad edit fails the build, not the player.
