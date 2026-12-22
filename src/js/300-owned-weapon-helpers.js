@@ -5,6 +5,7 @@
   function weaponNextCost(type) {
     const tier = weaponTiers[type];
     if (tier >= weaponMaxTier(type)) return null;
+    if (holidayActive && type === 'rocket' && tier === 0) return 30;
     return WEAPON_DEFS[type].costs[tier];
   }
   // UX7: first-equip nudge — set when a brand-new weapon is bought (not a tier-up of one
@@ -22,10 +23,8 @@
     cores -= cost;
     weaponTiers[type] += 1;
     weaponsOwned[type] = true;
-    // Buying a Rocket Launcher radius upgrade (tier 2/3 — not the initial unlock) also
-    // hands over a free rocket, since a bigger blast radius is worth celebrating with
-    // ammo to actually use it with.
-    if (type === 'rocket' && wasOwned) weaponAmmo.rocket = Math.min(999, weaponAmmo.rocket + 1);
+    // Include one unit with each purchase so an unlock is immediately usable.
+    if (type === 'rocket') weaponAmmo.rocket = Math.min(999, weaponAmmo.rocket + 1);
     recomputeUpgradeEffects();
     sfx.purchase();
     updateHud();
@@ -33,7 +32,9 @@
     lastMaxedKey = weaponTiers[type] >= weaponMaxTier(type) ? ('weapon:' + type) : null;
     if (!wasOwned) {
       const def = WEAPON_DEFS[type];
-      showToast(`${def.name} unlocked!`, true, def.icon);
+      const name = holidayActive && type === 'rocket' ? 'Snowball Launcher' : def.name;
+      const message = language === 'pl' ? `Odblokowano: ${tr(name)}!` : `${name} unlocked!`;
+      showToast(message, true, def.icon);
       pendingWeaponNudge = type;
     }
     renderShop(coresBefore);

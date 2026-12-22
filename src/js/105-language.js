@@ -1,6 +1,9 @@
   let language = 'en';
   try { language = localStorage.getItem('galaxyBreakersLanguage') === 'pl' ? 'pl' : 'en'; } catch {}
   const PL = {
+    'Targets highlighted. Press V or tap the burst panel for vulnerable bricks.':'Cele podświetlone. Naciśnij V lub dotknij impulsu, aby zniszczyć podatne klocki.',
+    'Targets highlighted. Aim with your paddle or use a charged burst.':'Cele podświetlone. Celuj paletką lub użyj naładowanego impulsu.',
+    'Press Esc anytime to exit fullscreen':'Naciśnij Esc, aby wyjść z pełnego ekranu',
     'Language':'Język', 'Level:':'Poziom:', 'Score:':'Wynik:', 'Cores:':'Rdzenie:', 'Lives:':'Życia:',
     'Mode':'Tryb', 'Single':'Solo', 'Co-op':'Kooperacja', 'Difficulty':'Trudność', 'Easy':'Łatwy', 'Medium':'Średni', 'Hard':'Trudny', 'Very Hard':'Bardzo trudny',
     '▶ Start Mission':'▶ Start misji', '🎄 Holiday Mode':'🎄 Tryb świąteczny', 'High Scores':'Najlepsze wyniki', 'Daily Challenge':'Wyzwanie dnia', 'Help':'Pomoc',
@@ -22,6 +25,8 @@
     'Capsules':'Kapsuły', 'Bricks':'Klocki', 'Spaceship stage':'Etap lotu', 'Pause':'Pauza', 'On mobile':'Na telefonie',
     'HIGH SCORES':'NAJLEPSZE WYNIKI', 'LEVEL SELECT':'WYBÓR POZIOMU', 'Sector':'Sektor', 'Name':'Nazwa', 'High Score':'Najlepszy wynik', 'Best Time':'Najlepszy czas', 'Status':'Status',
     'Launch Sector':'Uruchom sektor', 'SUPPLY DEPOT':'MAGAZYN ZAOPATRZENIA', 'Cores available:':'Dostępne rdzenie:', 'Launch Next Sector':'Następny sektor',
+    'Replay Sector':'Powtórz sektor', 'CLEARED':'UKOŃCZONY', 'ACTIVE':'AKTYWNY', 'LOCKED':'ZABLOKOWANY',
+    'Clear the previous sector to reveal this one.':'Ukończ poprzedni sektor, aby odkryć ten poziom.',
     'PAUSED':'PAUZA', 'Resume':'Wznów', 'Restart Level':'Powtórz poziom', 'Quit to Menu':'Wyjdź do menu', 'Cancel':'Anuluj', 'Quit Anyway':'Wyjdź',
     'Time:':'Czas:', 'Brick Clears':'Rozbite klocki', 'Hits & Boss Bonuses':'Trafienia i premie bossów', 'Bank Returns':'Odbicia od ścian',
     'Hazard Dodge Bonus':'Premia za uniki', 'No Life Lost Bonus':'Premia za życie', 'Total Score Gained':'Łączny wynik', '★ NEW BEST! ★':'★ NOWY REKORD! ★',
@@ -32,27 +37,67 @@
     'Bank: paddle → side wall → brick · +50 pts / +4 charge':'Paletka → ściana → klocek · +50 pkt / +4 energii',
     'Press V or click to activate':'Naciśnij V lub kliknij', 'Tap to activate':'Dotknij, aby użyć',
     'Clears vulnerable bricks; walls, metal and bosses resist':'Niszczy podatne klocki. Metal, ściany i bossowie są odporni.',
-    'Drag slider to steer · FIRE to launch':'Przesuwaj suwak · FIRE uruchamia piłkę',
-    'Gift catch':'Łapanie prezentów', 'Catch gifts':'Łap prezenty', 'Christmas saved!':'Święta uratowane!',
+    'Salvage Burst ready. Press V or activate the burst panel to clear vulnerable bricks.':'Impuls ratunkowy jest gotowy. Naciśnij V lub aktywuj panel impulsu, aby rozbić podatne klocki.',
+    'Break bricks and build combos to charge. Bank shots add 4. A full burst clears vulnerable bricks; walls, metal and bosses resist.':'Rozbijaj klocki i twórz combo, aby ładować impuls. Odbicie od ściany dodaje 4 energii. Pełny impuls niszczy podatne klocki; ściany, metal i bossowie są odporni.',
+    'Drag slider to steer · FIRE to launch':'Przesuwaj suwak · STRZAŁ uruchamia piłkę',
+    'HOLIDAY RESCUE ENDED':'KONIEC ŚWIĄTECZNEJ MISJI',
+    'MISSION FAILED':'MISJA NIE POWIODŁA SIĘ', 'FLEET LOST':'FLOTA UTRACONA',
+    'Gift catch':'Łapanie prezentów', 'Gifts':'Prezenty', 'Catch gifts':'Łap prezenty',
+    'Catch falling gifts! Move left and right.':'Łap spadające prezenty! Poruszaj się w lewo i w prawo.',
+    'Catch the remaining gifts!':'Złap pozostałe prezenty!',
+    'Drag left or right to catch falling gifts.':'Przeciągaj w lewo i w prawo, aby łapać prezenty.',
+    'Move left or right to catch falling gifts.':'Poruszaj się w lewo i w prawo, aby łapać prezenty.', 'Christmas saved!':'Święta uratowane!', 'Gift run complete':'Koniec zbierania prezentów',
     'Santa made it through. The elves have promoted you to Chief Present Catcher!':'Mikołaj dotarł na miejsce. Elfy mianowały Cię Naczelnym Łapaczem Prezentów!',
     'Present warehouse':'Magazyn prezentów', 'Elf bakery':'Piekarnia elfów', 'Frozen sleigh yard':'Zamarznięty plac sań',
     'Grinch headquarters':'Kwatera Grincha', 'North Pole gate':'Brama Bieguna Północnego',
-    'Holiday rescue':'Świąteczny ratunek', 'Start holiday rescue':'Rozpocznij świąteczną misję',
+    'Visit workshop':'Odwiedź warsztat', 'Holiday rescue':'Świąteczny ratunek', 'Start holiday rescue':'Rozpocznij świąteczną misję',
     'Break five gates blocking Santa. Watch out for the Grinch, then catch falling presents in the sleigh!':'Rozbij pięć bram blokujących Mikołaja. Uważaj na Grincha, a potem łap prezenty saniami!',
     'Gift catch':'Łapanie prezentów',
     'RED':'CZERWONY', 'GREEN':'ZIELONY', 'FIRE':'STRZAŁ', 'SWAP':'ZMIANA',
     'Two Players, One Fleet':'Dwóch graczy, jedna flota', "Got it — Let's Go":'Jasne, gramy',
+    'Player 1 — RED':'Gracz 1 — CZERWONY', 'Player 2 — GREEN':'Gracz 2 — ZIELONY',
+    'One shared score, one shared set of lives — you sink or fly together.':'Jeden wspólny wynik i życia — wygrywacie albo przegrywacie razem.',
     'New high score! Enter your name:':'Nowy rekord! Wpisz imię:', 'Save Score':'Zapisz wynik',
     '📷 Save Scorecard Image':'📷 Zapisz kartę wyniku', '⧉ Copy Result Text':'⧉ Kopiuj wynik'
   };
   function tr(s) {
     if (language !== 'pl' || typeof s !== 'string') return s;
     if (PL[s]) return PL[s];
+    const dodge = /^Hazard Dodge Bonus \((no hazards appeared|100% avoided|95%\+ avoided|90%\+ avoided|85%\+ avoided)\)$/.exec(s);
+    if (dodge) {
+      const labels = {'no hazards appeared':'brak zagrożeń', '100% avoided':'uniknięto wszystkich',
+        '95%+ avoided':'uniknięto ponad 95%', '90%+ avoided':'uniknięto ponad 90%', '85%+ avoided':'uniknięto ponad 85%'};
+      return 'Premia za uniki (' + labels[dodge[1]] + ')';
+    }
+    const owned = /^Owned: (\d+)$/.exec(s);
+    if (owned) return 'Kupiono: ' + owned[1];
+    const bought = /^Bought (\d+)× this run$/.exec(s);
+    if (bought) return 'Kupiono w tej grze: ' + bought[1] + '×';
+    const earned = /^(\d+\/\d+) earned$/.exec(s);
+    if (earned) return 'Zdobyto: ' + earned[1];
+    const cosmetic = /^(.*?) — (in use|unlocked|locked)$/.exec(s);
+    if (cosmetic) return tr(cosmetic[1]) + ' — ' + ({'in use':'w użyciu', unlocked:'odblokowano', locked:'zablokowano'})[cosmetic[2]];
+    const duplicateKey = /^"(.+)" is already in use — pick another key$/.exec(s);
+    if (duplicateKey) return 'Klawisz „' + tr(duplicateKey[1]) + '” jest już zajęty — wybierz inny';
+    const connectedPad = /^(.*) connected — left stick\/D-pad to steer, A to fire$/.exec(s);
+    if (connectedPad) return connectedPad[1] + ' podłączono — steruj lewą gałką lub krzyżakiem, strzelaj przyciskiem A';
+    if (/^\+\d+ — \d+ \(20% off\)$/.test(s)) return s.replace('(20% off)', '(20% taniej)');
+    if (/^(Buy|Unlock) — /.test(s)) return s.replace(/^Buy/, 'Kup').replace(/^Unlock/, 'Odblokuj').replace(' (+1 rocket)', ' (+1 rakieta)').replace(' (+1 volley)', ' (+1 salwa)');
+    if (/^Lv \d+\/\d+$/.test(s)) return s.replace('Lv ', 'Poz. ');
+    if (s.startsWith('Current: ') || s.startsWith('Next tier: ') || s.startsWith('Unlocks at: ')) {
+      return s.replace('Current: ', 'Teraz: ').replace('Next tier: ', 'Następny poziom: ')
+        .replace('Unlocks at: ', 'Po odblokowaniu: ').replace(' hold per catch', ' przytrzymania')
+        .replace(' blast radius', ' zasięgu').replace(' between shots', ' między strzałami')
+        .replace(' drop chance', ' szansy na bonus').replace(' width', ' szerokości')
+        .replace(' damage', ' obrażeń').replace(' speed', ' prędkości').replace(' rounds', ' szt.').replace(/ (?:rockets?|volleys)$/, ' szt.').replace(/ volley$/, ' szt.');
+    }
     if (s.includes(' · ') && /^(best combo |\d+ levels? cleared)/.test(s)) return s.split(' · ').map(tr).join(' · ');
     let stat = /^best combo (\d+)x$/.exec(s);
     if (stat) return 'Najlepsze combo ' + stat[1] + 'x';
     stat = /^(\d+) levels? cleared$/.exec(s);
     if (stat) return 'Ukończone poziomy: ' + stat[1];
+    const bestTime = /^best (\d+:\d\d)$/.exec(s);
+    if (bestTime) return 'rekord ' + bestTime[1];
     if (s.startsWith("Today's mutator: ")) {
       const names = { Hyperdrive: 'Przeciążenie', 'Narrow Deck': 'Wąska paletka',
         Featherweight: 'Lekka piłka', 'Glass Cannon': 'Jedno życie' };
@@ -79,6 +124,12 @@
         .replaceAll('Q swap weapon, 1-4 select', 'Q zmiana broni, 1–4 wybór')
         .replaceAll('I swap weapon, 6-9 select', 'I zmiana broni, 6–9 wybór');
     }
+    const holidayLoss = /^Santa needs another try\. Final score: (\d+)$/.exec(s);
+    if (holidayLoss) return 'Mikołaj potrzebuje kolejnej próby. Wynik końcowy: ' + holidayLoss[1];
+    const fleetLoss = /^(The fleet was destroyed|The asteroid field claimed your ships)\. Final score: (\d+)$/.exec(s);
+    if (fleetLoss) return (fleetLoss[1] === 'The fleet was destroyed' ? 'Flota została zniszczona' : 'Statki przepadły w polu asteroid') + '. Wynik końcowy: ' + fleetLoss[2];
+    const giftResult = /^Gifts caught: (\d+)\. Final score: (.+)\.$/.exec(s);
+    if (giftResult) return 'Zebrane prezenty: ' + giftResult[1] + '. Wynik końcowy: ' + giftResult[2] + '.';
     let life = /^Life lost — (\d+) remaining$/.exec(s);
     if (life) return 'Utrata życia — pozostało ' + life[1];
     let points = /^([\d.,\s]+) points!$/.exec(s);
@@ -114,15 +165,23 @@
   }
   function applyLanguage() {
     document.documentElement.lang = language;
+    updateFullscreenUI();
     document.getElementById('languageCode').textContent = language.toUpperCase();
     document.getElementById('settingsLanguage').value = language;
     document.querySelectorAll('#languageSelect [data-language]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.language === language));
     });
+    updateTextScaleButtons();
     translateTree(document.body);
   }
   function setLanguage(next) {
     language = next === 'pl' ? 'pl' : 'en';
     try { localStorage.setItem('galaxyBreakersLanguage', language); } catch {}
     applyLanguage();
+    updateSpecialMeterCopy(specialMeter >= SPECIAL_METER_MAX);
+    if (state === 'shop') updateShopIntro();
+    if (state === 'paused') updatePauseControls();
+    if (!howToPlayOverlay.classList.contains('hidden')) updateHowToPlayControlsText();
+    if (!coopSetupPromptEl.classList.contains('hidden')) updateCoopSetup();
+    if (!levelSelectOverlay.classList.contains('hidden')) refreshLevelSelectLanguage();
   }

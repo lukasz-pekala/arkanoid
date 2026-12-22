@@ -1,0 +1,26 @@
+  #shopPanel {
+    display: flex; flex-direction: column; align-items: stretch;
+    overflow: hidden; min-height: 0;
+  }
+  #shopScroll {
+    overflow-y: auto; min-height: 0; scrollbar-color: #527b80 #102331;
+    padding: 2px 6px; margin: -2px -6px 12px;
+  }
+  #shopContinueBtn {
+    flex: none; align-self: center; width: min(100%, 340px);
+    min-height: 48px; margin-bottom: 4px;
+    box-shadow: 0 4px 0 #376f69;
+  }
+  #shopItems { padding-bottom: 6px; margin-bottom: 0; }
+  @media (max-width: 500px) {
+    #shopPanel { padding: 18px 16px; }
+    #shopItems { grid-template-columns: 1fr; }
+  }
+
+  body:has(#shopOverlay:not(.hidden)) #toastContainer { top: 4px; max-width: 75vw; text-align: center; }
+  /* The workshop is a modal. Gameplay HUD and the floating chrome must not
+     sit above its cards or cover its primary action on touch screens. */
+  body:has(#shopOverlay:not(.hidden)) :is(#specialMeterWrap, #muteBtn, #settingsBtn, #fullscreenBtn) {
+    visibility: hidden;
+    pointer-events: none;
+  }

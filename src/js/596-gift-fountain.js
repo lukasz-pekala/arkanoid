@@ -1,6 +1,9 @@
   // Guaranteed gifts launch in a fan and fall back under gravity.
   // Keep the pool to positive, immediately useful effects.
-  const GIFT_POWERS = ['widepaddle','quickpaddle','bigball','slowball','multiball','netbarrier','extralife'];
+  const GIFT_POWERS = [
+    'widepaddle', 'quickpaddle', 'bigball', 'slowball', 'multiball', 'netbarrier',
+    'extralife', 'ammoGun', 'explosiveball', 'phaseball'
+  ];
   function spawnGiftFountain(x, y) {
     const count = 5 + Math.floor(Math.random()*3);
     const maxRiseSpeed = Math.sqrt(2 * 340 * Math.max(1, y - 14));
@@ -8,13 +11,16 @@
       kind:'shard', count:12, life:.65, size:2.5, speedMin:45, speedMax:130,
       angleMin:Math.PI*1.12, angleMax:Math.PI*1.88, gravity:180, spin:8
     });
-    const pool = holidayActive ? [...GIFT_POWERS, 'christmasStar'] : GIFT_POWERS;
+    const pool = [...GIFT_POWERS];
+    if (holidayActive) pool.push('christmasStar');
+    // A snowball/rocket refill is only helpful once the team has the launcher.
+    if (weaponsOwned.rocket) pool.push('ammoRocket');
     for (let i=0;i<count;i++) {
       const spread = count === 1 ? 0 : (i/(count-1)*2-1);
       capsules.push({
         x, y, vx: spread*(95+Math.random()*65),
         vy: -Math.min(maxRiseSpeed, (145+Math.random()*90)*(1-Math.abs(spread)*.28)),
-        gravity: 340, delay: i*.045,
+        gravity: 340, delay: i*.045, giftFountain: true,
         type: pool[Math.floor(Math.random()*pool.length)]
       });
     }

@@ -8,8 +8,11 @@
   function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function updateFullscreenUI() {
     const on = isFullscreen();
-    fullscreenBtn.title = on ? 'Exit fullscreen' : 'Enter fullscreen';
-    fullscreenBtn.setAttribute('aria-label', on ? 'Exit fullscreen' : 'Enter fullscreen');
+    const polish = document.documentElement.lang === 'pl';
+    const label = polish ? (on ? 'Wyłącz pełny ekran' : 'Włącz pełny ekran')
+      : (on ? 'Exit fullscreen' : 'Enter fullscreen');
+    fullscreenBtn.title = label;
+    fullscreenBtn.setAttribute('aria-label', label);
     // DESKTOP: fullscreen Escape-key behavior hint — a one-time toast the first time fullscreen
     // is actually entered (via the fullscreenchange listener below, so it fires regardless of
     // whether fullscreen was triggered by this button or some other means), letting a player

@@ -11,8 +11,9 @@ Co-op galaxy Arkanoid. Developed as many small files in `src/`, shipped as **one
 | `npm run build` | write `dist/index.html` |
 | `npm test` | unit tests + a build sanity check (syntax, duplicate element ids) |
 | `npm run smoke` | headless Edge/Chrome playthrough: menu → play → pause → resume → quit (no deps; `SMOKE_BROWSER` overrides the browser path; skipped locally if none is installed, required in CI) |
+| `npm run audit:playwright` | browser interaction and screenshot audit across desktop and mobile layouts; requires the development dependencies and Chrome |
 
-Needs Node 22+. No dependencies. `dist/` is not committed.
+Needs Node 22+. The game build and unit tests need no packages; run `npm ci` to install the Playwright development dependency for the screenshot audit. `dist/` is not committed.
 
 ## Layout — pick the file for your change
 

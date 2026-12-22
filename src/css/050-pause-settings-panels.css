@@ -43,6 +43,7 @@
     margin: 0 0 4px; font-weight: normal;
   }
   .howToPlayRow p { margin: 0; font-size: 12.5px; line-height: 1.5; color: #cfc7ea; }
+  #howToPlayControlsText { white-space: pre-line; }
   .settingsRow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; text-align: left; font-size: 14px; color: #e8e0ff; }
   .settingsRow label { cursor: pointer; }
   .toggleSwitch {
@@ -113,3 +114,5 @@
   }
   #onscreenPauseBtn:hover { filter: brightness(1.25); }
   #onscreenPauseBtn.hidden { display: none; }
+
+  #howToPlayControlsText { white-space: pre-line; }

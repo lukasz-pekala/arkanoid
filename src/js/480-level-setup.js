@@ -105,7 +105,11 @@
       const anchor = bricks.find(b => b.y === BRICK_TOP + 3 * (BRICK_H + BRICK_GAP) && b.x === BRICK_LEFT + 4 * (BRICK_W + BRICK_GAP));
       if (anchor) {
         anchor.type = 'metal'; // reuses metal's tankiness, splash-immunity and rendering wholesale
-        anchor.hp = anchor.maxHp = 18 + n;
+        anchor.frozen = false;
+        anchor.wasFrozen = false;
+        // The holiday campaign has a single boss and no mid-fight shop.
+        // Keep the fight distinct without requiring the long endurance of endless sectors.
+        anchor.hp = anchor.maxHp = holidayActive ? 14 : 18 + n;
         anchor.isBoss = true;
         anchor.bossAttackTimer = 2.5;
         // FUN: boss brick nickname — picked off the level's own seeded rng, so replaying the
@@ -212,7 +216,12 @@
     }
 
     buildLevel(level);
-    announceSR(`Sector ${level}${dailyChallengeActive ? `, Daily Challenge, mutator ${activeMutator.label}: ${activeMutator.desc}` : ''}`);
+    const startAnnouncement = holidayActive
+      ? `${language === 'pl' ? 'Poziom' : 'Level'} ${level}: ${holidayName(level)}`
+      : `${language === 'pl' ? 'Sektor' : 'Sector'} ${level}`;
+    const dailyAnnouncement = dailyChallengeActive
+      ? '. ' + tr(`Today's mutator: ${activeMutator.label} — ${activeMutator.desc}`) : '';
+    announceSR(startAnnouncement + dailyAnnouncement);
     if (activeMutator) showToast(`Today's mutator: ${activeMutator.label} — ${activeMutator.desc}`, false);
     state = 'playing';
     overlay.classList.add('hidden');
@@ -231,6 +240,8 @@
   }
 
   function updateHud() {
+    document.body.classList.toggle('holidayFlight',
+      holidayActive && (state === 'spaceship' || (state === 'paused' && pausedFromState === 'spaceship')));
     // Keep the playfield's normal layout reserved while paused and counting down.
     document.getElementById('wrap').classList.toggle('pausedPlayfield',
       state === 'paused' && pausedFromState === 'playing');
@@ -281,7 +292,7 @@
           ammoSpan.textContent = ' ' + weaponAmmo[def.ammoPool];
           chip.appendChild(ammoSpan);
         }
-        chip.title = def.name;
+        chip.title = tr(holidayActive && type === 'rocket' ? 'Snowball Launcher' : def.name);
         weaponStripEl.appendChild(chip);
       }
       weaponEquipFlash.red = null;
@@ -293,15 +304,9 @@
     specialMeterWrapEl.classList.toggle('ready', specialReady);
     const percent = Math.floor(specialMeter / SPECIAL_METER_MAX * 100);
     specialMeterLabelEl.textContent = specialReady ? 'SALVAGE BURST READY' : 'SALVAGE BURST · ' + percent + '%';
-    document.getElementById('specialMeterHelp').textContent = specialReady
-      ? (isTouchDevice ? 'Tap to activate' : 'Press V or click to activate')
-      : 'Break bricks to charge · Combos boost charge';
-    document.getElementById('specialMeterEffect').textContent = specialReady
-      ? 'Clears vulnerable bricks; walls, metal and bosses resist'
-      : 'Bank: paddle → side wall → brick · +50 pts / +4 charge';
-    specialMeterWrapEl.title = 'Break bricks and build combos to charge. Bank shots add 4. A full burst clears vulnerable bricks; walls, metal and bosses resist.';
+    updateSpecialMeterCopy(specialReady);
     if (specialReady && !specialMeterWasReady && !showSpecialMeterTipOnce()) {
-      announceSR('Salvage Burst ready. Press V or activate the burst panel to clear vulnerable bricks.');
+      announceSR(tr('Salvage Burst ready. Press V or activate the burst panel to clear vulnerable bricks.'));
     }
     specialMeterWasReady = specialReady;
     // Every 10,000 points, a short ascending chime — checked here since this runs after
@@ -315,5 +320,20 @@
       // signal that they'd crossed a milestone.
       showToast(`${(milestone * 10000).toLocaleString()} points!`, false);
     }
+  }
+
+  function updateSpecialMeterCopy(ready) {
+    const help = document.getElementById('specialMeterHelp');
+    if (ready && !isTouchDevice) {
+      const key = document.createElement('kbd'); key.textContent = 'V';
+      help.replaceChildren(document.createTextNode(language === 'pl' ? 'Naciśnij ' : 'Press '), key,
+        document.createTextNode(language === 'pl' ? ' lub kliknij' : ' or click to activate'));
+    } else {
+      help.textContent = tr(ready ? 'Tap to activate' : 'Break bricks to charge · Combos boost charge');
+    }
+    document.getElementById('specialMeterEffect').textContent = tr(ready
+      ? 'Clears vulnerable bricks; walls, metal and bosses resist'
+      : 'Bank: paddle → side wall → brick · +50 pts / +4 charge');
+    specialMeterWrapEl.title = tr('Break bricks and build combos to charge. Bank shots add 4. A full burst clears vulnerable bricks; walls, metal and bosses resist.');
   }
 

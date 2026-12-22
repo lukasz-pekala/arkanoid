@@ -4,16 +4,29 @@
   // same sector always has the same name across sessions.
   const SECTOR_NAME_A = ['Stardust', 'Nebula', 'Cosmic', 'Gravity', 'Solar', 'Hypergate', 'Vortex', 'Supernova', 'Quantum', 'Crimson', 'Frozen', 'Ion', 'Lunar', 'Astral', 'Void', 'Comet'];
   const SECTOR_NAME_B = ['Bastion', 'Hatchery', 'Slipstream', 'Outpost', 'Depot', 'Dynamo', 'Terminal', 'Maw', 'Shell', 'Array', 'Reach', 'Foundry', 'Citadel', 'Drift', 'Anchor', 'Rift'];
+  const SECTOR_NAME_A_PL = ['gwiezdnego pyłu', 'mgławicy', 'kosmosu', 'grawitacji', 'słońca', 'hiperbramy', 'wiru', 'supernowej', 'kwantów', 'szkarłatu', 'lodu', 'jonów', 'księżyca', 'gwiazd', 'pustki', 'komety'];
+  const SECTOR_NAME_B_PL = ['Bastion', 'Wylęgarnia', 'Prąd', 'Placówka', 'Magazyn', 'Generator', 'Terminal', 'Paszcza', 'Skorupa', 'Sieć', 'Kres', 'Odlewnia', 'Cytadela', 'Dryf', 'Kotwica', 'Szczelina'];
   function sectorName(n) {
     const rng = mulberry32(n * 104729 + 17);
-    return `${SECTOR_NAME_A[Math.floor(rng() * SECTOR_NAME_A.length)]} ${SECTOR_NAME_B[Math.floor(rng() * SECTOR_NAME_B.length)]}`;
+    const a = Math.floor(rng() * SECTOR_NAME_A.length), b = Math.floor(rng() * SECTOR_NAME_B.length);
+    return language === 'pl' ? `${SECTOR_NAME_B_PL[b]} ${SECTOR_NAME_A_PL[a]}` : `${SECTOR_NAME_A[a]} ${SECTOR_NAME_B[b]}`;
   }
   function sectorDifficultyStars(n) {
     const diffBonus = { easy: 0, medium: 0.5, hard: 1, veryhard: 1.5 }[difficulty] || 0;
     return Math.max(1, Math.min(5, Math.round(1 + Math.min(3.5, (n - 1) * 0.22) + diffBonus)));
   }
   function sectorBriefing(n) {
-    if (n === 1) return 'Open training grounds — standard bricks only, no surprises.';
+    if (language === 'pl') {
+      if (n === 1) return 'Plansza treningowa — zwykłe klocki, niektóre mogą być oblodzone.';
+      const notes = [];
+      if (n >= 2) notes.push('złotych klocków z bonusami');
+      if (n >= 3) notes.push('niezniszczalnych ścian, klocków TNT i przewodników');
+      if (n >= 4) notes.push('wzmocnionych metalowych klocków');
+      if (n >= 5) notes.push('ruchomych klocków');
+      notes.push('oblodzonych klocków');
+      return `Spodziewaj się ${notes.join(', ')}.`;
+    }
+    if (n === 1) return 'Training grounds — standard bricks, some may be frozen.';
     const notes = [];
     if (n >= 2) notes.push('a gold vein worth hunting down');
     if (n >= 3) notes.push('indestructible plating, rigged TNT bricks, and Conductor bricks that chain-zap their neighbors');
@@ -65,9 +78,11 @@
         const cell = grid2d[r][c];
         if (!cell) { cells.push(null); continue; }
         const isBoss = isBossLevel && r === 3 && c === 4;
-        cells.push({ type: isBoss ? 'boss' : cell.type, frozen: cell.frozen });
+        cells.push({ type: isBoss ? 'boss' : cell.type, frozen: isBoss ? false : cell.frozen });
       }
     }
+    // buildLevel also draws a nickname before choosing movers on boss levels.
+    if (isBossLevel) rng();
     if (n >= 5) {
       const candidates = [];
       cells.forEach((cell, i) => { if (cell && cell.type === 'normal' && !cell.frozen) candidates.push(i); });
@@ -76,6 +91,8 @@
         const idx = Math.floor(rng() * candidates.length);
         const cellIdx = candidates.splice(idx, 1)[0];
         if (cellIdx != null) cells[cellIdx].type = 'mover';
+        // buildLevel consumes two more draws for each mover's speed and phase.
+        rng(); rng();
       }
     }
     return { rows, cols: BRICK_COLS, cells };
@@ -145,7 +162,7 @@
     // the preview thumbnail and star rating used to render the real layout/difficulty
     // unconditionally, spoiling sectors the player hasn't reached yet.
     const locked = status === 'locked';
-    lsdTitleEl.textContent = locked ? `Sector ${n}: ???` : `Sector ${n}: ${sectorName(n)}`;
+    lsdTitleEl.textContent = `${language === 'pl' ? 'Sektor' : 'Sector'} ${n}: ${locked ? '???' : sectorName(n)}`;
     if (locked) {
       lsdPreviewEl.innerHTML = '';
       lsdStarsEl.innerHTML = '';
@@ -158,7 +175,9 @@
     }
     const stat = getProgress().levels[n];
     if (stat) {
-      lsdBestsEl.textContent = `Best: ${fmtNum(stat.bestScore)} pts · ${formatTime(stat.bestTime)}`;
+      lsdBestsEl.textContent = language === 'pl'
+        ? `Rekord: ${fmtNum(stat.bestScore)} pkt · ${formatTime(stat.bestTime)}`
+        : `Best: ${fmtNum(stat.bestScore)} pts · ${formatTime(stat.bestTime)}`;
       lsdBestsEl.classList.remove('hidden');
     } else {
       lsdBestsEl.classList.add('hidden');
@@ -170,6 +189,11 @@
       levelSelectOverlay.classList.add('hidden');
       startGame(n);
     };
+  }
+  function refreshLevelSelectLanguage() {
+    const selected = Array.from(levelSelectListEl.children).findIndex(row => row.classList.contains('selected')) + 1;
+    renderLevelSelect();
+    if (selected > 0) selectSector(selected, levelSelectRowStatus(selected, getProgress()));
   }
   levelSelectBtn.addEventListener('click', () => {
     renderLevelSelect();

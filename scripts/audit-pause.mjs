@@ -137,7 +137,7 @@ async function main() {
     }
   }
 
-  const dir = path.join(ROOT, 'docs', 'ux-audit');
+  const dir = path.join(ROOT, 'dist', 'pause-audit');
   fs.mkdirSync(dir, { recursive: true });
   const capture = async name => {
     const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
@@ -165,6 +165,16 @@ async function main() {
     if (JSON.stringify(await rect()) !== JSON.stringify(before)) throw new Error('Shake moved canvas');
     await pressEscape(); await waitFor(visible('pauseOverlay'), 'pause');
     const paused = await rect();
+    if (width === 1047) {
+      const first = await evalJs("document.querySelectorAll('#pauseControls kbd').length");
+      if (first < 3) throw new Error('Pause key labels missing');
+      await evalJs(`(() => { const s=document.getElementById('settingsLanguage'); s.value='en'; s.dispatchEvent(new Event('change')); })()`);
+      if (!await evalJs("document.getElementById('pauseControls').textContent.includes('Paddle:')"))
+        throw new Error('Pause instructions did not switch to English');
+      await evalJs(`(() => { const s=document.getElementById('settingsLanguage'); s.value='pl'; s.dispatchEvent(new Event('change')); })()`);
+      if (!await evalJs("document.getElementById('pauseControls').textContent.includes('Paletka:')"))
+        throw new Error('Pause instructions did not switch to Polish');
+    }
     await capture(width+'-pause');
     await evalJs("document.getElementById('resumeBtn').click()");
     await waitFor(visible('resumeCountdown'), 'countdown');

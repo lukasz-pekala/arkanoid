@@ -21,10 +21,21 @@
     });
   });
   // A11y #3: menu/panel text size.
+  function updateTextScaleButtons() {
+    const labels = language === 'pl'
+      ? {normal:'Standardowy tekst', large:'Duży tekst', larger:'Największy tekst'}
+      : {normal:'Standard text', large:'Large text', larger:'Largest text'};
+    document.querySelectorAll('.textSizeBtn').forEach(b => {
+      const selected = b.dataset.scale === uiTextScale;
+      b.classList.toggle('active', selected);
+      b.setAttribute('aria-pressed', String(selected));
+      b.setAttribute('aria-label', labels[b.dataset.scale]);
+    });
+  }
   function applyTextScale() {
     document.body.classList.toggle('textLarge', uiTextScale === 'large');
     document.body.classList.toggle('textLarger', uiTextScale === 'larger');
-    document.querySelectorAll('.textSizeBtn').forEach(b => b.classList.toggle('active', b.dataset.scale === uiTextScale));
+    updateTextScaleButtons();
     // Text size scales the whole Settings panel (see the zoom rules above), which changes how
     // tall each tab's content actually is — recompute the shared min-height or the panel would
     // stay locked to a stale (pre-zoom) size.

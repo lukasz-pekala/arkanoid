@@ -5,25 +5,6 @@
   // swatches (with their own tiny clock) — there's only one place this drawing logic lives,
   // so the guide can never again silently drift out of sync with what's actually on screen.
   function drawBrickVisual(ctx, b, t) {
-    // VFX: boss pre-death stagger — once the boss brick (an elevated-HP Metal brick, see
-    // buildLevel) drops to a sliver of its health, a fast small-angle wobble around its own
-    // center telegraphs "it's about to go down" the way a lot of boss fights do, on top of
-    // the pulsing crimson ring it already gets at every HP level. Scoped to isBoss only (never
-    // an ordinary Metal brick) and gated on a real HP fraction rather than a fixed HP count, so
-    // it scales correctly across difficulty/level-driven maxHp. An outer save/restore wrapping
-    // the whole function so it rotates everything this brick draws, spawn-in scale included.
-    // MOBILE/A11y: reduceMotion drops the continuous wobble rotation (it repeats for as long
-    // as the boss stays below 20% HP, easily several seconds) while still keeping every other
-    // "low HP" signal (the pulsing crimson ring, the HP itself) fully intact.
-    const hasStagger = b.isBoss && b.maxHp > 0 && (b.hp / b.maxHp) <= 0.2 && !reduceMotion;
-    if (hasStagger) {
-      ctx.save();
-      const scx = b.x + b.w / 2, scy = b.y + b.h / 2;
-      const wobble = Math.sin(t * 16) * 0.045; // fast + small-angle — a stagger, not a spin
-      ctx.translate(scx, scy);
-      ctx.rotate(wobble);
-      ctx.translate(-scx, -scy);
-    }
     // Level-start brick drop-in: each brick scales in from small to full size on its own
     // staggered delay (assigned per-brick in buildLevel), rather than the whole grid just
     // appearing instantly. Pure scale (no alpha) — canvas globalAlpha isn't a multiplying
@@ -418,7 +399,6 @@
       ctx.restore();
     }
     if (hasSpawnAnim) ctx.restore();
-    if (hasStagger) ctx.restore();
   }
 
   // Shared status-effect badge row: labeled circles with a depleting ring showing time

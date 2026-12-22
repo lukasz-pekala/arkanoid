@@ -69,18 +69,32 @@
     // summary reads from) so a rebind is immediately reflected here too, instead
     // of hardcoding the default keys.
     if (isTouchDevice) {
-      howToPlayControlsTextEl.textContent = 'Drag the slider below the play field to steer, tap FIRE to shoot or launch, tap SWAP to cycle owned weapons.';
+      howToPlayControlsTextEl.textContent = language === 'pl'
+        ? 'Przesuwaj suwak, aby sterować. Dotknij STRZAŁ, aby strzelać lub odbić piłkę, a ZMIANA, aby zmienić broń.'
+        : 'Drag the slider below the play field to steer, tap FIRE to shoot or launch, tap SWAP to cycle owned weapons.';
       return;
     }
-    const redPrimaryDisp = `<kbd>${keyDisplayName(keymap.left)}</kbd><kbd>${keyDisplayName(keymap.right)}</kbd>`;
-    const redAltDisp = `<kbd>${keyDisplayName(keymap.altLeft)}</kbd><kbd>${keyDisplayName(keymap.altRight)}</kbd>`;
-    const greenLeftDisp = `<kbd>${keyDisplayName(keymap.greenLeft)}</kbd>`;
-    const greenRightDisp = `<kbd>${keyDisplayName(keymap.greenRight)}</kbd>`;
-    const greenFireDisp = `<kbd>${keyDisplayName(keymap.greenFire)}</kbd>`;
-    howToPlayControlsTextEl.innerHTML =
-      `Co-op: <span class="red">RED</span> moves with ${redPrimaryDisp} or ${redAltDisp}; ` +
-      `<span class="green">GREEN</span> follows the mouse, or ${greenLeftDisp}${greenRightDisp} to steer and ${greenFireDisp} to fire. ` +
-      `Single: one full-width paddle answers to both keyboard and mouse.`;
+    // Build key labels as text nodes so all rebound keys are displayed literally.
+    const pl = language === 'pl';
+    const text = value => howToPlayControlsTextEl.appendChild(document.createTextNode(value));
+    const key = value => {
+      const el = document.createElement('kbd');
+      el.textContent = tr(keyDisplayName(value));
+      howToPlayControlsTextEl.appendChild(el);
+    };
+    howToPlayControlsTextEl.replaceChildren();
+    text(pl ? 'Gracz 1 · ruch ' : 'Player 1 · move ');
+    key(keymap.left); text(' / '); key(keymap.right);
+    text(pl ? ' lub ' : ' or ');
+    key(keymap.altLeft); text(' / '); key(keymap.altRight);
+    text(pl ? ' · start i strzał ' : ' · launch and fire ');
+    key(keymap.fire);
+    text(pl ? '. W trybie solo działa też mysz.\nGracz 2 · ruch ' : '. In single player the mouse also works.\nPlayer 2 · move ');
+    key(keymap.greenLeft); text(' / '); key(keymap.greenRight);
+    text(pl ? ' lub mysz · strzał ' : ' or mouse · fire ');
+    key(keymap.greenFire);
+    text('.');
+
   }
   howToPlayBtn.addEventListener('click', () => { updateHowToPlayControlsText(); howToPlayOverlay.classList.remove('hidden'); });
   howToPlayCloseBtn.addEventListener('click', () => howToPlayOverlay.classList.add('hidden'));

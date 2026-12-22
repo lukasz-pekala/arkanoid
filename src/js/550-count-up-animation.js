@@ -97,14 +97,31 @@
     }
     if (pendingContinue) pendingContinue();
   }
+  function updateCoopSetup() {
+    const pl = language === 'pl';
+    function render(el, parts) {
+      el.replaceChildren();
+      for (const part of parts) {
+        if (typeof part === 'string') el.appendChild(document.createTextNode(part));
+        else {
+          const key = document.createElement('kbd'); key.textContent = tr(keyDisplayName(part.key));
+          el.appendChild(key);
+        }
+      }
+    }
+    const key = value => ({ key:value });
+    render(coopSetupRedSteerEl, [key(keymap.left), ' / ', key(keymap.right), pl ? ' lub ' : ' or ',
+      key(keymap.altLeft), ' / ', key(keymap.altRight), pl ? ' — ruch' : ' to steer']);
+    render(coopSetupRedFireEl, [key(keymap.fire), pl ? ' — strzał' : ' to fire']);
+    render(coopSetupGreenSteerEl, [pl ? 'Mysz lub ' : 'Mouse or ', key(keymap.greenLeft), ' / ',
+      key(keymap.greenRight), pl ? ' — ruch' : ' to steer']);
+    render(coopSetupGreenFireEl, [key(keymap.greenFire), pl ? ' — strzał' : ' to fire']);
+  }
   startBtn.addEventListener('click', () => {
     if (gameMode === 'coop' && !isTouchDevice && !seenCoopSetup) {
       // Reflects the CURRENT keymap (rebinds included), same as the Pause screen's
       // controls summary — not hardcoded to the default Arrow/A-D/Space/J-L/K keys.
-      coopSetupRedSteerEl.textContent = `${keyDisplayName(keymap.left)}/${keyDisplayName(keymap.right)} or ${keyDisplayName(keymap.altLeft)}/${keyDisplayName(keymap.altRight)} to steer`;
-      coopSetupRedFireEl.textContent = `${keyDisplayName(keymap.fire)} to fire`;
-      coopSetupGreenSteerEl.textContent = `Mouse, or ${keyDisplayName(keymap.greenLeft)}/${keyDisplayName(keymap.greenRight)} to steer`;
-      coopSetupGreenFireEl.textContent = `${keyDisplayName(keymap.greenFire)} to fire`;
+      updateCoopSetup();
       menuHeroEl.classList.add('hidden');
       menuConfigPanelEl.classList.add('hidden');
       menuButtonsEl.classList.add('hidden');

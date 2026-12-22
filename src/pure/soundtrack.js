@@ -23,7 +23,11 @@ function orbitalScoreEvents(trackIndex, step, scene, options = {}) {
   const add = (voice, midi, length, level) => events.push({ voice, midi, length, level });
   if (beat === 0) for (const note of chord) add('pad', note, 7.7, 0.028);
   if (scene === 'menu') {
-    if (beat === 0 || beat === 4) add('bell', chord[beat === 0 ? 0 : 2] + 12, 3.5, 0.035);
+    const note = ORBITAL_MOTIF[(step + variation * 4) % ORBITAL_MOTIF.length];
+    if (note !== null && section >= 2 && section < 12)
+      add('bell', track.tonic + 12 + note, 2.3, 0.025);
+    if (beat === 4 && section % 4 !== 3) add('bell', chord[(variation + bar) % 3] + 12, 3.2, 0.022);
+    if (beat === 0 && section >= 4 && section < 12) add('bass', root - 12, 4, 0.025);
     return events;
   }
   const quiet = section === 8 || section === 9;

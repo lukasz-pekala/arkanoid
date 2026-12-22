@@ -9,12 +9,12 @@
     // already the exact signal distinguishing these (previously only used to gate the
     // Cluster Bombs synergy below, never the color).
     const isFire = !!opts.fromBall;
-    const pMain = isFire ? '#ff6a3c' : '#ffe066';
-    const pSpark = isFire ? '#ffd76a' : '#fff6c8';
-    const pEmber = isFire ? '#fff6c8' : '#ffffff';
-    const pRim = isFire ? '#ff9c4c' : '#ffdb70';
-    const ringStroke = isFire ? '#ffb35c' : '#ffe066';
-    const ringShadow = isFire ? '#ff6a3c' : '#fff2a8';
+    const pMain = opts.snow ? '#d9f6ff' : isFire ? '#ff6a3c' : '#ffe066';
+    const pSpark = opts.snow ? '#8bdcff' : isFire ? '#ffd76a' : '#fff6c8';
+    const pEmber = opts.snow ? '#ffffff' : isFire ? '#fff6c8' : '#ffffff';
+    const pRim = opts.snow ? '#bcefff' : isFire ? '#ff9c4c' : '#ffdb70';
+    const ringStroke = opts.snow ? '#9feaff' : isFire ? '#ffb35c' : '#ffe066';
+    const ringShadow = opts.snow ? '#d7f8ff' : isFire ? '#ff6a3c' : '#fff2a8';
     // Layered fire burst: a soft warm glow, a ring of bright sparks, and a puff of smoky
     // embers — reads more like a fireball detonation than a flat single-color pop. Both the
     // particle spread and the shockwave ring are scaled to `radius` so a tier-3 blast reads
@@ -37,7 +37,7 @@
     // this leans on the existing particle system for a convincing stand-in: a lingering haze
     // rising off the just-detonated spot, distinct from the fast sparks/embers that are gone
     // in a quarter second.
-    spawnParticles(cx, cy, isFire ? 'rgba(255,150,90,0.16)' : 'rgba(255,225,150,0.14)', {
+    spawnParticles(cx, cy, opts.snow ? 'rgba(190,235,255,0.16)' : isFire ? 'rgba(255,150,90,0.16)' : 'rgba(255,225,150,0.14)', {
       count: Math.round(4 * rScale), life: 0.6 + Math.random() * 0.25, speedMin: 4, speedMax: 16,
       gravity: -34, size: 10 + radius * 0.06, drift: 18
     });
@@ -55,7 +55,7 @@
         // chipping it — a fireball's whole appeal is clearing a pocket of bricks in one hit,
         // and a radius that only dents things undersells it. (Metal stays splash-immune,
         // per its existing "isSplash" special case below.)
-        damageBrick(ob, ob.hp, { isSplash: true, fire: true });
+        damageBrick(ob, ob.hp, { isSplash: true, fire: !opts.snow });
         // Only count bricks the blast actually destroyed — damageBrick returns early (no
         // death) for Wall (always indestructible) and splash-immune Metal, so `caught` used to
         // include those too even though they visibly shrugged the blast off. That inflated the
@@ -65,7 +65,8 @@
     }
     // A bigger blast gets a bigger, longer boom — scaled by how many bricks it actually
     // caught (not just the radius parameter), so a lucky wide hit sounds as big as it looks.
-    if (caught >= 4) { sfx.explosionBig(); bigKillPulseTime = BIG_KILL_PULSE_DURATION; chromaticAberrationTime = CHROMATIC_ABERRATION_DURATION; } else sfx.explosion();
+    if (opts.snow) sfx.winterIce();
+    else if (caught >= 4) { sfx.explosionBig(); bigKillPulseTime = BIG_KILL_PULSE_DURATION; chromaticAberrationTime = CHROMATIC_ABERRATION_DURATION; } else sfx.explosion();
     hapticForKill(caught + 1); // +1 for the brick that was directly hit (not counted in `caught`)
 
     // Power-up synergy — Fireball + Multiball: with extra balls in play, a fireball hit

@@ -55,7 +55,19 @@
       }
     }
 
-    if (type === 'rocket') {
+    if (type === 'rocket' && holidayActive) {
+      ctx.save();
+      ctx.fillStyle = '#a4dbe8'; ctx.strokeStyle = '#e8ffff'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(cx-10,PADDLE_Y-2); ctx.lineTo(cx-7,PADDLE_Y-15-kick);
+      ctx.lineTo(cx+7,PADDLE_Y-15-kick); ctx.lineTo(cx+10,PADDLE_Y-2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#eafaff'; ctx.beginPath(); ctx.ellipse(cx,PADDLE_Y-15-kick,7,3,0,0,Math.PI*2); ctx.fill();
+      if (p.fireCooldown > 0) {
+        const ready = 1 - clamp(p.fireCooldown / def.cooldown[weaponTierIndex(type)],0,1);
+        ctx.fillStyle = '#143743'; ctx.fillRect(cx-10,PADDLE_Y+PADDLE_H+1,20,3);
+        ctx.fillStyle = '#a8f4dc'; ctx.fillRect(cx-10,PADDLE_Y+PADDLE_H+1,20*ready,3);
+      }
+      ctx.restore();
+    } else if (type === 'rocket') {
       const w = 14, h = 14;
       ctx.save();
       const grad = ctx.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
@@ -147,9 +159,26 @@
     for (const b of bricks) {
       if (!b.alive) continue;
       drawBrickVisual(ctx, b, levelTime);
-      if (holidayActive && b.type !== 'wall') {
+      if (holidayActive && b.type !== 'wall' && (b.spawnProgress == null || b.spawnProgress >= 1)) {
         if (b.isBoss) drawHolidayBossFace(b); else drawHolidayBrickTrim(b);
       }
+    }
+
+    // A fixed, labelled boss meter stays legible when bricks sit above the boss.
+    const activeBoss = bricks.find(b => b.alive && b.isBoss);
+    if (activeBoss) {
+      const meterWidth = 180, meterX = (W-meterWidth)/2, meterY = 37;
+      const ratio = clamp(activeBoss.hp / activeBoss.maxHp, 0, 1);
+      ctx.save();
+      ctx.fillStyle = 'rgba(8,19,31,.88)';
+      roundRect(ctx, meterX-6, meterY-16, meterWidth+12, 27, 4); ctx.fill();
+      ctx.fillStyle = '#e2eee8'; ctx.textAlign = 'center';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText(activeBoss.bossNickname || 'BOSS', W/2, meterY-5);
+      ctx.fillStyle = '#354852'; ctx.fillRect(meterX,meterY,meterWidth,6);
+      ctx.fillStyle = ratio > .3 ? '#f5cb70' : '#f27969';
+      ctx.fillRect(meterX,meterY,meterWidth*ratio,6);
+      ctx.restore();
     }
 
     // PLAY: Conductor-chain preview highlight — a faint pulsing cyan outline around every
@@ -244,7 +273,11 @@
     // Projectiles
     for (const pr of projectiles) {
       const col = paddles[pr.owner].color;
-      if (pr.birthT !== undefined) {
+      if (pr.snowball) {
+        ctx.save(); ctx.shadowColor = '#91e5ff'; ctx.shadowBlur = 7;
+        ctx.fillStyle = '#e8faff'; ctx.beginPath(); ctx.arc(pr.x, pr.y, 6, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(pr.x-2,pr.y-2,2,0,Math.PI*2); ctx.fill(); ctx.restore();
+      } else if (pr.birthT !== undefined) {
         // Rocket sprite: nose cone + body + fins + a flame that stretches with current speed,
         // so a slow liftoff visibly looks sluggish and the later burn looks like it's really moving.
         const speed = -pr.vy;
@@ -504,14 +537,32 @@
     if (state === 'playing' && !ball.launched) {
       const aim = rallyLaunchVelocity(centerBallX(), W, 1);
       ctx.save();
+      ctx.globalAlpha = collectingFinalGifts() ? 0 : 1;
       ctx.strokeStyle = 'rgba(136,230,211,.7)'; ctx.lineWidth = 2; ctx.setLineDash([4, 5]);
       ctx.beginPath(); ctx.moveTo(ball.x + aim.vx * 12, ball.y + aim.vy * 12);
       ctx.lineTo(ball.x + aim.vx * 65, ball.y + aim.vy * 65); ctx.stroke();
       ctx.restore();
-      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
       ctx.font = scaledCanvasFont(14, '');
-      ctx.textAlign = 'center';
-      ctx.fillText(tr(isTouchDevice ? 'Move to aim · FIRE to launch' : 'Move to aim · SPACE to launch'), W / 2, PADDLE_Y - 30);
+      ctx.textBaseline = 'middle';
+      const hintY = PADDLE_Y - 30;
+      if (collectingFinalGifts() || isTouchDevice) {
+        ctx.textAlign = 'center';
+        ctx.fillText(tr(collectingFinalGifts() ? 'Catch the remaining gifts!' : 'Move to aim · FIRE to launch'), W / 2, hintY);
+      } else {
+        const prefix = language === 'pl' ? 'Ustaw paletkę · ' : 'Move to aim · ';
+        const key = tr(keyDisplayName(keymap.fire));
+        const suffix = language === 'pl' ? ' uruchamia piłkę' : ' launches the ball';
+        const keyWidth = ctx.measureText(key).width + 12;
+        let x = (W - ctx.measureText(prefix).width - keyWidth - ctx.measureText(suffix).width) / 2;
+        ctx.textAlign = 'left'; ctx.fillText(prefix, x, hintY); x += ctx.measureText(prefix).width;
+        ctx.fillStyle = '#193744'; ctx.strokeStyle = '#70969a'; ctx.lineWidth = 1;
+        ctx.beginPath(); roundRect(ctx, x, hintY - 10, keyWidth, 20, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e0eee9'; ctx.fillText(key, x + 6, hintY); x += keyWidth;
+        ctx.fillText(suffix, x, hintY);
+      }
+      ctx.restore();
     }
 
     // Weapon impact flashes — a quick bright ring where a Cannon/Field shot connects

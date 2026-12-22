@@ -39,3 +39,16 @@
     #languageFlag { height: 26px; min-width: 40px; }
     body.touchPlayDevice #hud > div { padding-right: 140px; }
   }
+  @media (max-width: 640px), (max-height: 500px) {
+    /* Keep the language control in its own strip while a scrollable reference
+       panel is open; otherwise it floats over whichever paragraph is scrolled up. */
+    body:has(:is(#settingsOverlay, #helpOverlay, #howToPlayOverlay, #brickLegendOverlay, #capsuleLegendOverlay, #collectionOverlay):not(.hidden)) #languageControl {
+      top: 5px; right: 5px;
+    }
+    :is(#settingsOverlay, #helpOverlay, #howToPlayOverlay, #brickLegendOverlay, #capsuleLegendOverlay, #collectionOverlay) {
+      box-sizing: border-box; padding-top: 46px;
+    }
+    :is(#settingsPanel, #helpPanel, #howToPlayPanel, #brickLegendPanel, #capsuleLegendPanel, #collectionPanel) {
+      max-height: calc((100dvh - 54px) / var(--panel-zoom, 1));
+    }
+  }

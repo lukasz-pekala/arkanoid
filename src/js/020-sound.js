@@ -154,7 +154,47 @@
       };
     } catch (e) { return null; }
   }
+  // Three voiced syllables generated with a vocal-tract filter bank. A cooldown
+  // keeps a pile of collected gifts from stacking overlapping voices.
+  let lastSantaLaughAt = -Infinity;
+  function santaLaugh() {
+    if (muted || volume <= 0) return;
+    ensureAudio();
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime;
+    if (now - lastSantaLaughAt < 2.2) return;
+    lastSantaLaughAt = now;
+    const notes = [150, 164, 182];
+    for (let i=0; i<notes.length; i++) {
+      const start = now + i*.25, duration = .21;
+      const voice = audioCtx.createOscillator(), envelope = audioCtx.createGain();
+      voice.type = 'sawtooth';
+      voice.frequency.setValueAtTime(notes[i]*.88, start);
+      voice.frequency.exponentialRampToValueAtTime(notes[i]*1.09, start+.075);
+      voice.frequency.exponentialRampToValueAtTime(notes[i], start+duration);
+      envelope.gain.setValueAtTime(.0001,start);
+      envelope.gain.exponentialRampToValueAtTime(.045*volume,start+.025);
+      envelope.gain.exponentialRampToValueAtTime(.0001,start+duration);
+      envelope.connect(masterBus);
+      const filters = [570, 950, 2400].map((frequency,j) => {
+        const filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
+        filter.type = 'bandpass'; filter.frequency.value = frequency; filter.Q.value = 5;
+        gain.gain.value = [1,.55,.18][j];
+        voice.connect(filter); filter.connect(gain); gain.connect(envelope);
+        return [filter,gain];
+      });
+      voice.onended = () => {
+        voice.disconnect(); envelope.disconnect();
+        for (const [filter,gain] of filters) { filter.disconnect(); gain.disconnect(); }
+      };
+      voice.start(start); voice.stop(start+duration+.01);
+    }
+  }
   const sfx = {
+    santaLaugh,
+    snowLaunch: () => resonantCue('snowLaunch', [
+      { freq: 210, end: 100, dur: .13, vol: .09, type: 'triangle' }
+    ], { from: 1500, to: 400, dur: .14, vol: .06 }),
     winterBell: () => resonantCue('winterBell', [
       { freq: 784, end: 780, dur: .18, vol: .06 },
       { freq: 1176, delay: .04, dur: .21, vol: .035 },

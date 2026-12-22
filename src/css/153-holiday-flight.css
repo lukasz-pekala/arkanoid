@@ -1,0 +1,32 @@
+  body.holidayFlight #wrap {
+    box-sizing: border-box;
+    height: 100vh; height: 100dvh;
+    padding: 92px 0 8px;
+  }
+  body.holidayFlight #game {
+    box-sizing: border-box; flex: none; aspect-ratio: 900 / 620;
+    width: min(96vw, 1400px, calc((100dvh - 108px) * 1.4516));
+    height: auto; max-width: none; max-height: none;
+  }
+  body.holidayFlight #stageTimer {
+    top: 58px; width: max-content; max-width: 95vw;
+    font-size: clamp(12px, 2vw, 18px); letter-spacing: .04em;
+    text-align: center;
+  }
+  @media (max-height: 500px) {
+    body.holidayFlight #wrap { padding-top: 78px; }
+    body.holidayFlight #game {
+      width: min(96vw, calc((100dvh - 90px) * 1.4516));
+    }
+    body.holidayFlight #stageTimer { top: 48px; }
+  }
+
+  body.holidayFlight #toastContainer { top: 82px; max-width: 94vw; text-align: center; }
+  @media (max-height: 500px) {
+    body.holidayFlight #toastContainer { top: 74px; }
+  }
+
+  @media (min-width: 641px) and (min-height: 501px) {
+    body.holidayFlight #stageTimer { top: 66px; }
+    body.holidayFlight #toastContainer { top: 96px; }
+  }

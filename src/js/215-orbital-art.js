@@ -74,11 +74,17 @@
       g.fillStyle = 'rgba(146,199,190,.45)';
       g.font = '600 9px monospace';
       g.fillText('GB / ORBITAL RANGE', 20, 19);
-      g.textAlign = 'right'; g.fillText('SALVAGE FIELD', W - 20, 19);
+
       g.strokeStyle = 'rgba(113,181,173,.2)';
       g.beginPath(); g.moveTo(20, 26); g.lineTo(W - 20, 26); g.stroke();
     }
     ctx.drawImage(orbitalBackdrop, 0, 0);
+    if (state !== 'menu') {
+      ctx.save(); ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(146,199,190,.7)'; ctx.font = '600 10px sans-serif';
+      ctx.fillText(holidayActive ? (sceneMode === 'spaceship' ? tr('Gift catch') : holidayName(level)) : tr('Sector') + ' ' + level, W-20, 19);
+      ctx.restore();
+    }
   }
 
   function drawHullEtching(g, b) {

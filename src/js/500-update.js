@@ -94,14 +94,17 @@
   }
 
   function updateSpaceship(dt) {
-    const timerText = `${holidayActive ? 'Gift catch' : 'ASTEROID FIELD'} — ${Math.max(0, Math.ceil(spaceshipTimer))}s`;
-    const localizedTimer = tr(timerText);
+    const seconds = Math.max(0, Math.ceil(spaceshipTimer));
+    const localizedTimer = holidayActive
+      ? `${tr('Gift catch')} · ${tr('Gifts')}: ${holidayGiftsCaught} · ${seconds}s`
+      : tr(`ASTEROID FIELD — ${seconds}s`);
     if (stageTimerEl.textContent !== localizedTimer) stageTimerEl.textContent = localizedTimer;
 
     // Ship movement
     const rs = ships.red;
     const gamepadAxisX = readGamepadAxis(), gamepadAxisY = readGamepadAxisY(); // Desktop#2
-    const redHasKeys = keys[keymap.left] || keys[keymap.altLeft] || keys[keymap.right] || keys[keymap.altRight] || keys['arrowup'] || keys['w'] || keys['arrowdown'] || keys['s'] || gamepadAxisX !== 0 || gamepadAxisY !== 0;
+    const redHasKeys = keys[keymap.left] || keys[keymap.altLeft] || keys[keymap.right] || keys[keymap.altRight] ||
+      gamepadAxisX !== 0 || (!holidayActive && (keys['arrowup'] || keys['w'] || keys['arrowdown'] || keys['s'] || gamepadAxisY !== 0));
     if (redTouchX !== null) {
       rs.x += (redTouchX - rs.x) * Math.min(1, dt * 14);
       rs.y += (redTouchY - rs.y) * Math.min(1, dt * 14);
@@ -119,18 +122,27 @@
       if (gamepadAxisX !== 0) rs.x += gamepadAxisX * SHIP_SPEED * dt;
       if (gamepadAxisY !== 0) rs.y += gamepadAxisY * SHIP_SPEED * dt;
     }
-    rs.x = clamp(rs.x, FLIGHT_LEFT, FLIGHT_RIGHT);
+    rs.x = holidayActive ? clamp(rs.x, 46, W - 74) : clamp(rs.x, FLIGHT_LEFT, FLIGHT_RIGHT);
     rs.y = clamp(rs.y, FLIGHT_TOP, FLIGHT_BOTTOM);
 
     if (gameMode !== 'single') {
       const gs = ships.green;
-      gs.x += (mouseX - gs.x) * Math.min(1, dt * 14);
+      const greenHasKeys = keys[keymap.greenLeft] || keys[keymap.greenRight];
+      if (greenHasKeys) {
+        if (keys[keymap.greenLeft]) gs.x -= SHIP_SPEED * dt;
+        if (keys[keymap.greenRight]) gs.x += SHIP_SPEED * dt;
+      } else {
+        gs.x += (mouseX - gs.x) * Math.min(1, dt * 14);
+      }
       gs.y += (mouseY - gs.y) * Math.min(1, dt * 14);
-      gs.x = clamp(gs.x, FLIGHT_LEFT, FLIGHT_RIGHT);
+      gs.x = holidayActive ? clamp(gs.x, 46, W - 74) : clamp(gs.x, FLIGHT_LEFT, FLIGHT_RIGHT);
       gs.y = clamp(gs.y, FLIGHT_TOP, FLIGHT_BOTTOM);
     }
 
-    if (holidayActive) { updateHolidayFlight(dt); return; }
+    if (holidayActive) {
+      for (const key of ACTIVE_KEYS) ships[key].y = H * .75;
+      updateHolidayFlight(dt); return;
+    }
 
     for (const key of ACTIVE_KEYS) {
       const s = ships[key];
@@ -231,6 +243,10 @@
     }
   }
 
+  function collectingFinalGifts() {
+    return bricks.every(b => !b.alive || b.type === 'wall') &&
+      capsules.some(c => c.giftFountain);
+  }
   function updateBreakout(dt) {
     if (state !== 'playing') return;
     updateSalvageBeacon(dt);
@@ -397,6 +413,7 @@
 
     // Projectiles
     for (const pr of projectiles) {
+      const previousX = pr.x, previousY = pr.y;
       if (pr.birthT !== undefined) {
         // Rocket: quadratic ease-in from launch to cruise speed, mimicking the real
         // Tsiolkovsky-equation shape (thrust ~constant while propellant mass burns off,
@@ -420,26 +437,42 @@
         }
       }
       pr.y += pr.vy * dt;
+      if (pr.snowball) {
+        pr.x += pr.vx * dt;
+
+        if (!reduceMotion && Math.random() < .18)
+          spawnParticles(pr.x,pr.y+7,'#e5f7ff',{kind:'snow',count:1,life:.35,size:2,speedMin:2,speedMax:8});
+      }
       if (pr.dead) continue;
-      for (const b of bricks) {
-        if (!b.alive) continue;
-        if (pr.x > b.x && pr.x < b.x + b.w && pr.y > b.y && pr.y < b.y + b.h) {
+      let hitBrick = null, hitTime = Infinity;
+      for (const candidate of bricks) {
+        if (!candidate.alive) continue;
+        const t = projectileIntersectionTime(previousX, previousY, pr.x, pr.y, candidate);
+        if (t !== null && t < hitTime) { hitTime = t; hitBrick = candidate; }
+      }
+      if (hitBrick) {
+          const b = hitBrick;
+          pr.x = previousX + (pr.x - previousX)*hitTime;
+          pr.y = previousY + (pr.y - previousY)*hitTime;
           const wdef = WEAPON_DEFS[pr.weapon] || WEAPON_DEFS.cannon;
-          if (wdef.isRocket) {
+          if (pr.snowball && !pr.snowCentre) {
+            damageBrick(b, 1, {});
+            spawnSnow(pr.x, pr.y, 4);
+          } else if (wdef.isRocket) {
             // A rocket one-shots whatever it directly hits (no isSplash flag here — this IS
             // the direct hit, same as the TNT brick's own self-detonation) and then blasts
             // everything else in radius, same TNT-style area clear (see explodeAt), scaled by
             // the weapon's current tier.
-            damageBrick(b, b.hp, { fire: true });
-            explodeAt(b.x + b.w / 2, b.y + b.h / 2, wdef.blastRadius[weaponTierIndex(pr.weapon)], {});
+            damageBrick(b, b.hp, { fire: !pr.snowball });
+            if (pr.snowball) spawnSnow(pr.x, pr.y, 8);
+            explodeAt(b.x + b.w / 2, b.y + b.h / 2, wdef.blastRadius[weaponTierIndex(pr.weapon)], { snow: !!pr.snowball });
           } else {
             damageBrick(b, CANNON_DAMAGE, {});
           }
           impactFlashes.push({ x: pr.x, y: pr.y, life: 0.22, maxLife: 0.22, color: paddles[pr.owner].color });
           pr.dead = true;
-          break;
-        }
       }
+      if (pr.snowball && (pr.x < 0 || pr.x > W)) pr.dead = true;
     }
     // Stop any rocket's engine-whoosh loop before it's actually removed from the array below —
     // this is the ONE place every rocket's exit path funnels through (brick impact sets
@@ -450,6 +483,12 @@
     }
     projectiles = projectiles.filter(pr => !pr.dead && pr.y > -20);
 
+    // Let the final present's rewards fall before the results screen appears.
+    // The ball is parked so waiting for a reward cannot cost a life.
+    if (collectingFinalGifts()) {
+      if (ball.launched || ball.held) resetBall();
+      return;
+    }
     updateExtraBalls(dt);
 
     if (!ball.launched) {
@@ -559,7 +598,8 @@
             // while state was still 'playing', so it left the meter visible — refresh it now
             // that state is 'gameover' so it actually hides.
             updateHud();
-            showGameOver('MISSION FAILED', `The fleet was destroyed. Final score: ${score}`);
+            showGameOver(holidayActive ? 'HOLIDAY RESCUE ENDED' : 'MISSION FAILED',
+              holidayActive ? `Santa needs another try. Final score: ${score}` : `The fleet was destroyed. Final score: ${score}`);
           } else {
             resetBall();
           }
@@ -567,12 +607,14 @@
       }
 
       if (ballStatus.explosiveCharges > 0) spawnFlameTrail(ball.x, ball.y);
+    }
 
-      // Level clear (indestructible walls don't count — they're obstacles, not targets)
-      if (bricks.every(b => !b.alive || b.type === 'wall')) {
+      // Check even if the ball is parked or held. A projectile can clear the last brick.
+      if (state === 'playing' && bricks.every(b => !b.alive || b.type === 'wall') &&
+          !capsules.some(c => c.giftFountain)) {
         const clearedLevel = level;
         state = 'levelclear';
-        announceSR(`Sector ${clearedLevel} cleared`);
+        announceSR(language === 'pl' ? `Ukończono poziom ${clearedLevel}` : `Sector ${clearedLevel} cleared`);
         // A brief light-sweep flash plays over the last live frame — since update()/draw()
         // decay and render it regardless of state, it's still visible (dimly, through the
         // semi-transparent results overlay) for its short life even after the state flip.
@@ -621,7 +663,9 @@
 
         if (holidayActive && clearedLevel === 5) {
           showLevelClear(elapsedSec, baseScoreGained, comboInfo, dodgeBonus, dodgeLabel, lifeBonus, best, tr('Catch gifts'), () => startSpaceshipStage());
-        } else if (!holidayActive && clearedLevel % LEVELS_PER_CYCLE === 0) {
+        } else if (holidayActive) {
+          showLevelClear(elapsedSec, baseScoreGained, comboInfo, dodgeBonus, dodgeLabel, lifeBonus, best, 'Visit workshop', () => openShop());
+        } else if (clearedLevel % LEVELS_PER_CYCLE === 0) {
           showLevelClear(elapsedSec, baseScoreGained, comboInfo, dodgeBonus, dodgeLabel, lifeBonus, best, 'Scramble Ships', () => {
             startSpaceshipStage();
           });
@@ -634,7 +678,22 @@
           });
         }
       }
+  }
+
+  // Clip the projectile's whole path against the brick, including frames where
+  // a fast shot crosses its full height between updates.
+  function projectileIntersectionTime(x0, y0, x1, y1, b) {
+    let enter = 0, exit = 1;
+    for (const [position, delta, low, high] of [
+      [x0, x1-x0, b.x, b.x+b.w], [y0, y1-y0, b.y, b.y+b.h]
+    ]) {
+      if (delta === 0) { if (position < low || position > high) return null; continue; }
+      let a = (low-position)/delta, z = (high-position)/delta;
+      if (a > z) [a,z] = [z,a];
+      enter = Math.max(enter,a); exit = Math.min(exit,z);
+      if (enter > exit) return null;
     }
+    return enter;
   }
 
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }

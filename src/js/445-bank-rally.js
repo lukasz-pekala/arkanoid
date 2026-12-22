@@ -10,6 +10,9 @@
     if (remaining.length > 0 && remaining.length <= 3) {
       salvageBeacon = true;
       sfx.salvageBeacon();
+      showToast(specialMeter >= SPECIAL_METER_MAX
+        ? tr('Targets highlighted. Press V or tap the burst panel for vulnerable bricks.')
+        : tr('Targets highlighted. Aim with your paddle or use a charged burst.'), false, null, 3000);
     }
   }
   function drawSalvageBeacon() {

@@ -14,7 +14,13 @@
     if (weaponAmmo[def.ammoPool] < def.ammoPerShot) { sfx.weaponDenied(); flashWeaponDenied(playerKey); return; }
     const tierIdx = weaponTierIndex(type);
     const cx = p.x + p.width / 2;
-    if (def.projectiles === 2) {
+    if (def.isRocket && holidayActive) {
+      for (const vx of [-105, 0, 105]) {
+        projectiles.push({ x: cx, y: PADDLE_Y - 6, vx, vy: -410,
+          owner: playerKey, weapon: type, snowball: true, snowCentre: vx === 0 });
+      }
+      spawnSnow(cx, PADDLE_Y - 8, 8);
+    } else if (def.projectiles === 2) {
       projectiles.push({ x: cx - 14, y: PADDLE_Y - 6, vy: -PROJECTILE_SPEED, owner: playerKey, weapon: type });
       projectiles.push({ x: cx + 14, y: PADDLE_Y - 6, vy: -PROJECTILE_SPEED, owner: playerKey, weapon: type });
     } else if (def.isRocket) {
@@ -39,7 +45,8 @@
     p.recoilTimer = def.isRocket ? 0.16 : 0.12;
     weaponAmmo[def.ammoPool] -= def.ammoPerShot;
     updateHud();
-    sfx[def.isRocket ? 'rocketLaunch' : 'fire']();
+    if (holidayActive && def.isRocket) sfx.snowLaunch();
+    else sfx[def.isRocket ? 'rocketLaunch' : 'fire']();
   }
 
   function releaseHeldBall() {

@@ -97,8 +97,10 @@
     ctx.fillStyle = '#d93646';
     ctx.beginPath(); ctx.ellipse(-2,-9,10,12,0,0,Math.PI*2); ctx.fill();
     ctx.fillStyle = '#fff2dd'; ctx.fillRect(-10,-5,18,3);
+    const loading = p.equippedWeapon === 'rocket' && weaponAmmo.rocket > 0 && p.fireCooldown > 0;
+    const armLift = loading && !reduceMotion ? Math.sin((1-p.fireCooldown/WEAPON_DEFS.rocket.cooldown[weaponTierIndex('rocket')])*Math.PI)*6 : 0;
     ctx.strokeStyle = '#d93646'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(1,-13); ctx.lineTo(9,-7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1,-13); ctx.lineTo(9,-7-armLift); ctx.stroke();
     ctx.strokeStyle = '#4c2731'; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.moveTo(2,1); ctx.lineTo(11,2); ctx.lineTo(15,1); ctx.stroke();
     ctx.fillStyle = '#fff4df'; ctx.beginPath(); ctx.arc(-2,-22,9,0,Math.PI*2); ctx.fill();
@@ -109,6 +111,14 @@
     ctx.fillStyle = '#fff'; ctx.fillRect(-10,-30,18,3);
     ctx.beginPath(); ctx.arc(-4,-39,3,0,Math.PI*2); ctx.fill();
     ctx.restore();
+    // A snowball travels toward the loader during the reload interval.
+    if (loading && !reduceMotion) {
+      const t = clamp(1-p.fireCooldown/WEAPON_DEFS.rocket.cooldown[weaponTierIndex('rocket')],0,1);
+      const x = p.x + p.width * (.27 + .17*t);
+      const y = PADDLE_Y - 15 - 9*Math.sin(t*Math.PI);
+      ctx.save(); ctx.fillStyle = '#eafaff'; ctx.shadowColor = '#a0eaff'; ctx.shadowBlur = 4;
+      ctx.beginPath(); ctx.arc(x,y,3.3,0,Math.PI*2); ctx.fill(); ctx.restore();
+    }
   }
   function drawHolidayDecor() {
     ctx.save();
@@ -171,9 +181,32 @@
   }
   function drawHolidayBossFace(b) {
     ctx.save();
-    const x=b.x+b.w/2, y=b.y+b.h/2;
-    ctx.fillStyle='#153a1e'; ctx.fillRect(x-9,y-4,5,3); ctx.fillRect(x+4,y-4,5,3);
-    ctx.beginPath(); ctx.arc(x,y+3,5,0,Math.PI); ctx.strokeStyle='#153a1e'; ctx.stroke();
+    // Fill the brick with the character rather than placing a tiny emoji on it.
+    // All details stay inside the hitbox, including during dense brick layouts.
+    ctx.translate(b.x,b.y); ctx.scale(b.w/80,b.h/24);
+    ctx.fillStyle='#183d2d'; ctx.fillRect(2,2,76,20);
+    ctx.fillStyle='#548f32';
+    ctx.beginPath(); ctx.moveTo(6,7); ctx.lineTo(13,9); ctx.lineTo(10,4);
+    ctx.lineTo(21,7); ctx.quadraticCurveTo(40,-1,59,7);
+    ctx.lineTo(70,4); ctx.lineTo(67,9); ctx.lineTo(74,7);
+    ctx.lineTo(69,14); ctx.lineTo(74,16); ctx.lineTo(61,17);
+    ctx.quadraticCurveTo(40,26,19,17); ctx.lineTo(6,16); ctx.lineTo(11,14);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#9bd44c';
+    ctx.beginPath(); ctx.ellipse(40,13,24,8,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#f8dd66';
+    ctx.beginPath(); ctx.ellipse(29,10,7,2.4,.15,0,Math.PI*2);
+    ctx.ellipse(51,10,7,2.4,-.15,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#263a20'; ctx.fillRect(30,9,2,3); ctx.fillRect(48,9,2,3);
+    ctx.strokeStyle='#274921'; ctx.lineWidth=2; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(21,6); ctx.lineTo(35,9);
+    ctx.moveTo(59,6); ctx.lineTo(45,9);
+    ctx.moveTo(27,15); ctx.quadraticCurveTo(40,23,54,14); ctx.stroke();
+    ctx.fillStyle='#d94942';
+    ctx.beginPath(); ctx.moveTo(17,5); ctx.quadraticCurveTo(25,-3,34,4);
+    ctx.lineTo(30,6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#fff5dc'; ctx.fillRect(17,5,14,2);
+    ctx.beginPath(); ctx.arc(34,4,2,0,Math.PI*2); ctx.fill();
     ctx.restore();
   }
   function drawHolidayBrickTrim(b) {
@@ -211,7 +244,8 @@
   function holidayPickupName(type) {
     const names = {
       christmasStar: ['Christmas Star · +250 points', 'Gwiazda świąteczna · +250 punktów'],
-      naughtyCoal: ['Naughty Coal · −10 cores', 'Niegrzeczny węgielek · −10 rdzeni']
+      naughtyCoal: ['Naughty Coal · −10 cores', 'Niegrzeczny węgielek · −10 rdzeni'],
+      ammoRocket: ['Snowball Ammo', 'Amunicja do śnieżek']
     };
     return names[type] ? names[type][language === 'pl' ? 1 : 0] : null;
   }
@@ -226,31 +260,31 @@
     }
     ctx.restore();
   }
-  let holidayCheer = 0;
+  let holidayCheer = 0, holidayGiftsCaught = 0;
   function santaCheer() {
     holidayCheer = 1.1;
     sfx.winterBell();
-    if (!muted && volume > 0 && 'speechSynthesis' in window && !speechSynthesis.speaking) {
-      const u = new SpeechSynthesisUtterance('Ho ho ho!');
-      u.lang = language === 'pl' ? 'pl-PL' : 'en-GB';
-      u.volume = Math.min(.5, volume); u.pitch = .8; u.rate = .9;
-      speechSynthesis.speak(u);
-    }
+    sfx.santaLaugh();
+  }
+  function giftTouchesSleigh(gift, sleigh) {
+    // The sleigh bed is the collection surface. The reindeer is decoration.
+    return gift.x + gift.r >= sleigh.x - 42 && gift.x - gift.r <= sleigh.x + 22 &&
+      gift.y + gift.r >= sleigh.y - 5 && gift.y - gift.r <= sleigh.y + 14;
   }
   function updateHolidayFlight(dt) {
     holidayCheer = Math.max(0, holidayCheer-dt);
     spaceshipSpawnTimer -= dt;
     if (spaceshipSpawnTimer <= 0) {
-      asteroids.push({x: FLIGHT_LEFT+Math.random()*(FLIGHT_RIGHT-FLIGHT_LEFT), y:-24,
-        vx:0, vy:95+Math.random()*65, r:14, value:1, color:['#e74450','#37a66a','#a35ed5'][Math.floor(Math.random()*3)]});
+      asteroids.push({x: 20+Math.random()*(W-60), y:-24,
+        vx:0, vy:65+Math.random()*155, r:14, value:1, color:['#e74450','#37a66a','#a35ed5'][Math.floor(Math.random()*3)]});
       spaceshipSpawnTimer = .55;
     }
     for (const gift of asteroids) {
       gift.y += gift.vy*dt;
       for (const key of ACTIVE_KEYS) {
         const s=ships[key];
-        if (!gift.dead && Math.hypot(s.x-gift.x,s.y-gift.y)<SHIP_R+gift.r) {
-          gift.dead=true; cores++; score+=10; santaCheer(); updateHud(); break;
+        if (!gift.dead && giftTouchesSleigh(gift,s)) {
+          gift.dead=true; holidayGiftsCaught++; cores++; score+=10; santaCheer(); updateHud(); break;
         }
       }
     }
@@ -258,8 +292,10 @@
     spaceshipTimer -= dt;
     if (spaceshipTimer <= 0) {
       state='gameover'; stageTimerEl.classList.add('hidden'); updateHud();
-      showOverlay('Christmas saved!', 'Santa made it through. The elves have promoted you to Chief Present Catcher! ' + fmtNum(score),
-        'Main Menu', () => returnToMenu(), false);
+      const result = `Gifts caught: ${holidayGiftsCaught}. Final score: ${fmtNum(score)}.`;
+      const title = holidayGiftsCaught ? 'Christmas saved!' : 'Gift run complete';
+      showOverlay(title, result, 'Main Menu', () => returnToMenu(), false);
+      announceSR(tr(title) + ' ' + tr(result));
     }
   }
   function drawHolidayFlight() {

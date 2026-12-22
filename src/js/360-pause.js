@@ -1,5 +1,75 @@
   // ---------- Pause ----------
   let pausedFromState = 'playing';
+  function stylePauseKeys(element, text, names) {
+    const translated = tr(text);
+    const candidates = [...new Set(names.map(name => tr(name)).filter(Boolean))].sort((a,b) => b.length-a.length);
+    element.replaceChildren();
+    let offset = 0;
+    while (offset < translated.length) {
+      let found = null, index = translated.length;
+      for (const name of candidates) {
+        let at = translated.indexOf(name, offset);
+        while (at >= 0) {
+          const before = translated[at-1] || '', after = translated[at+name.length] || '';
+          if ((!/[A-Za-z0-9]/.test(before) || !/[A-Za-z0-9]/.test(name[0])) &&
+              (!/[A-Za-z0-9]/.test(after) || !/[A-Za-z0-9]/.test(name[name.length-1]))) break;
+          at = translated.indexOf(name, at+1);
+        }
+        if (at >= 0 && at < index) { found = name; index = at; }
+      }
+      element.appendChild(document.createTextNode(translated.slice(offset,index)));
+      if (!found) break;
+      const key = document.createElement('kbd'); key.textContent = found;
+      element.appendChild(key); offset = index + found.length;
+    }
+  }
+  function updatePauseControls() {
+    // DESKTOP: pause hint reflects BOTH players' ACTUAL current keybinds (Desktop#1 made Green
+    // rebindable too, same as Red always was), not hardcoded defaults — the fixed Q/I swap +
+    // 1-4/6-9 select keys are never rebindable, so those stay literal.
+    const redLeftDisp = `${keyDisplayName(keymap.left)}/${keyDisplayName(keymap.altLeft)}`;
+    const redRightDisp = `${keyDisplayName(keymap.right)}/${keyDisplayName(keymap.altRight)}`;
+    const redFireDisp = keyDisplayName(keymap.fire);
+    const greenLeftDisp = keyDisplayName(keymap.greenLeft);
+    const greenRightDisp = keyDisplayName(keymap.greenRight);
+    const greenFireDisp = keyDisplayName(keymap.greenFire);
+    pauseControlsEl.textContent = isTouchDevice
+      ? 'Drag the slider to steer, tap FIRE to shoot or launch, tap SWAP to switch weapon'
+      : gameMode === 'single'
+        ? `Paddle: ${redLeftDisp} / ${redRightDisp} or mouse\n${redFireDisp} or click to fire/launch · Q swap weapon, 1-4 select`
+        : `RED: ${redLeftDisp} / ${redRightDisp}, ${redFireDisp} fire, Q swap weapon, 1-4 select\nGREEN: mouse or ${greenLeftDisp}/${greenRightDisp}, ${greenFireDisp}/click fire, I swap weapon, 6-9 select`;
+    if (holidayActive && pausedFromState === 'spaceship') {
+      pauseControlsEl.textContent = tr(isTouchDevice
+        ? 'Drag left or right to catch falling gifts.'
+        : 'Move left or right to catch falling gifts.');
+    }
+    if (isTouchDevice) {
+      pauseHintEl.textContent = 'Tap Resume to continue';
+    } else {
+      pauseHintEl.replaceChildren();
+      const addText = text => pauseHintEl.appendChild(document.createTextNode(text));
+      const addKey = name => {
+        const key = document.createElement('kbd');
+        key.textContent = name;
+        pauseHintEl.appendChild(key);
+      };
+      addText(language === 'pl' ? 'Naciśnij ' : 'Press ');
+      addKey('P');
+      addText(language === 'pl' ? ' lub ' : ' or ');
+      addKey('Esc');
+      addText(language === 'pl' ? ', aby wznowić' : ' to resume');
+    }
+    if (!isTouchDevice && !(holidayActive && pausedFromState === 'spaceship')) {
+      const current = pauseControlsEl.textContent;
+      stylePauseKeys(pauseControlsEl, current, [
+        keyDisplayName(keymap.left), keyDisplayName(keymap.altLeft),
+        keyDisplayName(keymap.right), keyDisplayName(keymap.altRight),
+        keyDisplayName(keymap.fire), keyDisplayName(keymap.greenLeft),
+        keyDisplayName(keymap.greenRight), keyDisplayName(keymap.greenFire),
+        'Q', 'I', '1–4', '6–9', '1-4', '6-9'
+      ]);
+    }
+  }
   function pauseGame() {
     // A pause during the resume countdown (blur, P/Esc) cancels it and re-shows the pause screen;
     // pausedFromState is kept because state is still 'paused' then.
@@ -16,23 +86,7 @@
     // Restart Level only makes sense mid-breakout; during the asteroid stage it would desync
     // sceneMode from state.
     restartLevelBtn.disabled = pausedFromState !== 'playing';
-    // DESKTOP: pause hint reflects BOTH players' ACTUAL current keybinds (Desktop#1 made Green
-    // rebindable too, same as Red always was), not hardcoded defaults — the fixed Q/I swap +
-    // 1-4/6-9 select keys are never rebindable, so those stay literal.
-    const redLeftDisp = `${keyDisplayName(keymap.left)}/${keyDisplayName(keymap.altLeft)}`;
-    const redRightDisp = `${keyDisplayName(keymap.right)}/${keyDisplayName(keymap.altRight)}`;
-    const redFireDisp = keyDisplayName(keymap.fire);
-    const greenLeftDisp = keyDisplayName(keymap.greenLeft);
-    const greenRightDisp = keyDisplayName(keymap.greenRight);
-    const greenFireDisp = keyDisplayName(keymap.greenFire);
-    pauseControlsEl.textContent = isTouchDevice
-      ? 'Drag the slider to steer, tap FIRE to shoot or launch, tap SWAP to switch weapon'
-      : gameMode === 'single'
-        ? `Paddle: ${redLeftDisp} / ${redRightDisp} or mouse\n${redFireDisp} or click to fire/launch · Q swap weapon, 1-4 select`
-        : `RED: ${redLeftDisp} / ${redRightDisp}, ${redFireDisp} fire, Q swap weapon, 1-4 select\nGREEN: mouse or ${greenLeftDisp}/${greenRightDisp}, ${greenFireDisp}/click fire, I swap weapon, 6-9 select`;
-    pauseHintEl.textContent = isTouchDevice
-      ? 'Tap Resume to continue'
-      : 'Press P or Esc to resume';
+    updatePauseControls();
     pauseMainViewEl.classList.remove('hidden');
     pauseQuitConfirmEl.classList.add('hidden');
     pauseRestartConfirmEl.classList.add('hidden');

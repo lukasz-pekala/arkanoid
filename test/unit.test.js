@@ -26,10 +26,42 @@ test('holiday campaign has five playable layouts', () => {
   }
 });
 
+test('Santa voice respects mute, volume and the overlap cooldown', () => {
+  const fs = require('node:fs'), vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname, '../src/js/020-sound.js'), 'utf8');
+  const start = source.indexOf('  let lastSantaLaughAt');
+  const end = source.indexOf('  const sfx =', start);
+  const started = [];
+  const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} });
+  const node = () => ({ connect() {}, disconnect() {} });
+  const audioCtx = {
+    state:'running', currentTime:1,
+    createOscillator() { return { ...node(), frequency:param(), start(t) { started.push(t); }, stop() {} }; },
+    createGain() { return { ...node(), gain:param() }; },
+    createBiquadFilter() { return { ...node(), frequency:param(), Q:param() }; }
+  };
+  const ctx = { audioCtx, muted:false, volume:.7, masterBus:{}, ensureAudio() {} };
+  const play = vm.runInNewContext(source.slice(start,end) + '\nsantaLaugh', ctx);
+  play();
+  assert.equal(started.length, 3);
+  assert.ok(started[0] < started[1] && started[1] < started[2]);
+  play();
+  assert.equal(started.length, 3);
+  audioCtx.currentTime += 3;
+  ctx.muted = true; play();
+  ctx.muted = false; ctx.volume = 0; play();
+  assert.equal(started.length, 3);
+  ctx.volume = .7; play();
+  assert.equal(started.length, 6);
+});
+
 test('gift fountains release at least five positive bonuses with an upward arc', () => {
   const fs = require('node:fs'), vm = require('node:vm');
   const code = fs.readFileSync(path.join(__dirname, '../src/js/596-gift-fountain.js'), 'utf8');
-  const context = { capsules: [], holidayActive: false, spawnParticles() {} };
+  let seed = 123456;
+  const math = Object.create(Math);
+  math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const context = { Math:math, capsules: [], holidayActive: false, weaponsOwned: {rocket:false}, spawnParticles() {} };
   const launch = vm.runInNewContext(code + '\nspawnGiftFountain', context);
   for (let i=0;i<50;i++) {
     context.capsules.length = 0;
@@ -37,7 +69,29 @@ test('gift fountains release at least five positive bonuses with an upward arc',
     assert.ok(context.capsules.length >= 5);
     assert.ok(context.capsules.every(c => c.vy < 0 && c.gravity > 0 && c.delay >= 0));
     assert.ok(context.capsules.every(c => !['freezepaddle','naughtyCoal'].includes(c.type)));
+    assert.ok(context.capsules.every(c => c.type !== 'ammoRocket'));
   }
+  context.weaponsOwned.rocket = true;
+  const observed = new Set();
+  for (let i=0;i<100;i++) {
+    context.capsules.length = 0;
+    launch(100, 40);
+    for (const capsule of context.capsules) observed.add(capsule.type);
+  }
+  for (const type of ['ammoGun','ammoRocket','explosiveball','phaseball']) assert.ok(observed.has(type), type);
+});
+
+test('fast projectile paths still hit crossed bricks', () => {
+  const fs = require('node:fs'), vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname, '../src/js/500-update.js'), 'utf8');
+  const start = source.indexOf('  function projectileIntersectionTime');
+  const end = source.indexOf('  function clamp(', start);
+  const hits = vm.runInNewContext(source.slice(start,end) + '\nprojectileIntersectionTime');
+  const brick = {x: 40, y: 30, w: 20, h: 10};
+  assert.equal(hits(50,60,50,10,brick), 0.4);
+  assert.equal(hits(10,60,30,10,brick), null);
+  assert.equal(hits(0,35,100,35,brick), 0.4);
+  assert.ok(hits(50,100,50,0,{x:40,y:70,w:20,h:10}) < hits(50,100,50,0,brick));
 });
 
 test('rally guides reflect at side walls and launch aims toward the center', () => {
@@ -58,7 +112,7 @@ test('rally guides reflect at side walls and launch aims toward the center', () 
 test('bank rewards require a side wall and are paid only once per return', () => {
   const fs = require('node:fs'), vm = require('node:vm');
   const code = fs.readFileSync(path.join(__dirname, '../src/js/445-bank-rally.js'), 'utf8');
-  const context = { score: 0, specialMeter: 98, SPECIAL_METER_MAX: 100, levelStats: { bankPoints: 0 }, showBankGuideOnce() {},
+  const context = { score: 0, specialMeter: 98, SPECIAL_METER_MAX: 100, levelStats: { bankPoints: 0 }, showBankGuideOnce() {}, tr: s => s, showToast() {},
     sfx: { bankWall() {}, bankReturn() {} } };
   const api = vm.runInNewContext(code + '\n;({armBankReturn, markBankWall, claimBankReturn})', context);
   const ball = { x: 5, y: 30 }, brick = { type: 'normal', x: 20, y: 30, w: 50, h: 20 };
@@ -88,7 +142,7 @@ test('orbital tracks share a motif and develop in stages', () => {
     for (const row of events) for (const e of row) {
       assert.ok(Number.isFinite(e.midi) && e.length > 0 && e.level > 0);
     }
-    assert.ok(orbitalScoreEvents(index, 32, 'menu').every(e => ['pad', 'bell'].includes(e.voice)));
+    assert.ok(orbitalScoreEvents(index, 32, 'menu').every(e => ['pad', 'bell', 'bass'].includes(e.voice)));
   }
   assert.deepEqual(orbitalScoreEvents(-1, 0, 'playing'), []);
   assert.deepEqual(orbitalScoreEvents(0, -1, 'playing'), []);

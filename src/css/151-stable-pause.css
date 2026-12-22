@@ -35,3 +35,5 @@
   body:has(#resumeCountdown:not(.hidden)) :is(#languageControl,#muteBtn,#settingsBtn,#fullscreenBtn) {
     visibility: hidden;
   }
+
+  .pauseHint kbd, #pauseControls kbd { color: #e0eee9; background: #193744; border-color: #527b80; padding: 2px 6px; }

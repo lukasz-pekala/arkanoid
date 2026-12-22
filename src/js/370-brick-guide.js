@@ -7,7 +7,7 @@
   const BRICK_GUIDE_ROWS = [
     { label: 'Normal', desc: 'Standard brick — a hit or two to break; tougher rows near the top take more.',
       brick: { type: 'normal', hp: 3, maxHp: 3, frozen: false } },
-    { label: 'Frozen (ice)', desc: 'One extra hit cracks the ice off for free — from there it breaks like a normal brick. A Fireball melts it and damages it in the same hit, skipping that extra hit.',
+    { label: 'Frozen (ice)', desc: 'Ordinary hits damage the frozen brick. A Fireball melts and breaks it immediately.',
       brick: { type: 'normal', hp: 2, maxHp: 2, frozen: true } },
     { label: BRICK_TYPE_INFO.metal.label, desc: 'Reinforced — extra hit points, and immune to splash damage from nearby explosions.',
       brick: { type: 'metal', hp: 4, maxHp: 4, frozen: false } },
@@ -35,7 +35,11 @@
       sw.width = SWATCH_W; sw.height = SWATCH_H;
       previews.push({ ctx: sw.getContext('2d'), brick: { ...r.brick, x: 4, y: 4, w: SWATCH_W - 8, h: SWATCH_H - 8 } });
       const txt = document.createElement('span');
-      txt.innerHTML = `<b>${r.label}</b> — ${r.desc}`;
+      const name = document.createElement('b');
+      name.textContent = r.label;
+      const description = document.createElement('span');
+      description.textContent = r.desc;
+      txt.append(name, document.createTextNode(' — '), description);
       li.appendChild(sw); li.appendChild(txt);
       brickLegendListEl.appendChild(li);
     }

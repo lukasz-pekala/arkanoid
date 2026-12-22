@@ -64,3 +64,5 @@
     #overlay:has(#menuConfigPanel:not(.hidden)) #menuButtons,
     #overlay:has(#menuConfigPanel:not(.hidden)) #menuConfigPanel { margin: 0; }
   }
+
+  #overlay:has(#menuConfigPanel.hidden) #menuSecondaryRow { grid-template-columns: 1fr; }

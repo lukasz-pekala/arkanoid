@@ -81,7 +81,8 @@
     border-bottom: 1px solid rgba(139,110,255,0.15); font-size: 13px; line-height: 1.4;
   }
   .collectionRow.earned { color: #e8e0ff; }
-  .collectionRow.locked { color: #6a6088; }
+  /* Locked items still explain what to do next, so their text must remain readable. */
+  .collectionRow.locked { color: #bfb6d3; }
   .collectionBadge {
     flex: none; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center;
     justify-content: center; font-size: 14px; background: rgba(255,255,255,0.06);

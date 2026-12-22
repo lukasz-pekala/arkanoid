@@ -52,16 +52,40 @@
     shipShots = [];
     spaceshipTimer = SPACESHIP_DURATION;
     spaceshipSpawnTimer = 0.7;
+    if (holidayActive) {
+      holidayGiftsCaught = 0;
+      holidayCheer = 0;
+      showToast(tr('Catch falling gifts! Move left and right.'), false, null, 4000);
+      announceSR(tr('Catch falling gifts! Move left and right.'));
+    }
     ships.red.x = W * 0.32; ships.red.y = H * 0.75; ships.red.invuln = 0.6; ships.red.cooldown = 0;
     ships.green.x = W * 0.68; ships.green.y = H * 0.75; ships.green.invuln = 0.6; ships.green.cooldown = 0;
     stageTimerEl.classList.remove('hidden');
     updateHud();
   }
 
+  function updateShopIntro() {
+    if (holidayActive) {
+      const recommendations = language === 'pl' ? [
+        'Szersza paletka ułatwi odbijanie piłki.',
+        'Przed lodowym placem warto rozważyć szerszą paletkę lub dodatkowe życie.',
+        'Przed Grinchem dodatkowe życie pomaga przetrwać dłuższą walkę.',
+        'Przed ostatnią bramą szersza paletka daje więcej miejsca na odbicia.'
+      ] : [
+        'A wider paddle makes returns easier.',
+        'The frozen yard is next. Consider a wider paddle or an extra life.',
+        'Grinch is next. An extra life helps during the longer fight.',
+        'The final gate is next. A wider paddle gives you more room to return.'
+      ];
+      const nextName = holidayName(level + 1);
+      shopIntroEl.textContent = (language === 'pl' ? 'Przed Tobą: ' : 'Up next: ') + nextName + '. ' + recommendations[level - 1] + (language === 'pl' ? ' Zakupy są opcjonalne.' : ' Purchases are optional.');
+    } else shopIntroEl.textContent = `Asteroid field cleared! Cores banked: ${cores}.`;
+  }
   function openShop() {
     state = 'shop';
     stageTimerEl.classList.add('hidden');
-    shopIntroEl.textContent = `Asteroid field cleared! Cores banked: ${cores}.`;
+    overlay.classList.add('hidden');
+    updateShopIntro();
     lastBoughtKey = null;
     renderShop();
     shopOverlay.classList.remove('hidden');
@@ -96,7 +120,7 @@
   const WEAPON_SHOP_DESC = {
     cannon: 'Always owned. Draws from the shared Gun Ammo pool (starts with 20). Upgrade for a faster fire rate.',
     doublecannon: 'Fires two bolts per trigger — burns Gun Ammo twice as fast as Single Cannon. Upgrade for a faster fire rate.',
-    rocket: 'Slow, but clears a whole blast area on impact — like a TNT brick. Runs on its own Rocket Ammo pool. Each radius upgrade also hands you +1 rocket.',
+    rocket: 'Slow, but clears a whole blast area on impact — like a TNT brick. Runs on its own Rocket Ammo pool. Unlock and radius upgrades each include +1 rocket.',
     field: 'Catches the ball on contact so you can aim your next release. Upgrade to hold it longer.'
   };
   function weaponCurrentText(type) {
@@ -192,9 +216,9 @@
       card.className = 'shopItem' + (maxed ? ' maxed' : '') + (lastBoughtKey === 'weapon:' + type ? ' justBought' : '') + (lastMaxedKey === 'weapon:' + type ? ' justMaxed' : '');
       const head = document.createElement('div'); head.className = 'head';
       const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = def.icon;
-      const h3 = document.createElement('h3'); h3.textContent = def.name;
+      const h3 = document.createElement('h3'); h3.textContent = holidayActive && type === 'rocket' ? 'Snowball Launcher' : def.name;
       head.appendChild(icon); head.appendChild(h3);
-      const p = document.createElement('p'); p.textContent = WEAPON_SHOP_DESC[type];
+      const p = document.createElement('p'); p.textContent = holidayActive && type === 'rocket' ? 'Launches a fan of three snowballs. Unlock and upgrades include one volley.' : WEAPON_SHOP_DESC[type];
       const current = document.createElement('div'); current.className = 'current';
       current.textContent = weaponCurrentText(type);
       const next = document.createElement('div'); next.className = 'next';
@@ -208,7 +232,7 @@
       const row = document.createElement('div'); row.className = 'row';
       const lvlSpan = document.createElement('span'); lvlSpan.className = 'level'; lvlSpan.textContent = `Lv ${tier}/${maxTier}`;
       const btn = document.createElement('button');
-      const bonusRocketNote = (type === 'rocket' && tier > 0) ? ' (+1 rocket)' : '';
+      const bonusRocketNote = type === 'rocket' ? (holidayActive ? ' (+1 volley)' : ' (+1 rocket)') : '';
       btn.textContent = maxed ? 'MAXED' : `${tier === 0 ? 'Unlock' : 'Buy'} — ${cost}${bonusRocketNote}`;
       btn.disabled = maxed || cores < cost;
       btn.addEventListener('click', () => buyWeaponTier(type));
@@ -248,11 +272,14 @@
       card.className = 'shopItem' + (lastBoughtKey && lastBoughtKey.indexOf('ammo:rocket:') === 0 ? ' justBought' : '');
       const head = document.createElement('div'); head.className = 'head';
       const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = '◆+';
-      const h3 = document.createElement('h3'); h3.textContent = 'Rockets';
+      const h3 = document.createElement('h3'); h3.textContent = holidayActive ? 'Snowball volleys' : 'Rockets';
       head.appendChild(icon); head.appendChild(h3);
-      const p = document.createElement('p'); p.textContent = 'Refills the Rocket Launcher\'s own ammo pool.';
+      const p = document.createElement('p'); p.textContent = holidayActive ? 'Refills the snowball launcher.' : 'Refills the Rocket Launcher\'s own ammo pool.';
       const current = document.createElement('div'); current.className = 'current';
-      current.textContent = `Current: ${weaponAmmo.rocket} rockets`;
+      const ammoUnit = holidayActive
+        ? (weaponAmmo.rocket === 1 ? 'volley' : 'volleys')
+        : (weaponAmmo.rocket === 1 ? 'rocket' : 'rockets');
+      current.textContent = `Current: ${weaponAmmo.rocket} ${ammoUnit}`;
       const row = document.createElement('div'); row.className = 'row';
       const lvlSpan = document.createElement('span'); lvlSpan.className = 'level'; lvlSpan.textContent = '';
       const btn1 = document.createElement('button');
