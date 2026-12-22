@@ -1,4 +1,15 @@
   Object.assign(PL, {
+    'Break five gates blocking Santa. The comet is scenery. Watch out for the Grinch, then catch falling presents!':'Rozbij pięć bram blokujących Mikołaja. Kometa jest dekoracją. Uważaj na Grincha, a potem łap spadające prezenty!',
+    'Gingerbread chimney':'Piernikowy komin',
+    'Bonuses — green glow':'Bonusy — zielona poświata', 'Hazards — red dashed glow':'Kary — czerwona przerywana obwódka',
+    'ASTEROID FIELD':'POLE ASTEROID',
+    'Wide Paddle':'Szeroka paletka', 'Quick Paddle':'Szybka paletka', 'Extra Life':'Dodatkowe życie',
+    'Frozen Paddle':'Zamrożona paletka', 'Shrink Paddle':'Mała paletka', 'Sluggish Paddle':'Powolna paletka',
+    'Hyper Ball':'Szybka piłka', 'Tiny Ball':'Mała piłka', 'Big Ball':'Duża piłka',
+    'Slow Ball':'Wolna piłka', 'Multiball':'Wiele piłek', 'Fireball':'Ognista piłka',
+    'Phase Ball':'Piłka fazowa', 'Safety Net':'Siatka ochronna',
+    'Ammo (x20)':'Amunicja (×20)', 'Rocket Ammo':'Amunicja rakietowa',
+
     'Santa flyby · scenery':'Przelot Mikołaja · dekoracja',
     'Break five gates blocking Santa. The sleigh flying overhead is scenery. Watch out for the Grinch, then catch falling presents!':'Rozbij pięć bram blokujących Mikołaja. Sanie przelatujące u góry to dekoracja. Uważaj na Grincha, a potem łap spadające prezenty!',
     'Co-op:':'Kooperacja:', 'moves with':'porusza się klawiszami', 'or':'lub',

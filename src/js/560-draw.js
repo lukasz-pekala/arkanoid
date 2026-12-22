@@ -57,8 +57,8 @@
     drawStars(reduceMotion ? 0 : 16);
     if (state === 'menu') drawMenuBackground(0.016);
 
-    if (sceneMode === 'spaceship') drawSpaceship(); else drawBreakout();
     if (holidayActive && sceneMode === 'breakout') drawHolidayDecor();
+    if (sceneMode === 'spaceship') drawSpaceship(); else drawBreakout();
     if (sceneMode === 'breakout') { drawSalvageBeacon(); drawHullRipples(); drawBankEffects(); }
 
     // Particles (shared across scenes)

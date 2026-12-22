@@ -62,6 +62,7 @@
   // drop, if any, a strong lean toward the Frozen Paddle hazard instead of a flat uniform
   // pick across IMPEDIMENT_TYPES.
   function pickImpedimentType(biasFreeze) {
+    if (holidayActive && Math.random() < 0.25) return 'naughtyCoal';
     if (biasFreeze && Math.random() < 0.5) return 'freezepaddle';
     return IMPEDIMENT_TYPES[Math.floor(Math.random() * IMPEDIMENT_TYPES.length)];
   }
@@ -80,6 +81,7 @@
     });
   }
   function pickBonusType() {
+    if (holidayActive && Math.random() < 0.18) return 'christmasStar';
     if (Math.random() < EXTRA_LIFE_CHANCE) return 'extralife';
     const pool = eligibleBonusTypes();
     if (!pool.length) return 'widepaddle'; // degenerate fallback — should be unreachable since non-ammo types are always eligible

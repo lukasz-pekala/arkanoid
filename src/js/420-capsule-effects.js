@@ -3,6 +3,8 @@
     const p = paddles[key];
     const info = CAPSULE_INFO[type];
     switch (type) {
+      case 'christmasStar': score += 250; break;
+      case 'naughtyCoal': cores = Math.max(0, cores - 10); break;
       // Ammo tops up the team's shared stockpile for that weapon (ownership/tier are shared
       // team state too — see the WEAPON_DEFS note above) rather than arming whichever paddle
       // happened to catch it; either player can immediately switch to it and use the ammo.
@@ -39,6 +41,6 @@
     // generic pickup click, so skip it for those.
     if (type !== 'extralife' && type !== 'slowball' && type !== 'fastball') sfx.capsule();
     vibrate(info.kind === 'impediment' ? [15, 30, 15] : 15);
-    if (pickupToasts) showToast(`${info.name}!`);
+    if (pickupToasts) showToast(`${(holidayActive && holidayPickupName(type)) || info.name}!`);
   }
 

@@ -48,6 +48,8 @@
   function tr(s) {
     if (language !== 'pl' || typeof s !== 'string') return s;
     if (PL[s]) return PL[s];
+    if (s.endsWith('!') && PL[s.slice(0, -1)]) return PL[s.slice(0, -1)] + '!';
+    if (s.startsWith('ASTEROID FIELD — ')) return s.replace('ASTEROID FIELD', 'POLE ASTEROID');
     if (s.startsWith('Paddle: ') && s.includes('\n')) {
       return s.replace('Paddle: ', 'Paletka: ').replaceAll('Space', 'Spacja')
         .replaceAll(' or mouse', ' lub mysz').replaceAll(' or click to fire/launch', ' lub kliknij, aby strzelać lub odbić piłkę')

@@ -147,6 +147,9 @@
     for (const b of bricks) {
       if (!b.alive) continue;
       drawBrickVisual(ctx, b, levelTime);
+      if (holidayActive && b.type !== 'wall') {
+        if (b.isBoss) drawHolidayBossFace(b); else drawHolidayBrickTrim(b);
+      }
     }
 
     // PLAY: Conductor-chain preview highlight — a faint pulsing cyan outline around every
@@ -232,6 +235,7 @@
         ctx.textBaseline = 'middle';
         ctx.fillText(info.label, 0, 1);
       }
+      if (holidayActive) drawHolidayPickupTrim(ctx, c.type, info.color);
       ctx.restore();
     }
     ctx.textBaseline = 'alphabetic';

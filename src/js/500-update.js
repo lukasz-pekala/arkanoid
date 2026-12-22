@@ -94,7 +94,9 @@
   }
 
   function updateSpaceship(dt) {
-    stageTimerEl.textContent = `${holidayActive ? 'Gift catch' : 'ASTEROID FIELD'} — ${Math.max(0, Math.ceil(spaceshipTimer))}s`;
+    const timerText = `${holidayActive ? 'Gift catch' : 'ASTEROID FIELD'} — ${Math.max(0, Math.ceil(spaceshipTimer))}s`;
+    const localizedTimer = tr(timerText);
+    if (stageTimerEl.textContent !== localizedTimer) stageTimerEl.textContent = localizedTimer;
 
     // Ship movement
     const rs = ships.red;

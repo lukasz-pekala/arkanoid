@@ -14,10 +14,12 @@
     // to display EXTRA_LIFE_CHANCE bare (e.g. "4%"), reading as "4% of all kills," when the
     // real per-kill odds are the two chances compounded — showing the compounded number instead.
     const extraLifePerKillPct = Math.round(CAPSULE_DROP_CHANCE * EXTRA_LIFE_CHANCE * 1000) / 10;
-    capsuleLegendDropHintEl.innerHTML =
-      `On <b>${diffLabel}</b>: <b>${Math.round(CAPSULE_DROP_CHANCE * 100)}%</b> of broken bricks drop a bonus, ` +
-      `<b>${Math.round(IMPEDIMENT_DROP_CHANCE * 100)}%</b> drop a hazard, and one of those bonuses has a ` +
-      `<b>${extraLifePerKillPct}%</b> chance per kill of being an Extra Life instead. Bonus odds go up with the Salvage Scanner upgrade in the shop.`;
+    const bonusPct = Math.round(CAPSULE_DROP_CHANCE * 100);
+    const hazardPct = Math.round(IMPEDIMENT_DROP_CHANCE * 100);
+    const lifePct = holidayActive ? Math.round(CAPSULE_DROP_CHANCE * 0.82 * EXTRA_LIFE_CHANCE * 1000) / 10 : extraLifePerKillPct;
+    capsuleLegendDropHintEl.textContent = language === 'pl'
+      ? `Trudność: ${tr(diffLabel)}. Bonus: ${bonusPct}%, kara: ${hazardPct}%. Szansa na dodatkowe życie z rozbitego klocka wynosi około ${lifePct}%. Ulepszenie skanera zwiększa szansę na bonus.`
+      : `Difficulty: ${diffLabel}. Bonus: ${bonusPct}%, hazard: ${hazardPct}%. Extra Life has approximately a ${lifePct}% chance per broken brick. The scanner upgrade increases bonus odds.`;
     capsuleLegendListEl.innerHTML = '';
     // Each section is its own column (bonuses left, hazards right) rather than one flat flowing
     // list — see #capsuleLegendList's grid rule — so its title + rows all live together in a
@@ -28,9 +30,10 @@
       col.className = 'capsuleLegendColumn';
       const h2 = document.createElement('h2');
       h2.className = 'capsuleLegendSectionTitle';
-      h2.textContent = title;
+      h2.textContent = tr(title);
       col.appendChild(h2);
       for (const key in CAPSULE_INFO) {
+        if (!holidayActive && ['christmasStar', 'naughtyCoal'].includes(key)) continue;
         const info = CAPSULE_INFO[key];
         if (info.kind !== kind) continue;
         const row = document.createElement('div');
@@ -40,7 +43,7 @@
         sw.style.color = info.color;
         sw.textContent = info.label;
         const txt = document.createElement('span');
-        txt.textContent = info.name;
+        txt.textContent = (holidayActive && holidayPickupName(key)) || tr(info.name);
         row.appendChild(sw); row.appendChild(txt);
         col.appendChild(row);
       }

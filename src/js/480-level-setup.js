@@ -31,7 +31,7 @@
     const rng = levelRng(n);
     const extraRows = Math.min(2, Math.floor((n - 1) / 2));
     const rows = holidayActive && n === 4 ? 7 : BRICK_ROWS + extraRows;
-    const iceFraction = DIFFICULTY_PRESETS[difficulty].impedimentChance * 0.6;
+    const iceFraction = holidayActive ? [0.35, 0.18, 0.8, 0.3, 0.55][n - 1] : DIFFICULTY_PRESETS[difficulty].impedimentChance * 0.6;
     // Every 5th level uses a deliberate pictorial "boss" layout instead of the usual
     // procedural pattern cycle — buildLevel always settles on 7 rows once n >= 5, which is
     // exactly what BOSS_PATTERN_ROWS is authored for.
