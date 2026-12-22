@@ -61,6 +61,55 @@
     ctx.fillStyle = '#27202a'; ctx.beginPath(); ctx.arc(-7,-18,1.4,0,Math.PI*2); ctx.fill();
     ctx.restore();
   }
+  // The rider sits on the paddle itself. Keep the central play area clear.
+  function drawHolidayPaddleRider(p, key) {
+    const aurora = key === 'green';
+    ctx.save();
+    const rail = ctx.createLinearGradient(p.x,0,p.x+p.width,0);
+    rail.addColorStop(0, aurora ? '#39c8a4' : '#f1b85e');
+    rail.addColorStop(.5, aurora ? '#b5f7c7' : '#ffe3a2');
+    rail.addColorStop(1, aurora ? '#478bc1' : '#d27a3c');
+    ctx.fillStyle = rail;
+    ctx.fillRect(p.x+5,PADDLE_Y+PADDLE_H-4,p.width-10,2);
+    if (aurora) {
+      ctx.strokeStyle = '#81f4d0'; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let i=0;i<=24;i++) {
+        const x=p.x+6+(p.width-12)*i/24;
+        const y=PADDLE_Y+PADDLE_H-6+Math.sin(i*.65)*2;
+        if (!i) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    } else {
+      for (const x of [p.x+7,p.x+p.width-15]) {
+        ctx.fillStyle = '#f2b467'; ctx.fillRect(x,PADDLE_Y+5,8,7);
+        ctx.fillStyle = '#b42c44'; ctx.fillRect(x+3,PADDLE_Y+5,2,7);
+      }
+    }
+    drawSnowCap(p.x+2,PADDLE_Y+1,p.width-4,5,3);
+    const scale = Math.min(.85, p.width / 145);
+    ctx.translate(p.x+p.width*.19,PADDLE_Y+2);
+    ctx.rotate(p.holidayLean || 0);
+    ctx.scale(scale,scale);
+    // Seat, coat, boots, beard and hat all sit on the same deck.
+    ctx.fillStyle = aurora ? '#207b68' : '#9d3542';
+    roundRect(ctx,-15,-13,7,17,3); ctx.fill();
+    ctx.fillStyle = '#d93646';
+    ctx.beginPath(); ctx.ellipse(-2,-9,10,12,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff2dd'; ctx.fillRect(-10,-5,18,3);
+    ctx.strokeStyle = '#d93646'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(1,-13); ctx.lineTo(9,-7); ctx.stroke();
+    ctx.strokeStyle = '#4c2731'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(2,1); ctx.lineTo(11,2); ctx.lineTo(15,1); ctx.stroke();
+    ctx.fillStyle = '#fff4df'; ctx.beginPath(); ctx.arc(-2,-22,9,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#efb18d'; ctx.beginPath(); ctx.arc(1,-25,6,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#30212c'; ctx.beginPath(); ctx.arc(4,-26,1.3,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#dc3445'; ctx.beginPath(); ctx.moveTo(-11,-28); ctx.lineTo(-4,-39);
+    ctx.lineTo(8,-29); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(-10,-30,18,3);
+    ctx.beginPath(); ctx.arc(-4,-39,3,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
   function drawHolidayDecor() {
     ctx.save();
     const t = reduceMotion ? 0 : performance.now()/1000;
@@ -70,23 +119,55 @@
       ctx.fillStyle = '#e2f5ff'; ctx.beginPath(); ctx.arc(x,y,1+i%3*.45,0,Math.PI*2); ctx.fill();
     }
     ctx.globalAlpha = .9;
-    const travel = (t * 58) % (W + 240);
-    const cx = travel - 80, cy = 27 + Math.sin(travel / 110) * 7;
+    drawHolidayComet(t);
+    ctx.restore();
+  }
+  // Sample past positions of the same trajectory. The tail follows the
+  // comet's velocity and never connects across the off-screen wrap.
+  function drawHolidayComet(t) {
+    const speed = 74, period = (W + 260) / speed;
+    const phase = t % period;
+    const position = time => ({
+      x: -100 + time * speed,
+      y: 29 + Math.sin(time * 1.8) * 8
+    });
+    const head = position(phase);
     ctx.save();
-    const tail = ctx.createLinearGradient(cx - 90, cy + 14, cx, cy);
-    tail.addColorStop(0, 'rgba(125,215,255,0)');
-    tail.addColorStop(1, '#fff0aa');
-    ctx.fillStyle = tail;
-    ctx.beginPath(); ctx.moveTo(cx-90,cy+14); ctx.lineTo(cx,cy-5);
-    ctx.lineTo(cx+4,cy+5); ctx.closePath(); ctx.fill();
+    for (let i=24;i>=1;i--) {
+      const age = i * 0.045;
+      if (phase < age) continue;
+      const p = position(phase-age), q = position(phase-age+0.045);
+      const strength = 1-i/25;
+      ctx.strokeStyle = `rgba(255,215,132,${strength * 0.7})`;
+      ctx.lineWidth = 0.5 + strength * 7;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+    }
     ctx.fillStyle = '#fff4bd'; ctx.shadowColor = '#ffd36e'; ctx.shadowBlur = 12;
     ctx.beginPath();
     for (let i=0;i<10;i++) {
       const a=i*Math.PI/5-Math.PI/2, r=i%2 ? 3.5 : 8;
-      if (!i) ctx.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);
-      else ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);
+      if (!i) ctx.moveTo(head.x+Math.cos(a)*r,head.y+Math.sin(a)*r);
+      else ctx.lineTo(head.x+Math.cos(a)*r,head.y+Math.sin(a)*r);
     }
     ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  // Stable, layered snow contours. No frame-to-frame random sampling.
+  function drawSnowCap(x, y, w, depth, seed) {
+    ctx.save();
+    const edge = i => Math.sin(i*2.17+seed)*0.20 + Math.sin(i*.83+seed*2)*0.23;
+    const n = Math.max(5, Math.ceil(w/5));
+    ctx.beginPath(); ctx.moveTo(x,y+depth*.55);
+    for (let i=0;i<=n;i++) {
+      const xx=x+w*i/n, yy=y-depth*(.25+edge(i));
+      ctx.lineTo(xx,yy);
+    }
+    for (let i=n;i>=0;i--) ctx.lineTo(x+w*i/n,y+depth*(.65+edge(i)*.6));
+    ctx.closePath();
+    const shade=ctx.createLinearGradient(x,y-depth,x,y+depth*1.3);
+    shade.addColorStop(0,'#ffffff'); shade.addColorStop(.48,'#eaf6ff');
+    shade.addColorStop(1,'#93b7d0'); ctx.fillStyle=shade; ctx.fill();
+    ctx.restore();
   }
   function drawHolidayBossFace(b) {
     ctx.save();
@@ -107,8 +188,9 @@
       ctx.moveTo(x+w*.75,y+h/2); ctx.lineTo(x+w*.75,y+h); ctx.stroke();
     }
     const icy = b.frozen || b.wasFrozen;
+    drawSnowCap(x+1,y+2,w-2,icy ? 5 : 3,b.crackSeed || 0);
     ctx.fillStyle = icy ? '#9feaff' : '#f1f8ff';
-    const depth = icy ? 5 : 3;
+    const depth = icy ? 3 : 1;
     ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+w,y); ctx.lineTo(x+w,y+depth);
     for (let i=5;i>=0;i--) ctx.lineTo(x+w*i/5,y+depth+(i%2 ? 2 : 0));
     ctx.closePath(); ctx.fill();
@@ -147,7 +229,7 @@
   let holidayCheer = 0;
   function santaCheer() {
     holidayCheer = 1.1;
-    sfx.capsule();
+    sfx.winterBell();
     if (!muted && volume > 0 && 'speechSynthesis' in window && !speechSynthesis.speaking) {
       const u = new SpeechSynthesisUtterance('Ho ho ho!');
       u.lang = language === 'pl' ? 'pl-PL' : 'en-GB';

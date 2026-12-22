@@ -1,4 +1,7 @@
   Object.assign(PL, {
+    'Gift brick':'Klocek prezentowy',
+    'Wrapped gift — breaks in one hit and releases at least five random positive bonuses.':'Zapakowany prezent. Jedno trafienie uwalnia co najmniej pięć losowych bonusów.',
+
     'Break five gates blocking Santa. The comet is scenery. Watch out for the Grinch, then catch falling presents!':'Rozbij pięć bram blokujących Mikołaja. Kometa jest dekoracją. Uważaj na Grincha, a potem łap spadające prezenty!',
     'Gingerbread chimney':'Piernikowy komin',
     'Bonuses — green glow':'Bonusy — zielona poświata', 'Hazards — red dashed glow':'Kary — czerwona przerywana obwódka',

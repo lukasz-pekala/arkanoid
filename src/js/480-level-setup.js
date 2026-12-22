@@ -231,6 +231,9 @@
   }
 
   function updateHud() {
+    // Keep the playfield's normal layout reserved while paused and counting down.
+    document.getElementById('wrap').classList.toggle('pausedPlayfield',
+      state === 'paused' && pausedFromState === 'playing');
     lvlEl.textContent = level;
     scoreEl.textContent = fmtNum(score);
     coresEl.textContent = cores;

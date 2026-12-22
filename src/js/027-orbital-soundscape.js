@@ -1,7 +1,7 @@
   //@include pure/soundtrack.js
   let soundscapeEnabled = true, soundtrackChoice = 'auto';
   let soundscapeBus = null, soundscapeGain = -1;
-  let scoreChannel = null, scoreKey = '', scoreStep = 0, nextScoreBeat = 0;
+  let scoreChannel = null, scoreKey = '', scoreStep = 0, nextScoreBeat = 0, scoreIntensity = 0;
 
   function midiFrequency(note) { return 440 * Math.pow(2, (note - 69) / 12); }
 
@@ -21,14 +21,14 @@
     const voice = event.voice, freq = midiFrequency(event.midi);
     const filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
     filter.type = 'lowpass';
-    const cutoff = { pad: 650, synth: 1800, lead: 2100, bell: 2600, arp: 1700, bass: 500, kick: 220 }[voice];
+    const cutoff = { pad: 650, synth: 1800, lead: 2100, bell: 2600, solo: 2400, arp: 1700, bass: 500, kick: 220 }[voice];
     filter.frequency.setValueAtTime(cutoff, start);
     if (voice === 'synth') {
       filter.frequency.setValueAtTime(450, start);
       filter.frequency.exponentialRampToValueAtTime(1800, start + duration * 0.65);
       filter.frequency.exponentialRampToValueAtTime(650, start + duration);
     }
-    const attack = Math.min(duration * 0.3, { pad: 0.4, synth: 0.25, lead: 0.025, bell: 0.012, arp: 0.008, bass: 0.012, kick: 0.005 }[voice]);
+    const attack = Math.min(duration * 0.3, { pad: 0.4, synth: 0.25, lead: 0.025, bell: 0.012, solo: 0.025, arp: 0.008, bass: 0.012, kick: 0.005 }[voice]);
     gain.gain.setValueAtTime(0.0001, start);
     gain.gain.exponentialRampToValueAtTime(event.level, start + attack);
     if (voice === 'pad' || voice === 'synth') {
@@ -36,7 +36,7 @@
     }
     gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
     filter.connect(gain); gain.connect(output);
-    const types = voice === 'synth' ? ['sawtooth', 'sawtooth'] :
+    const types = voice === 'synth' ? ['sawtooth', 'sawtooth'] : voice === 'solo' ? ['sawtooth', 'triangle'] : voice === 'bell' ? ['sine', 'sine'] :
       [({ pad: 'triangle', lead: 'triangle', bell: 'sine', arp: 'triangle', bass: 'triangle', kick: 'sine' })[voice]];
     let remaining = types.length;
     types.forEach((type, i) => {
@@ -44,8 +44,13 @@
       osc.type = type;
       osc.frequency.setValueAtTime(voice === 'kick' ? 135 : freq, start);
       if (voice === 'kick') osc.frequency.exponentialRampToValueAtTime(42, start + duration * 0.7);
+      if (voice === 'solo' && i === 0) {
+        osc.frequency.setValueAtTime(freq * 0.95, start);
+        osc.frequency.exponentialRampToValueAtTime(freq, start + Math.min(0.06, duration * 0.25));
+      }
+      if (voice === 'bell' && i === 1) osc.frequency.setValueAtTime(freq * 2.01, start);
       if (voice === 'synth') osc.detune.value = i ? 9 : -9;
-      voiceGain.gain.value = 1 / types.length;
+      voiceGain.gain.value = voice === 'bell' ? (i ? 0.18 : 0.8) : 1 / types.length;
       osc.connect(voiceGain);
       const pan = voice === 'synth' && audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
       if (pan) {
@@ -87,7 +92,7 @@
     const autoTrack = scene === 'menu' ? 0 : scene === 'spaceship' ? 2 : Math.floor((level - 1) / 2) % ORBITAL_TRACKS.length;
     const selected = soundtrackChoice === 'auto' ? autoTrack : ORBITAL_TRACKS.findIndex(t => t.id === soundtrackChoice);
     const trackIndex = selected < 0 ? autoTrack : selected;
-    const key = scene + ':' + trackIndex;
+    const key = scene + ':' + trackIndex + ':' + (holidayActive ? 'holiday' : 'orbital');
     if (key !== scoreKey) {
       if (scoreChannel) {
         const old = scoreChannel;
@@ -104,7 +109,12 @@
     if (!nextScoreBeat || nextScoreBeat < now - 0.15) nextScoreBeat = now + 0.04;
     // Schedule ahead of the audio clock, with a bound after a stalled frame.
     while (nextScoreBeat < now + 0.2) {
-      for (const event of orbitalScoreEvents(trackIndex, scoreStep, scene)) {
+      // Sample progress only at bar boundaries to keep changes musical.
+      if (scoreStep % 8 === 0) {
+        const total = scene === 'playing' ? bricks.length : 0;
+        scoreIntensity = total ? 1 - bricks.filter(b => b.alive).length / total : 0;
+      }
+      for (const event of orbitalScoreEvents(trackIndex, scoreStep, scene, { holiday: holidayActive, intensity: scoreIntensity })) {
         scoreVoice(event, nextScoreBeat, eighth, scoreChannel);
       }
       scoreStep++;

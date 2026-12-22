@@ -15,7 +15,7 @@
       brick: { type: 'wall', hp: 1, maxHp: 1, frozen: false } },
     { label: BRICK_TYPE_INFO.explosive.label, desc: 'Breaks normally, then detonates, chipping away at nearby bricks in a blast radius.',
       brick: { type: 'explosive', hp: 2, maxHp: 2, frozen: false } },
-    { label: BRICK_TYPE_INFO.gold.label, desc: 'Fragile — breaks in one hit, and always drops a bonus capsule.',
+    { label: 'Gift brick', desc: 'Wrapped gift — breaks in one hit and releases at least five random positive bonuses.',
       brick: { type: 'gold', hp: 1, maxHp: 1, frozen: false } },
     { label: 'Mover', desc: 'Drifts side to side, so its position keeps changing while you line up a shot.',
       brick: { type: 'mover', hp: 2, maxHp: 2, frozen: false } },

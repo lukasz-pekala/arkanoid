@@ -1,0 +1,37 @@
+  /* Preserve the exact space used by the HUD while the pause dialog or
+     countdown is shown. Hidden elements remain inaccessible. */
+  #wrap.pausedPlayfield #specialMeterWrap.hidden {
+    display: flex !important; visibility: hidden; pointer-events: none;
+  }
+  #wrap.pausedPlayfield #weaponStrip.hidden {
+    display: flex !important; visibility: hidden; pointer-events: none;
+  }
+
+  #resumeCountdown {
+    inset: auto; font-size: clamp(42px, 12vmin, 100px);
+    text-shadow: 0 0 18px #65cdb5, 0 2px 6px #071620;
+  }
+  #resumeCountdown span { animation: countdownAppear .55s ease-out both; }
+  @keyframes countdownAppear {
+    from { opacity: .65; transform: scale(1.12); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  body.reduceMotion #resumeCountdown span { animation: none; }
+  #pausePanel {
+    box-sizing: border-box; background: linear-gradient(145deg,#193441,#10212e);
+    border: 1px solid #42616a; box-shadow: 0 16px 48px #02091199;
+  }
+  #pausePanel h1 { color: #b6efdf; text-shadow: none; }
+  #pauseButtons button:not(#quitToMenuBtn), #pauseQuitButtons button:not(#confirmQuitBtn):not(#cancelQuitBtn) {
+    background: linear-gradient(180deg,#244653,#17303c);
+    border: 1px solid #42616a; color: #e0eee9; min-height: 44px;
+  }
+  #pauseButtons #resumeBtn {
+    background: linear-gradient(180deg,#a4ead6,#70cbb7) !important;
+    color: #09232a !important; font-weight: 700;
+  }
+  .pauseHint { color: #a7bec4; }
+  body:has(#pauseOverlay:not(.hidden)) :is(#languageControl,#muteBtn,#settingsBtn,#fullscreenBtn),
+  body:has(#resumeCountdown:not(.hidden)) :is(#languageControl,#muteBtn,#settingsBtn,#fullscreenBtn) {
+    visibility: hidden;
+  }

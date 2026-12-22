@@ -350,6 +350,16 @@
     // Capsules falling
     let anyHeartFalling = false;
     for (const c of capsules) {
+      if (c.delay > 0) { c.delay = Math.max(0, c.delay-dt); continue; }
+      if (c.gravity) {
+        c.vy += c.gravity * dt;
+        c.x += c.vx * dt;
+        const margin = CAPSULE_W / 2;
+        if (c.x < margin || c.x > W-margin) {
+          c.x = clamp(c.x, margin, W-margin);
+          c.vx *= -1;
+        }
+      }
       c.y += c.vy * dt;
       if (c.type === 'extralife') anyHeartFalling = true;
       for (const key of ACTIVE_KEYS) {

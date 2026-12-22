@@ -357,6 +357,7 @@
         ctx.stroke();
       }
       ctx.restore();
+      drawWrappedBrick(ctx, b);
     } else if (b.type === 'mover') {
       const bob = Math.sin(t * 5 + b.x * 0.1) * 1.5;
       ctx.save();

@@ -85,10 +85,22 @@
         // shatter layered over the normal break burst so it still reads as "the ice broke."
         spawnParticles(b.x + b.w / 2, b.y + b.h / 2, '#bfe8ff', { kind: 'shard', count: 8, life: 0.4, size: 2.5, speedMin: 60, speedMax: 170, spin: 8 });
         spawnSnow(b.x + b.w / 2, b.y, 5);
+        if (holidayActive) {
+          spawnParticles(b.x+b.w/2,b.y,'#e9f8ff', {
+            kind:'snow', count:12, life:1.1, size:2, speedMin:8, speedMax:35,
+            angleMin:Math.PI*.35, angleMax:Math.PI*.65, gravity:110,
+            drift:12, spawnSpreadX:b.w*.9
+          });
+          spawnParticles(b.x+b.w/2,b.y+b.h/2,'#83d9ff', {
+            kind:'shard', count:10, life:.75, size:3, speedMin:45, speedMax:125,
+            gravity:150, spin:12
+          });
+          sfx.winterIce();
+        }
       }
       // Bricks that carried ice keep a themed edge even after they break — their capsule
       // drop leans toward the Frozen Paddle hazard instead of a uniform roll.
-      if (b.type === 'gold') spawnGuaranteedCapsule(b.x + b.w / 2, b.y + b.h / 2);
+      if (b.type === 'gold') spawnGiftFountain(b.x + b.w / 2, b.y + b.h / 2);
       else spawnCapsule(b.x + b.w / 2, b.y + b.h / 2, b.wasFrozen);
       if (b.type === 'gold') sfx.goldBreak(); else sfx.brickBreak(Math.min(b.maxHp - 1, BRICK_COLORS.length - 1));
       hapticForKill(1, { special: b.type !== 'normal' && b.type !== 'mover', boss: b.isBoss });

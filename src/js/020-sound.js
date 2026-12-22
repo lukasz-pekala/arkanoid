@@ -155,6 +155,15 @@
     } catch (e) { return null; }
   }
   const sfx = {
+    winterBell: () => resonantCue('winterBell', [
+      { freq: 784, end: 780, dur: .18, vol: .06 },
+      { freq: 1176, delay: .04, dur: .21, vol: .035 },
+      { freq: 1568, delay: .08, dur: .25, vol: .025 }
+    ]),
+    winterIce: () => resonantCue('winterIce', [
+      { freq: 1450, end: 970, dur: .13, vol: .045 },
+      { freq: 2100, end: 1500, delay: .025, dur: .18, vol: .025 }
+    ], { from: 4500, to: 1300, dur: .09, vol: .045 }),
     // Pitch rises a step per combo tier (0-4), so a hot streak audibly climbs instead of
     // sounding identical to the very first hit of a run. Takes the raw combo count (not a
     // pre-bucketed tier) and buckets it here via Math.min(..., 4).

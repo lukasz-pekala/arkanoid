@@ -178,6 +178,7 @@
 
     // Capsules — a gentle pulse as they fall so they read as "alive" pickups, not debris
     for (const c of capsules) {
+      if (c.delay > 0) continue;
       const info = CAPSULE_INFO[c.type];
       let pulse;
       if (c.type === 'extralife') {
@@ -394,18 +395,7 @@
 
       // The equipped weapon is always mounted on the paddle now (there's always one — Single
       // Cannon at minimum), rather than only appearing while a temporary pickup was active.
-      if (holidayActive) {
-        const cx = p.x + p.width / 2;
-        ctx.save();
-        ctx.fillStyle = '#f3fbff';
-        for (let x = p.x + 5; x < p.x + p.width - 4; x += 8) {
-          ctx.beginPath(); ctx.ellipse(x, PADDLE_Y + 1, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.translate(cx - p.width * 0.52, PADDLE_Y + 10);
-        ctx.rotate(p.holidayLean || 0);
-        drawSantaSleigh(0, 0, Math.min(0.65, p.width / 190));
-        ctx.restore();
-      }
+      if (holidayActive) drawHolidayPaddleRider(p, key);
       drawTurret(ctx, p);
 
       // Status-effect badges above the paddle: labeled circles with a depleting ring

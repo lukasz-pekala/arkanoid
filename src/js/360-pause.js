@@ -7,6 +7,7 @@
     cancelResumeCountdown();
     if (state === 'paused' && !wasCounting) return; // already paused — guards against blur + visibilitychange both firing
     if (!wasCounting) pausedFromState = state;
+    shake.time = 0;
     state = 'paused';
     updateHud();
     // Drop held-key state: a keyup that lands while paused/blurred may never reach us, which
@@ -64,7 +65,14 @@
         updateHud();
         return;
       }
-      resumeCountdownEl.textContent = String(n);
+      const bounds = canvas.getBoundingClientRect();
+      Object.assign(resumeCountdownEl.style, {
+        left: bounds.left + 'px', top: bounds.top + 'px',
+        width: bounds.width + 'px', height: bounds.height + 'px'
+      });
+      const digit = document.createElement('span');
+      digit.textContent = String(n);
+      resumeCountdownEl.replaceChildren(digit);
       resumeCountdownEl.classList.remove('hidden');
       n--;
       resumeCountdownTimer = setTimeout(tick, RESUME_COUNT_STEP_MS);

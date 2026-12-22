@@ -49,14 +49,18 @@
   function draw() {
     ctx.clearRect(0, 0, W, H);
     ctx.save();
-    if (shake.time > 0) {
-      const intensity = shake.magnitude * (shake.time / shake.duration);
-      ctx.translate((Math.random() - 0.5) * intensity * 2, (Math.random() - 0.5) * intensity * 2);
-    }
     drawOrbitalBackdrop();
     drawStars(reduceMotion ? 0 : 16);
     if (state === 'menu') drawMenuBackground(0.016);
 
+    // The background and canvas bounds stay fixed. Only world objects shake.
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0,0,W,H); ctx.clip();
+    if (shake.time > 0 && state === 'playing' && !reduceMotion) {
+      const strength = Math.min(4, shake.magnitude) * shake.time / shake.duration;
+      const t = performance.now() / 1000;
+      ctx.translate(Math.sin(t*83)*strength, Math.cos(t*71)*strength*.6);
+    }
     if (holidayActive && sceneMode === 'breakout') drawHolidayDecor();
     if (sceneMode === 'spaceship') drawSpaceship(); else drawBreakout();
     if (sceneMode === 'breakout') { drawSalvageBeacon(); drawHullRipples(); drawBankEffects(); }
@@ -168,6 +172,8 @@
       ctx.fill();
       ctx.restore();
     }
+
+    ctx.restore();
 
     // Level-clear flash — decays regardless of state (see update()), so it's still visible,
     // dimly, through the semi-transparent results overlay for its short remaining life even

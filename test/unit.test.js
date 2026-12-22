@@ -26,6 +26,20 @@ test('holiday campaign has five playable layouts', () => {
   }
 });
 
+test('gift fountains release at least five positive bonuses with an upward arc', () => {
+  const fs = require('node:fs'), vm = require('node:vm');
+  const code = fs.readFileSync(path.join(__dirname, '../src/js/596-gift-fountain.js'), 'utf8');
+  const context = { capsules: [], holidayActive: false, spawnParticles() {} };
+  const launch = vm.runInNewContext(code + '\nspawnGiftFountain', context);
+  for (let i=0;i<50;i++) {
+    context.capsules.length = 0;
+    launch(100, 40);
+    assert.ok(context.capsules.length >= 5);
+    assert.ok(context.capsules.every(c => c.vy < 0 && c.gravity > 0 && c.delay >= 0));
+    assert.ok(context.capsules.every(c => !['freezepaddle','naughtyCoal'].includes(c.type)));
+  }
+});
+
 test('rally guides reflect at side walls and launch aims toward the center', () => {
   assert.equal(rally.rallyLandingX(50, 20, 0, 10, 100, 5, 100), 50);
   assert.equal(rally.rallyLandingX(80, 20, 10, 10, 100, 5, 100), 35);
@@ -78,6 +92,19 @@ test('orbital tracks share a motif and develop in stages', () => {
   }
   assert.deepEqual(orbitalScoreEvents(-1, 0, 'playing'), []);
   assert.deepEqual(orbitalScoreEvents(0, -1, 'playing'), []);
+});
+
+test('arrangements alternate quiet passages, synth solos and holiday bells', () => {
+  const { orbitalScoreEvents } = soundtrack;
+  const section = (bar, holiday = false) => Array.from({ length: 8 }, (_, beat) =>
+    orbitalScoreEvents(0, bar * 8 + beat, 'playing', { holiday })).flat();
+  const quiet = section(8);
+  assert.ok(quiet.length > 0 && quiet.every(e => !['bass', 'kick', 'hat', 'synth'].includes(e.voice)));
+  assert.ok(section(10).some(e => e.voice === 'solo'));
+  assert.ok(section(10).every(e => e.voice !== 'lead'));
+  assert.ok(section(0, true).some(e => e.voice === 'bell'));
+  assert.notDeepEqual(section(2), section(18));
+  assert.deepEqual(section(2), section(50));
 });
 
 test('mulberry32 is deterministic and in [0,1)', () => {

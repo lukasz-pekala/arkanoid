@@ -48,6 +48,23 @@
   function tr(s) {
     if (language !== 'pl' || typeof s !== 'string') return s;
     if (PL[s]) return PL[s];
+    if (s.includes(' · ') && /^(best combo |\d+ levels? cleared)/.test(s)) return s.split(' · ').map(tr).join(' · ');
+    let stat = /^best combo (\d+)x$/.exec(s);
+    if (stat) return 'Najlepsze combo ' + stat[1] + 'x';
+    stat = /^(\d+) levels? cleared$/.exec(s);
+    if (stat) return 'Ukończone poziomy: ' + stat[1];
+    if (s.startsWith("Today's mutator: ")) {
+      const names = { Hyperdrive: 'Przeciążenie', 'Narrow Deck': 'Wąska paletka',
+        Featherweight: 'Lekka piłka', 'Glass Cannon': 'Jedno życie' };
+      const descriptions = {
+        'Ball 20% faster, paddle 20% wider': 'Piłka o 20% szybsza, paletka o 20% szersza',
+        'Paddle 25% narrower, 4 lives': 'Paletka o 25% węższa, 4 życia',
+        'Ball 20% slower, but only 2 lives': 'Piłka o 20% wolniejsza, tylko 2 życia',
+        'One life, paddle 30% wider': '1 życie, paletka o 30% szersza'
+      };
+      const [name, desc] = s.slice(17).split(' — ');
+      return 'Zasada dnia: ' + (names[name] || name) + ' — ' + (descriptions[desc] || desc);
+    }
     if (s.endsWith('!') && PL[s.slice(0, -1)]) return PL[s.slice(0, -1)] + '!';
     if (s.startsWith('ASTEROID FIELD — ')) return s.replace('ASTEROID FIELD', 'POLE ASTEROID');
     if (s.startsWith('Paddle: ') && s.includes('\n')) {
