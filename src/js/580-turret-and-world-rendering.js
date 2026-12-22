@@ -390,7 +390,8 @@
 
       // The equipped weapon is always mounted on the paddle now (there's always one — Single
       // Cannon at minimum), rather than only appearing while a temporary pickup was active.
-      drawTurret(ctx, p);
+      if (holidayActive) drawSantaSleigh(p.x + p.width / 2 - 12, PADDLE_Y + 4, Math.min(0.85, p.width / 125));
+      else drawTurret(ctx, p);
 
       // Status-effect badges above the paddle: labeled circles with a depleting ring
       // showing time remaining, so it's clear these are timed effects, not permanent.
@@ -536,14 +537,16 @@
       ctx.shadowColor = sectorCard.boss ? '#ff6a3c' : '#7a4bff';
       ctx.shadowBlur = 16;
       ctx.font = 'bold 30px Segoe UI, Arial';
-      ctx.fillText(sectorCard.boss ? `⚠ SECTOR ${sectorCard.level} — BOSS ⚠` : `SECTOR ${sectorCard.level}`, W / 2, H / 2 + (sectorCard.boss && sectorCard.bossNickname ? 4 : 10));
+      const cardTitle = holidayActive ? holidayName(sectorCard.level) :
+        (sectorCard.boss ? `⚠ SECTOR ${sectorCard.level} — BOSS ⚠` : `SECTOR ${sectorCard.level}`);
+      ctx.fillText(cardTitle, W / 2, H / 2 + (sectorCard.boss && sectorCard.bossNickname ? 4 : 10));
       // FUN: boss brick nickname — a small subtitle naming this level's boss brick, giving
       // the recurring encounter a bit of character/memorability beyond just "the tanky one."
-      if (sectorCard.boss && sectorCard.bossNickname) {
+      if (holidayActive || sectorCard.boss && sectorCard.bossNickname) {
         ctx.font = scaledCanvasFont(13, '');
         ctx.fillStyle = '#ffd9a0';
         ctx.shadowBlur = 8;
-        ctx.fillText(`"${sectorCard.bossNickname}"`, W / 2, H / 2 + 27);
+        ctx.fillText(holidayActive ? holidayJoke(sectorCard.level) : `"${sectorCard.bossNickname}"`, W / 2, H / 2 + 27);
       }
       ctx.restore();
     }

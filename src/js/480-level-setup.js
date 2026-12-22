@@ -30,18 +30,18 @@
     levelStartSnapshot = { score, cores, specialMeter, weaponAmmo: { ...weaponAmmo } };
     const rng = levelRng(n);
     const extraRows = Math.min(2, Math.floor((n - 1) / 2));
-    const rows = BRICK_ROWS + extraRows;
+    const rows = holidayActive && n === 4 ? 7 : BRICK_ROWS + extraRows;
     const iceFraction = DIFFICULTY_PRESETS[difficulty].impedimentChance * 0.6;
     // Every 5th level uses a deliberate pictorial "boss" layout instead of the usual
     // procedural pattern cycle — buildLevel always settles on 7 rows once n >= 5, which is
     // exactly what BOSS_PATTERN_ROWS is authored for.
-    const isBossLevel = n % 5 === 0 && rows === 7;
+    const isBossLevel = holidayActive ? n === 4 : n % 5 === 0 && rows === 7;
     // sectorCard.boss reuses isBossLevel directly rather than re-deriving `n % 5 === 0` a
     // second time — the two conditions happen to always agree in practice (n % 5 === 0
     // implies n >= 5, which always makes rows === 7 too), but there's no reason to keep two
     // separately-written expressions for the same fact.
     sectorCard = { level: n, life: 1.6, maxLife: 1.6, boss: isBossLevel };
-    const grid = isBossLevel ? bossBrickGrid() : brickGrid(rows, BRICK_COLS, n);
+    const grid = holidayActive ? holidayGrid(rows, BRICK_COLS, n) : isBossLevel ? bossBrickGrid() : brickGrid(rows, BRICK_COLS, n);
     // grid2d mirrors `bricks` by row/col (rather than pixel x/y) purely so repairBrickLayout
     // below can walk grid adjacency — it's discarded once repair finishes.
     const grid2d = Array.from({ length: rows }, () => new Array(BRICK_COLS).fill(null));
@@ -110,7 +110,7 @@
         anchor.bossAttackTimer = 2.5;
         // FUN: boss brick nickname — picked off the level's own seeded rng, so replaying the
         // same level seed always surfaces the same name rather than a fresh random one.
-        anchor.bossNickname = BOSS_NICKNAMES[Math.floor(rng() * BOSS_NICKNAMES.length)];
+        anchor.bossNickname = holidayActive ? 'Grinch' : BOSS_NICKNAMES[Math.floor(rng() * BOSS_NICKNAMES.length)];
         sectorCard.bossNickname = anchor.bossNickname;
       }
     }
@@ -154,7 +154,8 @@
     lastPaddleHitKey = null;
   }
 
-  function startGame(startLevel, isDaily) {
+  function startGame(startLevel, isDaily, holiday = false) {
+    holidayActive = holiday;
     level = startLevel || 1; score = 0; cores = 0;
     dailyChallengeActive = !!isDaily;
     activeMutator = dailyChallengeActive ? todaysMutator() : null;

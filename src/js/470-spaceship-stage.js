@@ -1,6 +1,6 @@
   // ---------- Spaceship stage ----------
   function shipFire(playerKey) {
-    if (state !== 'spaceship') return;
+    if (state !== 'spaceship' || holidayActive) return;
     const s = ships[playerKey];
     if (s.cooldown > 0) return;
     shipShots.push({ x: s.x, y: s.y - 14, vy: -SHIP_PROJECTILE_SPEED, owner: playerKey });

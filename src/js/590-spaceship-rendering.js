@@ -1,4 +1,5 @@
   function drawSpaceship() {
+    if (holidayActive) { drawHolidayFlight(); return; }
     // Asteroids
     for (const a of asteroids) {
       ctx.save();

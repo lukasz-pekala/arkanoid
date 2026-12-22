@@ -74,6 +74,7 @@
     if (isTouchDevice) {
       const inRun = state === 'playing' || state === 'spaceship';
       touchControlsEl.classList.toggle('active', inRun);
+      fireRedBtn.style.display = holidayActive && state === 'spaceship' ? 'none' : '';
       // The paddle slider (and its matching hint text) only applies to the breakout stage —
       // the spaceship stage still flies via canvas drag, and the slider would have nothing
       // meaningful to steer there. Tracks the same condition, so the hint only ever appears
@@ -93,7 +94,7 @@
   }
 
   function updateSpaceship(dt) {
-    stageTimerEl.textContent = `ASTEROID FIELD — ${Math.max(0, Math.ceil(spaceshipTimer))}s`;
+    stageTimerEl.textContent = `${holidayActive ? 'Gift catch' : 'ASTEROID FIELD'} — ${Math.max(0, Math.ceil(spaceshipTimer))}s`;
 
     // Ship movement
     const rs = ships.red;
@@ -126,6 +127,8 @@
       gs.x = clamp(gs.x, FLIGHT_LEFT, FLIGHT_RIGHT);
       gs.y = clamp(gs.y, FLIGHT_TOP, FLIGHT_BOTTOM);
     }
+
+    if (holidayActive) { updateHolidayFlight(dt); return; }
 
     for (const key of ACTIVE_KEYS) {
       const s = ships[key];
@@ -588,14 +591,16 @@
         // maxLevelCleared, and Level Select unlocks. Daily already has its own separate
         // leaderboard (see showGameOver's dailyChallengeActive branch) for "did I do well
         // today," so it doesn't need — and shouldn't touch — this per-mode progress store.
-        const best = dailyChallengeActive
+        const best = (dailyChallengeActive || holidayActive)
           ? { isNewBestTime: false, isNewBestScore: false, bestTime: undefined, bestScore: undefined }
           : recordLevelClear(clearedLevel, elapsedSec, totalGained);
         updateHud();
         refreshLevelSelectButton();
         const comboInfo = { base: levelStats.basePoints, bank: levelStats.bankPoints, tiers: levelStats.comboTiers };
 
-        if (clearedLevel % LEVELS_PER_CYCLE === 0) {
+        if (holidayActive && clearedLevel === 5) {
+          showLevelClear(elapsedSec, baseScoreGained, comboInfo, dodgeBonus, dodgeLabel, lifeBonus, best, tr('Catch gifts'), () => startSpaceshipStage());
+        } else if (!holidayActive && clearedLevel % LEVELS_PER_CYCLE === 0) {
           showLevelClear(elapsedSec, baseScoreGained, comboInfo, dodgeBonus, dodgeLabel, lifeBonus, best, 'Scramble Ships', () => {
             startSpaceshipStage();
           });

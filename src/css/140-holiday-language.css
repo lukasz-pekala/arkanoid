@@ -1,0 +1,21 @@
+  #languageControl { position: fixed; top: 8px; right: 146px; z-index: 25; }
+  #languageFlag, #languageSelect, #settingsLanguage {
+    background: #122734; border: 1px solid #42616a; color: #e0eee9; border-radius: 6px;
+    font: inherit; padding: 6px 9px;
+  }
+  #languageFlag { cursor: pointer; min-width: 34px; height: 34px; padding: 0 5px; }
+  #languageSelect { position: absolute; right: 0; top: 40px; }
+  .holidayLanguageSetting { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 640px), (max-height: 500px) {
+    #languageControl { top: 5px; right: 100px; }
+    body:has(#overlay:not(.hidden)) #languageControl { right: 140px; }
+  }
+  @media (max-width: 640px) {
+    body.touchPlayDevice:has(#specialMeterWrap:not(.hidden)) #languageControl { top: 5px; right: 5px; }
+    body.touchPlayDevice:has(#specialMeterWrap:not(.hidden)) #hud > div { padding-right: 44px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    #languageControl { right: 95px; top: 4px; }
+    #languageFlag { height: 26px; min-width: 26px; }
+    body.touchPlayDevice #hud > div { padding-right: 125px; }
+  }

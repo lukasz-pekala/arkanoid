@@ -13,6 +13,19 @@ const streak = require('../src/pure/streak.js');
 const soundtrack = require('../src/pure/soundtrack.js');
 const rally = require('../src/pure/rally.js');
 
+test('holiday campaign has five playable layouts', () => {
+  const fs = require('node:fs'), vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname, '../src/js/595-holiday.js'), 'utf8');
+  const patterns = source.slice(source.indexOf('  const HOLIDAY_PATTERNS'), source.indexOf('  document.getElementById'));
+  const grid = vm.runInNewContext(patterns + '\n holidayGrid');
+  for (let n = 1; n <= 5; n++) {
+    const layout = grid(7, 10, n);
+    assert.equal(layout.length, 7);
+    assert.ok(layout.every(row => row.length === 10));
+    assert.ok(layout.some(row => row.some(Boolean)));
+  }
+});
+
 test('rally guides reflect at side walls and launch aims toward the center', () => {
   assert.equal(rally.rallyLandingX(50, 20, 0, 10, 100, 5, 100), 50);
   assert.equal(rally.rallyLandingX(80, 20, 10, 10, 100, 5, 100), 35);

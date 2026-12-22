@@ -125,6 +125,9 @@
       document.querySelectorAll('.diffBtn').forEach(b => b.classList.toggle('active', b.dataset.diff === difficulty));
     }
     stopAllRocketFlightSfx();
+    holidayActive = false;
+    sceneMode = 'breakout';
+    pendingContinue = null;
     state = 'menu';
     updateHud();
     stageTimerEl.classList.add('hidden');
