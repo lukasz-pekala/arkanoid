@@ -18,10 +18,10 @@
     // The icon glyph alone doesn't tell a screen-reader user the state changed — title/
     // aria-label used to stay pinned to "Mute sound" forever, even while already muted, unlike
     // updateFullscreenUI() below which correctly keeps both in sync on every state change.
-    const muteLabel = muted ? 'Unmute sound' : 'Mute sound';
+    const muteLabel = tr(muted ? 'Unmute sound' : 'Mute sound');
     muteBtn.title = muteLabel;
     muteBtn.setAttribute('aria-label', muteLabel);
-    settingsMuteBtn.textContent = muted ? 'Unmute' : 'Mute';
+    settingsMuteBtn.textContent = tr(muted ? 'Unmute' : 'Mute');
   }
   muteBtn.addEventListener('click', () => {
     muted = !muted;

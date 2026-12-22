@@ -67,7 +67,8 @@
     lcLifeEl.textContent = '0';
     animateCount(lcLifeEl, 0, lifeBonus, 900);
     lcTotalEl.textContent = '0';
-    animateCount(lcTotalEl, 0, total, 1200);
+    // Keep the total in step with its components, which all use the same easing.
+    animateCount(lcTotalEl, 0, total, 900);
 
     lcBarBaseEl.style.width = '0%';
     lcBarDodgeEl.style.width = '0%';

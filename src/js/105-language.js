@@ -5,6 +5,13 @@
     'Targets highlighted. Aim with your paddle or use a charged burst.':'Cele podświetlone. Celuj paletką lub użyj naładowanego impulsu.',
     'Press Esc anytime to exit fullscreen':'Naciśnij Esc, aby wyjść z pełnego ekranu',
     'Language':'Język', 'Level:':'Poziom:', 'Score:':'Wynik:', 'Cores:':'Rdzenie:', 'Lives:':'Życia:',
+    'Mute sound':'Wycisz dźwięk', 'Unmute sound':'Włącz dźwięk', 'Unmute':'Włącz dźwięk',
+    'Swap weapon':'Zmień broń', 'Gamepad connected — steering RED':'Pad podłączony — steruje CZERWONYM',
+    'Your name':'Twoje imię', 'Default':'Domyślny',
+    "Heads up — this browser isn't letting the game save progress, settings, or high scores (common in private/incognito windows). You can still play, it just won't be remembered next time.":'Ta przeglądarka nie pozwala zapisywać postępów, ustawień ani wyników. Możesz grać, ale dane nie zostaną zachowane na następną wizytę.',
+    "Co-op needs two players' controls — single player only on mobile.":'Kooperacja wymaga sterowania dla dwóch graczy. Na urządzeniu dotykowym dostępna jest gra solo.',
+    'Restart this level? Progress in this attempt (score, cores, bricks) will be rolled back.':'Powtórzyć poziom? Wynik, rdzenie i rozbite klocki z tej próby zostaną cofnięte.',
+    'Quit to menu? Your current run (score, lives, and level progress) will be lost.':'Wyjść do menu? Wynik, życia i postęp w obecnej grze zostaną utracone.',
     'Mode':'Tryb', 'Single':'Solo', 'Co-op':'Kooperacja', 'Difficulty':'Trudność', 'Easy':'Łatwy', 'Medium':'Średni', 'Hard':'Trudny', 'Very Hard':'Bardzo trudny',
     '▶ Start Mission':'▶ Start misji', '🎄 Holiday Mode':'🎄 Tryb świąteczny', 'High Scores':'Najlepsze wyniki', 'Daily Challenge':'Wyzwanie dnia', 'Help':'Pomoc',
     'Main Menu':'Menu główne', 'Level Select':'Wybór poziomu', 'New here? Tap':'Pierwsza gra? Wybierz', 'below for controls and tips.':'poniżej, aby poznać sterowanie i wskazówki.',
@@ -29,7 +36,7 @@
     'Clear the previous sector to reveal this one.':'Ukończ poprzedni sektor, aby odkryć ten poziom.',
     'PAUSED':'PAUZA', 'Resume':'Wznów', 'Restart Level':'Powtórz poziom', 'Quit to Menu':'Wyjdź do menu', 'Cancel':'Anuluj', 'Quit Anyway':'Wyjdź',
     'Time:':'Czas:', 'Brick Clears':'Rozbite klocki', 'Hits & Boss Bonuses':'Trafienia i premie bossów', 'Bank Returns':'Odbicia od ścian',
-    'Hazard Dodge Bonus':'Premia za uniki', 'No Life Lost Bonus':'Premia za życie', 'Total Score Gained':'Łączny wynik', '★ NEW BEST! ★':'★ NOWY REKORD! ★',
+    'Hazard Dodge Bonus':'Premia za uniki', 'No Life Lost Bonus':'Premia za brak utraty życia', 'Total Score Gained':'Łączny wynik', '★ NEW BEST! ★':'★ NOWY REKORD! ★',
     'Time Played':'Czas gry', 'Levels Cleared':'Ukończone poziomy', 'Peak Combo':'Najlepsze combo', 'Bricks Broken':'Rozbite klocki',
     'Achievements':'Osiągnięcia', 'Cosmetics':'Wygląd', 'COLLECTION':'KOLEKCJA', 'BRICK GUIDE':'PRZEWODNIK KLOCKÓW', 'CAPSULE GUIDE':'PRZEWODNIK KAPSUŁ',
     '▶ Start Mission':'▶ Start misji', 'Continue':'Dalej', 'New Game':'Nowa gra', 'SECTOR CLEARED':'SEKTOR OCZYSZCZONY', 'GALAXY BREAKERS':'GALAXY BREAKERS',
@@ -172,6 +179,19 @@
     document.querySelectorAll('#languageSelect [data-language]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.language === language));
     });
+    for (const [el, label] of [
+      [settingsBtn, 'Settings'], [onscreenPauseBtn, 'Pause'],
+      [weaponSwapBtn, 'Swap weapon'], [gamepadIndicatorEl, 'Gamepad connected — steering RED']
+    ]) {
+      if (!el) continue;
+      el.title = tr(label); el.setAttribute('aria-label', tr(label));
+    }
+    document.getElementById('languageFlag').setAttribute('aria-label', tr('Language'));
+    document.getElementById('languageSelect').setAttribute('aria-label', tr('Language'));
+    initialsInput.placeholder = tr('Your name');
+    livesRowEl.setAttribute('aria-label', `${tr('Lives:')} ${Math.max(0, lives)}`);
+    applyMuteUI();
+    refreshCosmeticOptions();
     updateTextScaleButtons();
     translateTree(document.body);
   }

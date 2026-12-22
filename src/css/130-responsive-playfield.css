@@ -9,7 +9,7 @@
   body.textLarge { --panel-zoom: 1.15; }
   body.textLarger { --panel-zoom: 1.3; }
   @media (max-width: 640px), (max-height: 500px) {
-    body:has(#overlay:not(.hidden)) #overlay { top: 50px; }
+    body:has(#overlay:not(.hidden)) #overlay { top: 50px; box-shadow: 0 -50px 0 #0b1a26; }
     body:has(#overlay:not(.hidden)) #hud { visibility: hidden; }
     body:has(#overlay:not(.hidden)) :is(#muteBtn, #settingsBtn, #fullscreenBtn) {
       top: 5px; bottom: auto; left: auto; transform: none; width: 40px; height: 40px;

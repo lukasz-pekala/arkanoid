@@ -18,6 +18,7 @@ fs.writeFileSync(visualFile, built.slice(0,closureEnd) + `
   let iceProbe = null;
   window.__visualTest = {
     shop: () => { level = 1; openShop(); },
+    clearLevel: () => { bricks.forEach(b => { b.alive = false; }); capsules = []; updateBreakout(.001); },
     fundShop: () => { cores = 100; renderShop(); },
     normalShop: () => { holidayActive = false; level = 5; cores = 100; openShop(); },
     levelSelect: () => { renderLevelSelect(); levelSelectOverlay.classList.remove('hidden'); },
@@ -85,8 +86,24 @@ try {
     await page.goto(pathToFileURL(visualFile).href);
     await page.locator('#languageFlag').click();
     await page.locator('#languageSelect [data-language="pl"]').click();
+    for (const [selector,attribute,value] of [
+      ['#settingsBtn','aria-label','Ustawienia'], ['#muteBtn','aria-label','Wycisz dźwięk'],
+      ['#onscreenPauseBtn','aria-label','Pauza'], ['#weaponSwapBtn','aria-label','Zmień broń'],
+      ['#languageFlag','aria-label','Język'], ['#initialsInput','placeholder','Twoje imię']
+    ]) {
+      if (await page.locator(selector).getAttribute(attribute) !== value)
+        throw new Error(`Missing Polish ${attribute} on ${selector} at ${width}`);
+    }
+    if (!await page.locator('#storageWarning').textContent().then(s => s.includes('Ta przeglądarka nie pozwala')))
+      throw new Error(`Storage warning was not translated at ${width}`);
     await page.screenshot({path:path.join(output,`menu-${width}.png`)});
     await page.locator('#settingsBtn').click();
+    await page.locator('#settingsMuteBtn').click();
+    if (await page.locator('#muteBtn').getAttribute('aria-label') !== 'Włącz dźwięk')
+      throw new Error(`Muted state is not announced in Polish at ${width}`);
+    await page.locator('#settingsMuteBtn').click();
+    if (await page.locator('#muteBtn').getAttribute('aria-label') !== 'Wycisz dźwięk')
+      throw new Error(`Unmuted state is not announced in Polish at ${width}`);
     await page.locator('[data-tab="graphics"]').click();
     const largest = page.locator('.textSizeBtn[data-scale="larger"]');
     await largest.click();
@@ -110,6 +127,9 @@ try {
     await page.screenshot({path:path.join(output,`help-large-${width}.png`)});
     await page.locator('#languageFlag').click();
     await page.locator('#languageSelect [data-language="en"]').click();
+    if (await page.locator('#settingsBtn').getAttribute('aria-label') !== 'Settings' ||
+        await page.locator('#muteBtn').getAttribute('aria-label') !== 'Mute sound')
+      throw new Error(`Accessible labels did not switch back to English at ${width}`);
     if (!await page.locator('#howToPlayList').textContent().then(s => s.includes('At 100%, press V or click')))
       throw new Error(`Help did not switch back to English at ${width}`);
     await page.locator('#languageFlag').click();
@@ -173,6 +193,8 @@ try {
     await page.screenshot({path:path.join(output,`briefing-${width}.png`)});
     await page.locator('#startBtn').click();
     await page.locator('#overlay').waitFor({state:'hidden'});
+    if (!await page.locator('#livesRow').getAttribute('aria-label').then(s => s.startsWith('Życia:')))
+      throw new Error(`Lives are not announced in Polish at ${width}`);
     if (!touch) {
       await page.waitForFunction(() => window.__canvasLabels.has('Z'));
     }
@@ -203,11 +225,35 @@ try {
     if (['x','y','width','height'].some(k => Math.abs(paused[k]-before[k]) > 1))
       throw new Error(`Game moved during pause ${width}`);
     await page.screenshot({path:path.join(output,`pause-${width}.png`)});
+    await page.locator('#restartLevelBtn').click();
+    if (!await page.locator('#pauseRestartConfirm').textContent().then(s => s.includes('Powtórzyć poziom?')))
+      throw new Error(`Restart confirmation was not translated at ${width}`);
+    await page.locator('#cancelRestartBtn').click();
+    await page.locator('#quitToMenuBtn').click();
+    if (!await page.locator('#pauseQuitConfirm').textContent().then(s => s.includes('Wyjść do menu?')))
+      throw new Error(`Quit confirmation was not translated at ${width}`);
+    await page.locator('#cancelQuitBtn').click();
     await page.locator('#resumeBtn').click();
     await page.locator('#resumeCountdown').waitFor({state:'visible'});
     await page.screenshot({path:path.join(output,`countdown-${width}.png`)});
     await page.locator('#resumeCountdown').waitFor({state:'hidden'});
-    await page.evaluate(() => window.__visualTest.shop());
+    await page.evaluate(() => window.__visualTest.clearLevel());
+    await page.locator('#levelClearPanel').waitFor({state:'visible'});
+    await page.getByRole('button', {name:'Odwiedź warsztat'}).waitFor();
+    await page.waitForTimeout(1000);
+    const breakdown = await page.evaluate(() => {
+      const number = id => Number(document.getElementById(id).textContent.replace(/[^\d]/g,''));
+      return {base:number('lcBase'), dodge:number('lcDodge'), life:number('lcLife'), total:number('lcTotal')};
+    });
+    if (breakdown.base + breakdown.dodge + breakdown.life !== breakdown.total)
+      throw new Error(`Result breakdown does not add up at ${width}: ${JSON.stringify(breakdown)}`);
+    await page.screenshot({path:path.join(output,`level-result-${width}.png`)});
+    await page.locator('#languageFlag').click();
+    await page.locator('#languageSelect [data-language="en"]').click();
+    await page.getByRole('button', {name:'Visit workshop'}).waitFor();
+    await page.locator('#languageFlag').click();
+    await page.locator('#languageSelect [data-language="pl"]').click();
+    await page.getByRole('button', {name:'Odwiedź warsztat'}).click();
     await page.locator('#shopOverlay').waitFor({state:'visible'});
     const shopArea = await page.locator('#shopScroll').boundingBox();
     const shopButton = await page.locator('#shopContinueBtn').boundingBox();

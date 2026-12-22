@@ -137,7 +137,7 @@
       btn.className = 'swatchBtn' + (id === current ? ' active' : '');
       btn.style.background = (def && def.color) ? def.color : defaultColor;
       btn.dataset.cosmeticId = id;
-      const label = def ? def.label : id;
+      const label = tr(def ? def.label : id);
       btn.setAttribute('aria-label', label);
       btn.title = label;
       btn.addEventListener('click', () => onSelect(id));

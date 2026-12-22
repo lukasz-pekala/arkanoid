@@ -249,7 +249,7 @@
     scoreEl.textContent = fmtNum(score);
     coresEl.textContent = cores;
     heartsRowEl.textContent = '♥'.repeat(Math.max(0, lives));
-    livesRowEl.setAttribute('aria-label', `Lives: ${Math.max(0, lives)}`);
+    livesRowEl.setAttribute('aria-label', `${tr('Lives:')} ${Math.max(0, lives)}`);
     bombIndicatorEl.classList.toggle('hidden', ballStatus.explosiveCharges <= 0);
     bombCountEl.textContent = ballStatus.explosiveCharges;
     modeDiffBadgeEl.textContent = `${DIFFICULTY_PRESETS[difficulty].label} · ${gameMode === 'single' ? 'Single' : 'Co-op'}${activeMutator ? ' · ' + activeMutator.label : ''}`;
