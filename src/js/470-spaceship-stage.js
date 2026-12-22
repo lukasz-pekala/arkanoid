@@ -53,6 +53,7 @@
     spaceshipTimer = SPACESHIP_DURATION;
     spaceshipSpawnTimer = 0.7;
     if (holidayActive) {
+      preloadSantaCheer();
       holidayGiftsCaught = 0;
       holidayCheer = 0;
       showToast(tr('Catch falling gifts! Move left and right.'), false, null, 4000);
@@ -83,6 +84,12 @@
   }
   function openShop() {
     state = 'shop';
+    document.getElementById('shopPanel').classList.toggle('holidayShop', holidayActive);
+    document.querySelector('.shopEyebrow').textContent = holidayActive ? '✦ SANTA’S WORKSHOP' : '✦ MISSION WORKSHOP';
+    document.querySelector('.shopBriefIcon').textContent = holidayActive ? '❄' : '✦';
+    // Discard combat notices before entering a new modal; purchases may still
+    // create their own feedback after the workshop opens.
+    toastContainerEl.replaceChildren();
     stageTimerEl.classList.add('hidden');
     overlay.classList.add('hidden');
     updateShopIntro();
@@ -127,7 +134,7 @@
     if (weaponTiers[type] <= 0) return '';
     const idx = weaponTierIndex(type), def = WEAPON_DEFS[type];
     if (def.isField) return `Current: ${def.holdTime[idx]}s hold per catch`;
-    if (def.isRocket) return `Current: ${def.blastRadius[idx]}px blast radius`;
+    if (def.isRocket) return holidayActive ? `Current: ${3+2*idx} snowballs per volley` : `Current: ${def.blastRadius[idx]}px blast radius`;
     return `Current: ${def.cooldown[idx]}s between shots`;
   }
   // UX: shop stat-delta preview — the "Current:" line above only ever showed where a weapon
@@ -141,7 +148,7 @@
     const def = WEAPON_DEFS[type];
     let val;
     if (def.isField) val = `${def.holdTime[idx]}s hold per catch`;
-    else if (def.isRocket) val = `${def.blastRadius[idx]}px blast radius`;
+    else if (def.isRocket) val = holidayActive ? `${3+2*idx} snowballs per volley` : `${def.blastRadius[idx]}px blast radius`;
     else val = `${def.cooldown[idx]}s between shots`;
     return tier === 0 ? `Unlocks at: ${val}` : `Next tier: ${val}`;
   }
@@ -204,6 +211,13 @@
       focusedBtnIndex = Array.from(shopItemsEl.querySelectorAll('button')).indexOf(document.activeElement);
     }
     shopItemsEl.innerHTML = '';
+    function section(title, note) {
+      const heading = document.createElement('div'); heading.className = 'shopSection';
+      const name = document.createElement('h2'); name.textContent = title;
+      const caption = document.createElement('span'); caption.textContent = note;
+      heading.append(name, caption); shopItemsEl.appendChild(heading);
+    }
+    section('Weapons', 'Choose your loadout');
     // Weapon cards (unlock, then up to 2 fire-rate/utility tiers) — rendered first since
     // picking a loadout is a bigger decision than the flat stat upgrades below.
     for (const type of WEAPON_ORDER) {
@@ -215,10 +229,10 @@
       const card = document.createElement('div');
       card.className = 'shopItem' + (maxed ? ' maxed' : '') + (lastBoughtKey === 'weapon:' + type ? ' justBought' : '') + (lastMaxedKey === 'weapon:' + type ? ' justMaxed' : '');
       const head = document.createElement('div'); head.className = 'head';
-      const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = def.icon;
+      const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = holidayActive && type === 'rocket' ? '❄' : def.icon;
       const h3 = document.createElement('h3'); h3.textContent = holidayActive && type === 'rocket' ? 'Snowball Launcher' : def.name;
       head.appendChild(icon); head.appendChild(h3);
-      const p = document.createElement('p'); p.textContent = holidayActive && type === 'rocket' ? 'Launches a fan of three snowballs. Unlock and upgrades include one volley.' : WEAPON_SHOP_DESC[type];
+      const p = document.createElement('p'); p.textContent = holidayActive && type === 'rocket' ? 'Launches a snowball fan. Each upgrade adds two snowballs; unlock and upgrades include one volley.' : WEAPON_SHOP_DESC[type];
       const current = document.createElement('div'); current.className = 'current';
       current.textContent = weaponCurrentText(type);
       const next = document.createElement('div'); next.className = 'next';
@@ -240,12 +254,13 @@
       card.appendChild(head); card.appendChild(p); card.appendChild(current); card.appendChild(next); card.appendChild(pips); card.appendChild(row);
       shopItemsEl.appendChild(card);
     }
+    section('Supplies', 'Refill and prepare');
     // Gun Ammo card — two pack sizes, always available since Single Cannon is always owned.
     {
       const card = document.createElement('div');
       card.className = 'shopItem' + (lastBoughtKey && lastBoughtKey.indexOf('ammo:gun:') === 0 ? ' justBought' : '');
       const head = document.createElement('div'); head.className = 'head';
-      const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = '▲+';
+      const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = '▤';
       const h3 = document.createElement('h3'); h3.textContent = 'Gun Ammo';
       head.appendChild(icon); head.appendChild(h3);
       const p = document.createElement('p'); p.textContent = 'Refills the shared Single/Double Cannon pool.';
@@ -271,7 +286,7 @@
       const card = document.createElement('div');
       card.className = 'shopItem' + (lastBoughtKey && lastBoughtKey.indexOf('ammo:rocket:') === 0 ? ' justBought' : '');
       const head = document.createElement('div'); head.className = 'head';
-      const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = '◆+';
+      const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = holidayActive ? '❄+' : '◆+';
       const h3 = document.createElement('h3'); h3.textContent = holidayActive ? 'Snowball volleys' : 'Rockets';
       head.appendChild(icon); head.appendChild(h3);
       const p = document.createElement('p'); p.textContent = holidayActive ? 'Refills the snowball launcher.' : 'Refills the Rocket Launcher\'s own ammo pool.';
@@ -294,6 +309,7 @@
       card.appendChild(head); card.appendChild(p); card.appendChild(current); card.appendChild(row);
       shopItemsEl.appendChild(card);
     }
+    section('Upgrades', 'Permanent for this run');
     for (const def of UPGRADES) {
       const level = upgrades[def.key];
       const maxed = level >= def.max;
@@ -301,7 +317,8 @@
       const card = document.createElement('div');
       card.className = 'shopItem' + (maxed ? ' maxed' : '') + (lastBoughtKey === def.key ? ' justBought' : '') + (lastMaxedKey === def.key ? ' justMaxed' : '');
       const head = document.createElement('div'); head.className = 'head';
-      const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = def.icon;
+      const icon = document.createElement('div'); icon.className = 'icon';
+      icon.textContent = ({paddleWidth:'↔', cannonDamage:'✹', dropRate:'⌖', shipSpeed:'➤'})[def.key] || def.icon;
       const h3 = document.createElement('h3'); h3.textContent = def.name;
       head.appendChild(icon); head.appendChild(h3);
       const p = document.createElement('p'); p.textContent = def.desc;

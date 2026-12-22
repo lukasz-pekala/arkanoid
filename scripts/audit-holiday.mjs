@@ -137,7 +137,8 @@ async function main() {
       bricks.push(auditTarget);
     },
     targetAlive: () => auditTarget && auditTarget.alive,
-    fireSnow: () => {
+    fireSnow: (tier=1) => {
+      projectiles = []; weaponTiers.rocket = tier;
       paddles.red.equippedWeapon = 'rocket'; paddles.red.fireCooldown = 0;
       weaponAmmo.rocket = 2; // Keep one volley to exercise the reload animation.
       fireAction('red');
@@ -235,6 +236,11 @@ async function main() {
     if (before.level !== n || before.state !== 'playing') throw new Error('Wrong level: '+JSON.stringify(before));
     if (n === 2) {
       await evalJs('window.__campaignTest.prepareTarget()');
+      for (const [tier,count] of [[2,5],[3,7]]) {
+        const volley = await evalJs('window.__campaignTest.fireSnow('+tier+')');
+        if (volley.shots.length !== count || volley.shots.filter(v=>v===0).length !== 1 || volley.ammo !== 1)
+          throw new Error('Snowball tier '+tier+' failed: '+JSON.stringify(volley));
+      }
       const volley = await evalJs('window.__campaignTest.fireSnow()');
       if (JSON.stringify(volley.shots) !== JSON.stringify([-105,0,105]) || volley.ammo !== 1)
         throw new Error('Snowball volley failed: ' + JSON.stringify(volley));

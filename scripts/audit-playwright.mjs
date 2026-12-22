@@ -19,9 +19,33 @@ fs.writeFileSync(visualFile, built.slice(0,closureEnd) + `
   window.__visualTest = {
     shop: () => { level = 1; openShop(); },
     fundShop: () => { cores = 100; renderShop(); },
+    normalShop: () => { holidayActive = false; level = 5; cores = 100; openShop(); },
     levelSelect: () => { renderLevelSelect(); levelSelectOverlay.classList.remove('hidden'); },
     coopFlight: (holiday) => { holidayActive = holiday; startSpaceshipStage(); },
     greenPosition: () => ({x:ships.green.x,y:ships.green.y}),
+    audioProbe: async () => {
+      ensureAudio();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      await preloadSantaCheer();
+      if (!santaCheerBuffer) return {decoded:false};
+      const samples = santaCheerBuffer.getChannelData(0);
+      let peak = 0;
+      for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+      const original = audioCtx.createBufferSource.bind(audioCtx);
+      let starts = 0;
+      audioCtx.createBufferSource = () => {
+        const source = original(), start = source.start.bind(source);
+        source.start = (...args) => { starts++; return start(...args); };
+        return source;
+      };
+      const oldMuted = muted, oldVolume = volume;
+      muted = false; volume = .7; lastSantaLaughAt = -Infinity;
+      santaLaugh(); santaLaugh();
+      muted = true; lastSantaLaughAt = -Infinity; santaLaugh();
+      muted = false; volume = 0; santaLaugh();
+      muted = oldMuted; volume = oldVolume; audioCtx.createBufferSource = original;
+      return {decoded:true, duration:santaCheerBuffer.duration, peak, starts};
+    },
     toastProbe: () => { showToast('Boss Brick defeated!', true, '👑', 5000); },
     readyBurst: () => { specialMeter = SPECIAL_METER_MAX; updateHud(); },
     rocketStatus: () => ({ owned: weaponsOwned.rocket, ammo: weaponAmmo.rocket }),
@@ -42,7 +66,7 @@ fs.writeFileSync(visualFile, built.slice(0,closureEnd) + `
 ` + built.slice(closureEnd));
 const browserPath = process.env.SMOKE_BROWSER ||
   (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : undefined);
-const browser = await chromium.launch({headless:true, ...(browserPath ? {executablePath:browserPath} : {})});
+const browser = await chromium.launch({headless:true, args:['--mute-audio'], ...(browserPath ? {executablePath:browserPath} : {})});
 let errors = [];
 try {
   for (const [width,height,touch] of [[390,844,true],[844,390,true],[1280,720,false]]) {
@@ -93,6 +117,16 @@ try {
     if (!await page.locator('#howToPlayList').textContent().then(s => s.includes('Przy 100% naciśnij V lub kliknij')))
       throw new Error(`Burst help was not translated at ${width}`);
     await page.locator('#howToPlayCloseBtn').click();
+    await page.locator('#capsuleLegendMenuBtn').click();
+    if (await page.locator('#capsuleLegendList .capsuleSwatch canvas').count() < 12)
+      throw new Error(`Pickup guide is missing its in-game symbols at ${width}`);
+    await page.evaluate(() => document.body.classList.add('stretchCanvas'));
+    const iconBox = await page.locator('#capsuleLegendList .capsuleSwatch canvas').first().boundingBox();
+    if (!iconBox || Math.abs(iconBox.width - 24 * 1.3) > 2 || Math.abs(iconBox.height - 24 * 1.3) > 2)
+      throw new Error(`Pickup guide symbol changed size with stretch mode at ${width}: ${JSON.stringify(iconBox)}`);
+    await page.evaluate(() => document.body.classList.remove('stretchCanvas'));
+    await page.screenshot({path:path.join(output,`capsule-guide-${width}.png`)});
+    await page.locator('#capsuleLegendCloseBtn').click();
     await page.locator('#collectionMenuBtn').click();
     await page.locator('#collectionAchievements').getByText('Rozbito pierwszy złoty klocek').waitFor();
     await page.locator('#collectionCosmetics').getByText('Aurum (rozbij złoty klocek) — zablokowano').waitFor();
@@ -205,6 +239,12 @@ try {
     await page.locator('#shopItems .shopItem').filter({hasText:'Snowball volleys'}).getByText('Current: 1 volley').waitFor();
     await page.locator('#languageFlag').click();
     await page.locator('#languageSelect [data-language="pl"]').click();
+    await launcher.getByText('Teraz: 3 śnieżki w salwie').waitFor();
+    await launcher.locator('button').click();
+    await launcher.getByText('Teraz: 5 śnieżek w salwie').waitFor();
+    await page.evaluate(() => window.__visualTest.fundShop());
+    await launcher.locator('button').click();
+    await launcher.getByText('Teraz: 7 śnieżek w salwie').waitFor();
     await page.locator('#shopContinueBtn').click();
     await page.locator('#shopOverlay').waitFor({state:'hidden'});
     if (!await page.locator('#specialMeterWrap').isVisible())
@@ -230,6 +270,11 @@ try {
         flight.y < timer.y+timer.height-1 || flight.y+flight.height > height+1)
       throw new Error(`Gift-stage layout overlaps at ${width}: ${JSON.stringify({hud,timer,flight})}`);
     await page.screenshot({path:path.join(output,`flight-${width}.png`)});
+    if (width === 1280) {
+      const audio = await page.evaluate(() => window.__visualTest.audioProbe());
+      if (!audio.decoded || audio.duration < .8 || audio.duration > 1.3 || audio.peak < .05 || audio.starts !== 1)
+        throw new Error(`Santa cheer failed decode or playback controls: ${JSON.stringify(audio)}`);
+    }
     await context.close();
     console.log(`Playwright ${width}x${height}: menu, briefing, game, pause, workshop, boss and gift stage passed`);
   }
@@ -265,6 +310,14 @@ try {
       if (after.x <= before.x + 10 || (holiday && Math.abs(after.y-before.y) > 1))
         throw new Error(`Co-op keyboard flight failed (${holiday ? 'holiday' : 'regular'}): ${JSON.stringify({before,after})}`);
     }
+    await page.evaluate(() => window.__visualTest.normalShop());
+    const rocket = page.locator('#shopItems .shopItem').filter({hasText:'Rocket Launcher'});
+    await rocket.getByText('Unlocks at: 95px blast radius').waitFor();
+    await rocket.locator('button').click();
+    await rocket.getByText('Current: 95px blast radius').waitFor();
+    await rocket.getByText('Next tier: 120px blast radius').waitFor();
+    if (!(await page.evaluate(() => window.__visualTest.rocketStatus())).owned)
+      throw new Error('Normal rocket launcher purchase failed');
     await context.close();
     console.log('Playwright 800x600: co-op onboarding and language switch passed');
   }

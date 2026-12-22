@@ -465,7 +465,9 @@
             // the weapon's current tier.
             damageBrick(b, b.hp, { fire: !pr.snowball });
             if (pr.snowball) spawnSnow(pr.x, pr.y, 8);
-            explodeAt(b.x + b.w / 2, b.y + b.h / 2, wdef.blastRadius[weaponTierIndex(pr.weapon)], { snow: !!pr.snowball });
+            // Snowball upgrades add projectiles; their central burst keeps the base radius.
+            const radiusIndex = pr.snowball ? 0 : weaponTierIndex(pr.weapon);
+            explodeAt(b.x + b.w / 2, b.y + b.h / 2, wdef.blastRadius[radiusIndex], { snow: !!pr.snowball });
           } else {
             damageBrick(b, CANNON_DAMAGE, {});
           }

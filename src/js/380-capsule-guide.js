@@ -40,8 +40,15 @@
         row.className = 'capsuleLegendRow';
         const sw = document.createElement('span');
         sw.className = 'capsuleSwatch ' + kindClass;
-        sw.style.color = info.color;
-        sw.textContent = info.label;
+        const color = holidayActive && key === 'ammoRocket' ? '#9fe6ff' : info.color;
+        sw.style.color = color;
+        // Draw the same symbol as the falling pickup, so the guide is a true legend.
+        const icon = document.createElement('canvas');
+        icon.width = 24; icon.height = 24; icon.setAttribute('aria-hidden', 'true');
+        const iconCtx = icon.getContext('2d');
+        iconCtx.translate(12, 12); iconCtx.fillStyle = color; iconCtx.strokeStyle = color;
+        if (drawCapsuleIcon(iconCtx, key)) sw.appendChild(icon);
+        else sw.textContent = info.label;
         const txt = document.createElement('span');
         txt.textContent = (holidayActive && holidayPickupName(key)) || tr(info.name);
         row.appendChild(sw); row.appendChild(txt);

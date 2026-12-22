@@ -38,7 +38,9 @@ function includePure(jsText, file) {
   });
 }
 
-const js = listDir('js', '.js').map(f => includePure(read(`js/${f}`), f)).join('');
+const santaCheer = fs.readFileSync(path.join(SRC, 'audio', 'santa-cheer.mp3')).toString('base64');
+const js = listDir('js', '.js').map(f => includePure(read(`js/${f}`), f)).join('')
+  .replace('__SANTA_CHEER_MP3__', santaCheer);
 // Inline the original orbital illustration so file:// builds remain self-contained.
 const orbitalArt = read('art/orbital-drydock.svg');
 if (!orbitalArt.includes('<svg')) throw new Error('Invalid orbital illustration');

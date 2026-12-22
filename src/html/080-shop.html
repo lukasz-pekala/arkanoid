@@ -1,12 +1,14 @@
 <div id="shopOverlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="shopTitle">
   <div id="shopPanel">
+    <header class="shopHeader">
+      <div class="shopHeading"><span class="shopEyebrow">✦ MISSION WORKSHOP</span><h1 id="shopTitle">SUPPLY DEPOT</h1></div>
+      <div id="shopCores">Cores available: <b id="shopCoresVal">0</b></div>
+    </header>
+    <div class="shopBrief"><span class="shopBriefIcon" aria-hidden="true">✦</span><p id="shopIntro"></p></div>
     <div id="shopScroll">
-    <h1 id="shopTitle">SUPPLY DEPOT</h1>
-    <p id="shopIntro"></p>
-    <div id="shopCores">Cores available: <b id="shopCoresVal">0</b></div>
-    <div id="shopItems"></div>
+      <div id="shopItems"></div>
     </div>
-    <button id="shopContinueBtn">Launch Next Sector</button>
+    <footer class="shopFooter"><span>✦</span><button id="shopContinueBtn">Launch Next Sector</button></footer>
   </div>
 </div>
 

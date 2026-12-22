@@ -114,6 +114,14 @@
         ctx.stroke();
         break;
       case 'ammoRocket': { // diamond (warhead) + a small "+"
+        if (holidayActive) {
+          // Two snowballs and a plus distinguish ammunition from the snowflake hazard.
+          for (const [x,y,r] of [[-3,-3,3.2],[-4,3.5,2.4]]) {
+            ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+          }
+          ctx.beginPath(); ctx.moveTo(6,-3); ctx.lineTo(6,3); ctx.moveTo(3,0); ctx.lineTo(9,0); ctx.stroke();
+          break;
+        }
         ctx.beginPath();
         ctx.moveTo(-2, -6); ctx.lineTo(3, 0); ctx.lineTo(-2, 6); ctx.lineTo(-7, 0); ctx.closePath();
         ctx.fill();
@@ -132,7 +140,7 @@
       case 'quickpaddle': chevron(-3, 1); chevron(3, 1); break;
       case 'slowpaddle': chevron(-3, -1); chevron(3, -1); break;
       case 'shrinkpaddle': // chevrons pointing INWARD at each other
-        chevron(-2, -1); chevron(2, 1); break;
+        chevron(-4, 1); chevron(4, -1); break;
       case 'bigball': // a big ring around a filled core
         ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, Math.PI * 2); ctx.fill();

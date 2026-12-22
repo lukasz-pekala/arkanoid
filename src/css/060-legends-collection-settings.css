@@ -61,6 +61,10 @@
     border: 2px solid; box-shadow: 0 0 8px currentColor;
   }
   .capsuleSwatch.hazard { border-style: dashed; }
+  .capsuleSwatch canvas, body.stretchCanvas .capsuleSwatch canvas {
+    display: block; width: 24px; height: 24px; max-width: none; max-height: none;
+    background: transparent; border: 0; box-shadow: none; cursor: inherit; touch-action: auto;
+  }
   /* UX3: Collection — earned achievements + unlocked cosmetics, reusing the same list-row look
      as the two Guide screens above so the whole "reference/overview" family of screens stays
      visually consistent. */

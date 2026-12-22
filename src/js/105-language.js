@@ -89,6 +89,7 @@
         .replace('Unlocks at: ', 'Po odblokowaniu: ').replace(' hold per catch', ' przytrzymania')
         .replace(' blast radius', ' zasięgu').replace(' between shots', ' między strzałami')
         .replace(' drop chance', ' szansy na bonus').replace(' width', ' szerokości')
+        .replace(/(\d+) snowballs per volley/, (_, count) => `${count} ${count === '3' ? 'śnieżki' : 'śnieżek'} w salwie`)
         .replace(' damage', ' obrażeń').replace(' speed', ' prędkości').replace(' rounds', ' szt.').replace(/ (?:rockets?|volleys)$/, ' szt.').replace(/ volley$/, ' szt.');
     }
     if (s.includes(' · ') && /^(best combo |\d+ levels? cleared)/.test(s)) return s.split(' · ').map(tr).join(' · ');

@@ -22,6 +22,7 @@ src/shell/head.html     doctype, <head>, <title>
 src/css/NNN-*.css       styles, concatenated in filename order into one <style>
 src/html/NNN-*.html     body markup, one file per overlay/panel (settings, shop, pause, ...)
 src/js/NNN-*.js         game code, concatenated in order into ONE closure (shared scope)
+src/audio/              short sound assets embedded by the build for offline play
 src/pure/*.js           DOM-free logic (rng, bricks, economy, achievements) — unit-tested in Node
 test/unit.test.js
 scripts/build.js        the assembler        scripts/dev.js   watch + serve

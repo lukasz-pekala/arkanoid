@@ -26,33 +26,37 @@ test('holiday campaign has five playable layouts', () => {
   }
 });
 
-test('Santa voice respects mute, volume and the overlap cooldown', () => {
+test('Santa voice preloads and respects mute, volume and the overlap cooldown', async () => {
   const fs = require('node:fs'), vm = require('node:vm');
   const source = fs.readFileSync(path.join(__dirname, '../src/js/020-sound.js'), 'utf8');
-  const start = source.indexOf('  let lastSantaLaughAt');
+  const start = source.indexOf('  const SANTA_CHEER_MP3');
   const end = source.indexOf('  const sfx =', start);
   const started = [];
-  const param = () => ({ value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} });
   const node = () => ({ connect() {}, disconnect() {} });
+  let decodes = 0;
   const audioCtx = {
     state:'running', currentTime:1,
-    createOscillator() { return { ...node(), frequency:param(), start(t) { started.push(t); }, stop() {} }; },
-    createGain() { return { ...node(), gain:param() }; },
-    createBiquadFilter() { return { ...node(), frequency:param(), Q:param() }; }
+    decodeAudioData() { decodes++; return Promise.resolve({duration:1.1}); },
+    createBufferSource() { return { ...node(), start(t) { started.push(t); } }; },
+    createGain() { return { ...node(), gain:{value:0} }; }
   };
-  const ctx = { audioCtx, muted:false, volume:.7, masterBus:{}, ensureAudio() {} };
-  const play = vm.runInNewContext(source.slice(start,end) + '\nsantaLaugh', ctx);
-  play();
-  assert.equal(started.length, 3);
-  assert.ok(started[0] < started[1] && started[1] < started[2]);
-  play();
-  assert.equal(started.length, 3);
+  const ctx = { audioCtx, muted:false, volume:.7, masterBus:{}, ensureAudio() {}, atob:s => Buffer.from(s,'base64').toString('binary') };
+  const code = source.slice(start,end).replace('__SANTA_CHEER_MP3__', 'b2s=');
+  const {santaLaugh, preloadSantaCheer} = vm.runInNewContext(code + '\n({santaLaugh,preloadSantaCheer})', ctx);
+  santaLaugh(); // An unready sample must not play late after the triggering catch.
+  assert.equal(started.length, 0);
+  await preloadSantaCheer();
+  assert.equal(decodes, 1);
+  santaLaugh();
+  assert.equal(started.length, 1);
+  santaLaugh();
+  assert.equal(started.length, 1);
   audioCtx.currentTime += 3;
-  ctx.muted = true; play();
-  ctx.muted = false; ctx.volume = 0; play();
-  assert.equal(started.length, 3);
-  ctx.volume = .7; play();
-  assert.equal(started.length, 6);
+  ctx.muted = true; santaLaugh();
+  ctx.muted = false; ctx.volume = 0; santaLaugh();
+  assert.equal(started.length, 1);
+  ctx.volume = .7; santaLaugh();
+  assert.equal(started.length, 2);
 });
 
 test('gift fountains release at least five positive bonuses with an upward arc', () => {
@@ -79,6 +83,40 @@ test('gift fountains release at least five positive bonuses with an upward arc',
     for (const capsule of context.capsules) observed.add(capsule.type);
   }
   for (const type of ['ammoGun','ammoRocket','explosiveball','phaseball']) assert.ok(observed.has(type), type);
+});
+
+test('snowball tiers add symmetric projectiles without widening the fan', () => {
+  const fs = require('node:fs'), vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname, '../src/js/410-weapons-firing.js'), 'utf8');
+  const start = source.indexOf('  function snowballVolleyVelocities');
+  const end = source.indexOf('  function fireAction', start);
+  const fan = vm.runInNewContext(source.slice(start,end) + '\nsnowballVolleyVelocities');
+  for (const [tier,count] of [[0,3],[1,5],[2,7]]) {
+    const speeds = Array.from(fan(tier));
+    assert.equal(speeds.length, count);
+    assert.equal(speeds[0], -105);
+    assert.equal(speeds.at(-1), 105);
+    assert.equal(speeds.filter(v => v === 0).length, 1);
+    for (let i=0;i<count;i++) assert.equal(speeds[i] + speeds[count-i-1], 0);
+  }
+});
+
+test('snowball ammo is an occasional bonus only after unlocking the launcher', () => {
+  const fs = require('node:fs'), vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname, '../src/js/410-weapons-firing.js'), 'utf8');
+  const start = source.indexOf('  const EXTRA_LIFE_CHANCE');
+  const end = source.indexOf('  // Playability#10', start);
+  let seed = 9246;
+  const math = Object.create(Math);
+  math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const ctx = { Math:math, holidayActive:true, weaponsOwned:{rocket:false},
+    BONUS_TYPES:['ammoGun','ammoRocket','widepaddle','quickpaddle','bigball','multiball','slowball','explosiveball','phaseball','netbarrier'] };
+  const pick = vm.runInNewContext(source.slice(start,end) + '\npickBonusType', ctx);
+  for (let i=0;i<10000;i++) assert.notEqual(pick(), 'ammoRocket');
+  ctx.weaponsOwned.rocket = true;
+  let ammo = 0;
+  for (let i=0;i<20000;i++) if (pick() === 'ammoRocket') ammo++;
+  assert.ok(ammo > 1300 && ammo < 1900, `unexpected count: ${ammo}`);
 });
 
 test('fast projectile paths still hit crossed bricks', () => {

@@ -244,9 +244,10 @@
       ctx.save();
       ctx.translate(c.x, c.y);
       ctx.scale(pulse, pulse);
-      ctx.shadowColor = info.color;
+      const pickupColor = holidayActive && c.type === 'ammoRocket' ? '#9fe6ff' : info.color;
+      ctx.shadowColor = pickupColor;
       ctx.shadowBlur = c.type === 'extralife' ? 18 : 10;
-      ctx.fillStyle = info.color;
+      ctx.fillStyle = pickupColor;
       roundRect(ctx, -CAPSULE_W / 2, -CAPSULE_H / 2, CAPSULE_W, CAPSULE_H, 6);
       ctx.fill();
       if (info.kind === 'impediment') {

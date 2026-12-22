@@ -154,41 +154,38 @@
       };
     } catch (e) { return null; }
   }
-  // Three voiced syllables generated with a vocal-tract filter bank. A cooldown
-  // keeps a pile of collected gifts from stacking overlapping voices.
+  // Embedded generated voice is decoded ahead of the gift run. Never start a
+  // delayed cheer after a catch if decoding wasn't ready at that moment.
+  const SANTA_CHEER_MP3 = '__SANTA_CHEER_MP3__';
+  let santaCheerBuffer = null, santaCheerDecode = null, santaCheerFailed = false;
+  function preloadSantaCheer() {
+    ensureAudio();
+    if (!audioCtx || santaCheerBuffer || santaCheerDecode || santaCheerFailed) return santaCheerDecode;
+    try {
+      const bytes = Uint8Array.from(atob(SANTA_CHEER_MP3), ch => ch.charCodeAt(0));
+      santaCheerDecode = audioCtx.decodeAudioData(bytes.buffer).then(buffer => {
+        santaCheerBuffer = buffer;
+      }).catch(() => { santaCheerFailed = true; }).finally(() => { santaCheerDecode = null; });
+      return santaCheerDecode;
+    } catch (e) { santaCheerFailed = true; return null; }
+  }
   let lastSantaLaughAt = -Infinity;
   function santaLaugh() {
     if (muted || volume <= 0) return;
     ensureAudio();
     if (!audioCtx || audioCtx.state !== 'running') return;
+    if (!santaCheerBuffer) { preloadSantaCheer(); return; }
     const now = audioCtx.currentTime;
-    if (now - lastSantaLaughAt < 2.2) return;
-    lastSantaLaughAt = now;
-    const notes = [150, 164, 182];
-    for (let i=0; i<notes.length; i++) {
-      const start = now + i*.25, duration = .21;
-      const voice = audioCtx.createOscillator(), envelope = audioCtx.createGain();
-      voice.type = 'sawtooth';
-      voice.frequency.setValueAtTime(notes[i]*.88, start);
-      voice.frequency.exponentialRampToValueAtTime(notes[i]*1.09, start+.075);
-      voice.frequency.exponentialRampToValueAtTime(notes[i], start+duration);
-      envelope.gain.setValueAtTime(.0001,start);
-      envelope.gain.exponentialRampToValueAtTime(.045*volume,start+.025);
-      envelope.gain.exponentialRampToValueAtTime(.0001,start+duration);
-      envelope.connect(masterBus);
-      const filters = [570, 950, 2400].map((frequency,j) => {
-        const filter = audioCtx.createBiquadFilter(), gain = audioCtx.createGain();
-        filter.type = 'bandpass'; filter.frequency.value = frequency; filter.Q.value = 5;
-        gain.gain.value = [1,.55,.18][j];
-        voice.connect(filter); filter.connect(gain); gain.connect(envelope);
-        return [filter,gain];
-      });
-      voice.onended = () => {
-        voice.disconnect(); envelope.disconnect();
-        for (const [filter,gain] of filters) { filter.disconnect(); gain.disconnect(); }
-      };
-      voice.start(start); voice.stop(start+duration+.01);
-    }
+    if (now - lastSantaLaughAt < Math.max(1.6, santaCheerBuffer.duration + .25)) return;
+    try {
+      const voice = audioCtx.createBufferSource(), gain = audioCtx.createGain();
+      voice.buffer = santaCheerBuffer;
+      gain.gain.value = .55 * volume;
+      voice.connect(gain); gain.connect(masterBus);
+      voice.onended = () => { voice.disconnect(); gain.disconnect(); };
+      voice.start(now);
+      lastSantaLaughAt = now;
+    } catch (e) { /* audio is optional; the visual cheer and bell still work */ }
   }
   const sfx = {
     santaLaugh,

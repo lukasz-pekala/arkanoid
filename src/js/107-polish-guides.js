@@ -1,4 +1,7 @@
   Object.assign(PL, {
+    '✦ MISSION WORKSHOP':'✦ WARSZTAT MISJI', '✦ SANTA’S WORKSHOP':'✦ WARSZTAT MIKOŁAJA', 'Weapons':'Broń', 'Choose your loadout':'Wybierz wyposażenie',
+    'Supplies':'Zaopatrzenie', 'Refill and prepare':'Uzupełnij zapasy',
+    'Upgrades':'Ulepszenia', 'Permanent for this run':'Na czas tej misji',
     'Reinforced Hull':'Dodatkowe życie', '+1 life, right now':'+1 życie natychmiast',
     'Rockets':'Rakiety', 'Snowball volleys':'Salwy śnieżek',
     "Refills the Rocket Launcher's own ammo pool.":'Uzupełnia amunicję wyrzutni.',
@@ -6,6 +9,7 @@
     'NEW BEST!':'NOWY REKORD!',
     'Snowball Launcher':'Wyrzutnia śnieżek',
     'Launches a fan of three snowballs. Unlock and upgrades include one volley.':'Wystrzeliwuje wachlarz trzech śnieżek. Odblokowanie i ulepszenia zapewniają po jednej salwie.',
+    'Launches a snowball fan. Each upgrade adds two snowballs; unlock and upgrades include one volley.':'Wystrzeliwuje wachlarz śnieżek. Każde ulepszenie dodaje dwie śnieżki; odblokowanie i ulepszenia zapewniają jedną salwę.',
     'Paddle Plating':'Szersza paletka', 'Cannon Rounds':'Wzmocnione pociski',
     'Salvage Scanner':'Skaner bonusów', 'Thruster Boost':'Silniejsze silniki',
     '+8% paddle width':'+8% szerokości paletki',

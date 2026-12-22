@@ -1,4 +1,12 @@
   // ---------- Weapons: firing / force-field release ----------
+  function snowballVolleyVelocities(tierIndex) {
+    const tier = Math.max(0, Math.min(2, tierIndex));
+    const count = 3 + tier * 2;
+    return Array.from({length:count}, (_, i) => {
+      const direction = i - (count - 1) / 2;
+      return Math.sign(direction) * Math.round(Math.abs(direction) * 210 / (count - 1));
+    });
+  }
   function fireAction(playerKey) {
     if (state !== 'playing') return;
     if (ball.held === playerKey) { releaseHeldBall(); return; }
@@ -15,7 +23,7 @@
     const tierIdx = weaponTierIndex(type);
     const cx = p.x + p.width / 2;
     if (def.isRocket && holidayActive) {
-      for (const vx of [-105, 0, 105]) {
+      for (const vx of snowballVolleyVelocities(tierIdx)) {
         projectiles.push({ x: cx, y: PADDLE_Y - 6, vx, vy: -410,
           owner: playerKey, weapon: type, snowball: true, snowCentre: vx === 0 });
       }
