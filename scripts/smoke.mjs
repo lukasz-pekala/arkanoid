@@ -134,9 +134,13 @@ async function main() {
   await waitFor(`!!document.getElementById('startBtn') && ${visible('overlay')}`, 'menu overlay visible');
   step('language switch and holiday menu');
   const polish = await evalJs(`(() => {
-    const select = document.getElementById('languageSelect');
-    select.value = 'pl'; select.dispatchEvent(new Event('change'));
+    const flag = document.getElementById('languageFlag');
+    flag.click();
+    if (flag.getAttribute('aria-expanded') !== 'true') return false;
+    document.querySelector('#languageSelect [data-language="pl"]').click();
     return document.documentElement.lang === 'pl' &&
+      document.getElementById('languageCode').textContent === 'PL' &&
+      flag.getAttribute('aria-expanded') === 'false' &&
       document.getElementById('holidayBtn').textContent.includes('świąteczny') &&
       document.getElementById('settingsLanguage').value === 'pl';
   })()`);
@@ -152,7 +156,7 @@ async function main() {
   await waitFor(visible('pauseOverlay'), 'holiday pause');
   await evalJs("document.getElementById('quitToMenuBtn').click(); document.getElementById('confirmQuitBtn').click()");
   await waitFor(visible('overlay'), 'holiday return to menu');
-  await evalJs(`(() => { const s = document.getElementById('languageSelect'); s.value='en'; s.dispatchEvent(new Event('change')); })()`);
+  await evalJs(`document.querySelector('#languageSelect [data-language="en"]').click()`);
   step('soundscape preference persists');
   const soundscape = await evalJs(`(() => {
     const toggle = document.getElementById('soundscapeToggle');

@@ -1,7 +1,7 @@
 <div id="languageControl">
-  <button id="languageFlag" type="button" aria-label="Language" aria-expanded="false">🇬🇧</button>
-  <select id="languageSelect" aria-label="Language" class="hidden">
-    <option value="en">🇬🇧 English</option>
-    <option value="pl">🇵🇱 Polski</option>
-  </select>
+  <button id="languageFlag" type="button" aria-label="Language" aria-expanded="false" aria-controls="languageSelect"><span id="languageCode">EN</span><span class="languageChevron" aria-hidden="true">▾</span></button>
+  <div id="languageSelect" class="hidden" role="group" aria-label="Language">
+    <button type="button" data-language="en"><b>EN</b><span>English</span><i aria-hidden="true">✓</i></button>
+    <button type="button" data-language="pl"><b>PL</b><span>Polski</span><i aria-hidden="true">✓</i></button>
+  </div>
 </div>

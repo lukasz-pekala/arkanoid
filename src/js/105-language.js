@@ -77,9 +77,11 @@
   }
   function applyLanguage() {
     document.documentElement.lang = language;
-    document.getElementById('languageFlag').textContent = language === 'pl' ? '🇵🇱' : '🇬🇧';
+    document.getElementById('languageCode').textContent = language.toUpperCase();
     document.getElementById('settingsLanguage').value = language;
-    document.getElementById('languageSelect').value = language;
+    document.querySelectorAll('#languageSelect [data-language]').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.language === language));
+    });
     translateTree(document.body);
   }
   function setLanguage(next) {
