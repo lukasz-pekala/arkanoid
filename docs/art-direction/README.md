@@ -18,6 +18,6 @@ The sound palette uses Web Audio synthesis for impacts, interface feedback and p
 
 During play, the arpeggio enters in bar 3 and the detuned synth enters in bar 5, swelling over the next four bars. Automatic selection rotates every two sectors and uses Vector Run for the flight scene. Sound settings also offer a fixed track and a separate music and ambience toggle. Audio starts after browser interaction and follows the master volume and mute controls.
 
-Listen to the 24-second stereo previews of [Drydock Signal](../soundtrack/drydock.wav), [Ion Tides](../soundtrack/ion.wav), [Vector Run](../soundtrack/vector.wav) and [Umbra Relay](../soundtrack/umbra.wav). They use the same synthesizer voices as the game. Regenerate them with `node scripts/render-soundtrack.mjs`, using `SMOKE_BROWSER` to specify a Chrome or Chromium executable.
+Listen to the 24-second stereo previews of [Drydock Signal](../soundtrack/orbital-salvage-drydock-signal.wav), [Ion Tides](../soundtrack/orbital-salvage-ion-tides.wav), [Vector Run](../soundtrack/orbital-salvage-vector-run.wav) and [Umbra Relay](../soundtrack/orbital-salvage-umbra-relay.wav). They use the same synthesizer voices as the game. Regenerate them with `node scripts/render-soundtrack.mjs`, using `SMOKE_BROWSER` to specify a Chrome or Chromium executable.
 
 Run `node scripts/capture-art.mjs` to refresh the screenshots. Set `SMOKE_BROWSER` to a Chrome or Chromium executable if needed.

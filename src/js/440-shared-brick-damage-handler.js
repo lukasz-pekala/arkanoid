@@ -44,17 +44,19 @@
       spawnParticles(b.x + b.w / 2, b.y + b.h / 2, '#e8ecf5', { kind: 'spark', count: 5, life: 0.22, speedMin: 90, speedMax: 200 });
       b.glintFlash = METAL_GLINT_DURATION;
     } else {
-      sfx.brickHit();
+      if (b.hp > 0) sfx.brickHit();
       // A small spark on a hit that doesn't break the brick — previously a surviving normal
       // brick got a sound but zero VFX, which read as a dead thunk compared to every other
       // hit type. Skipped when this hit IS the kill (b.hp <= 0 below already gets its own,
       // bigger break burst).
       if (b.hp > 0) {
+        spawnHullRipple(b.x + b.w / 2, b.y + b.h / 2, BRICK_COLORS[Math.min(b.maxHp - 1, BRICK_COLORS.length - 1)], false);
         spawnParticles(b.x + b.w / 2, b.y + b.h / 2, BRICK_COLORS[Math.min(b.maxHp - 1, BRICK_COLORS.length - 1)], { kind: 'spark', count: 3, life: 0.16, speedMin: 70, speedMax: 150 });
       }
     }
     if (b.hp <= 0) {
       b.alive = false;
+      resetSalvageBeacon();
       score += registerBrickKill();
       cores += 1;
       runStats.bricksBroken += 1;
@@ -64,6 +66,7 @@
       const breakColor = b.type === 'gold' ? '#ffd76a'
         : b.type === 'metal' ? '#c7cede'
         : BRICK_COLORS[Math.min(b.maxHp - 1, BRICK_COLORS.length - 1)];
+      spawnHullRipple(b.x + b.w / 2, b.y + b.h / 2, breakColor, true);
       spawnParticles(b.x + b.w / 2, b.y + b.h / 2, breakColor);
       spawnScoreFlyers(b.x + b.w / 2, b.y + b.h / 2, breakColor);
       if (b.type === 'gold') {

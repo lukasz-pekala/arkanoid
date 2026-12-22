@@ -103,7 +103,7 @@
     let maxH = 0;
     settingsTabPanels.forEach(p => {
       settingsTabPanels.forEach(q => q.classList.toggle('hidden', q !== p));
-      maxH = Math.max(maxH, settingsPanel.scrollHeight);
+      maxH = Math.max(maxH, settingsPanel.offsetHeight);
     });
     settingsTabPanels.forEach(p => p.classList.toggle('hidden', p.dataset.tabPanel !== activeTabName));
     settingsPanel.style.minHeight = maxH + 'px';

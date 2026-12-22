@@ -1,17 +1,31 @@
-  // ---------- Onboarding #5: special-move meter explainer ----------
-  // The meter itself (#specialMeterWrap) only ever carried a "V" label plus a hover-only
-  // title/aria-label — fine for a screen reader, invisible to a sighted player who never
-  // hovers a fixed HUD element (especially on touch, where there's no hover at all). The very
-  // first time the meter actually reaches full in a given browser, fire a one-time toast (same
-  // "shown once, ever" pattern as the brick tips above) spelling out what pressing V does,
-  // right at the moment it becomes actionable.
-  const SPECIAL_TIP_KEY = 'galaxyBreakersSeenSpecialTip';
+  // Explain the burst when it first becomes available.
+  const SPECIAL_TIP_KEY = 'galaxyBreakersSeenBurstGuide';
   let memorySeenSpecialTip = null;
   function showSpecialMeterTipOnce() {
     let seen = false;
     try { seen = localStorage.getItem(SPECIAL_TIP_KEY) === '1'; } catch (e) { seen = !!memorySeenSpecialTip; }
-    if (seen) return;
+    if (seen) return false;
     try { localStorage.setItem(SPECIAL_TIP_KEY, '1'); } catch (e) { memorySeenSpecialTip = true; markStorageUnavailable(); }
-    showToast('Special meter full — press V to clear the whole board!', false);
+    showToast(isTouchDevice ? 'Salvage Burst ready — tap the charge panel to clear vulnerable bricks!' :
+      'Salvage Burst ready — press V or click the charge panel to clear vulnerable bricks!', false, null, 4200);
+    return true;
   }
+
+  const BANK_TIP_KEY = 'galaxyBreakersSeenBankGuide';
+  let memorySeenBankGuide = false;
+  function showBankGuideOnce() {
+    if (memorySeenBankGuide) return;
+    let seen = memorySeenBankGuide;
+    try { seen = localStorage.getItem(BANK_TIP_KEY) === '1'; } catch (e) { /* use memory */ }
+    if (seen) { memorySeenBankGuide = true; return; }
+    memorySeenBankGuide = true;
+    try { localStorage.setItem(BANK_TIP_KEY, '1'); } catch (e) { /* use memory */ }
+    showToast('Bank shot — return the ball off a side wall into a brick for +50 points and +4 burst charge.', false, null, 4500);
+  }
+  specialMeterWrapEl.addEventListener('click', () => {
+    if (state !== 'playing') return;
+    if (specialMeter >= SPECIAL_METER_MAX) triggerSpecialBurst();
+    else showToast('Break bricks and chain hits to charge. Bank shots add 4. Full charge clears vulnerable bricks.', false, null, 4000);
+    specialMeterWrapEl.blur();
+  });
 

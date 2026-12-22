@@ -35,6 +35,13 @@
     const total = baseScore + dodgeBonus + lifeBonus;
     lcBaseEl.textContent = '0';
     animateCount(lcBaseEl, 0, comboInfo.base, 900);
+    const accounted = comboInfo.base + comboInfo.bank +
+      Object.values(comboInfo.tiers).reduce((sum, tier) => sum + tier.points, 0);
+    const otherPoints = Math.max(0, baseScore - accounted);
+    document.getElementById('lcOtherRow').classList.toggle('hidden', !otherPoints);
+    if (otherPoints) animateCount(document.getElementById('lcOther'), 0, otherPoints, 900);
+    document.getElementById('lcBankRow').classList.toggle('hidden', !comboInfo.bank);
+    if (comboInfo.bank) animateCount(document.getElementById('lcBank'), 0, comboInfo.bank, 900);
 
     // Combo tiers: 3x and 4x are exact hit counts; 5 is "5x or higher" since combo can climb
     // past that (the per-kill score multiplier itself caps at combo 10, i.e. 2.5x — see
@@ -88,30 +95,7 @@
       seenIntro = true;
       saveSettings();
     }
-    maybeShowRotateHint();
     if (pendingContinue) pendingContinue();
-  }
-  // Mobile fullscreen/landscape nudge: shown at most once ever (persisted like seenCoopSetup
-  // above), only for touch devices, and only if the player is actually in portrait right now —
-  // someone who already rotated (or is on a tablet that opened landscape) has nothing to act on,
-  // so nagging them would just be noise. Tapping it reuses the real fullscreen button's own
-  // click handler, which already best-effort locks the orientation once fullscreen succeeds.
-  function maybeShowRotateHint() {
-    if (!isTouchDevice || seenRotateHint) return;
-    if (window.matchMedia && window.matchMedia('(orientation: landscape)').matches) return;
-    seenRotateHint = true;
-    saveSettings();
-    rotateHintBannerEl.classList.remove('hidden');
-    requestAnimationFrame(() => rotateHintBannerEl.classList.add('show'));
-    let dismissed = false;
-    const dismiss = () => {
-      if (dismissed) return;
-      dismissed = true;
-      rotateHintBannerEl.classList.remove('show');
-      setTimeout(() => rotateHintBannerEl.classList.add('hidden'), 300);
-    };
-    rotateHintBannerEl.addEventListener('click', () => { dismiss(); fullscreenBtn.click(); }, { once: true });
-    setTimeout(dismiss, 6000);
   }
   startBtn.addEventListener('click', () => {
     if (gameMode === 'coop' && !isTouchDevice && !seenCoopSetup) {
@@ -138,4 +122,3 @@
     menuButtonsEl.classList.remove('hidden');
     proceedFromMenu();
   });
-

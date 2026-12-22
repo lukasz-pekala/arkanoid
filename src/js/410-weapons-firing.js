@@ -52,6 +52,7 @@
     const spd = ball.speed * FIELD_RELEASE_BOOST;
     ball.vx = Math.sin(angle) * spd;
     ball.vy = -Math.cos(angle) * spd;
+    armBankReturn(ball);
     ball.held = null;
     ball.holdTimer = 0;
     spawnParticles(ball.x, ball.y, p.color);

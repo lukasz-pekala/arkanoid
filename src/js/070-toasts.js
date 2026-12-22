@@ -1,5 +1,5 @@
   // ---------- Toasts (pickup notifications + achievements) ----------
-  function showToast(text, isAchievement, badge) {
+  function showToast(text, isAchievement, badge, duration) {
     const el = document.createElement('div');
     el.className = 'toast' + (isAchievement ? ' achievement' : '');
     el.textContent = (isAchievement ? (badge || '🏆') + ' ' : '') + text;
@@ -8,6 +8,6 @@
     setTimeout(() => {
       el.classList.remove('show');
       setTimeout(() => el.remove(), 300);
-    }, isAchievement ? 2600 : 1400);
+    }, duration ?? (isAchievement ? 2600 : 1400));
   }
 

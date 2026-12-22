@@ -22,9 +22,14 @@
     for (const eb of extraBalls) {
       stepBallThroughBricks(eb, eb.vx * dt * spdMult, eb.vy * dt * spdMult, br);
       pushBallTrail(eb.x, eb.y);
-      if (eb.x - br < 0) { eb.x = br; eb.vx *= -1; spawnParticles(eb.x, eb.y, '#ffffff', { kind: 'spark', count: 3, life: 0.14, speedMin: 60, speedMax: 140 }); }
-      if (eb.x + br > W) { eb.x = W - br; eb.vx *= -1; spawnParticles(eb.x, eb.y, '#ffffff', { kind: 'spark', count: 3, life: 0.14, speedMin: 60, speedMax: 140 }); }
-      if (eb.y - br < 0) { eb.y = br; eb.vy *= -1; spawnParticles(eb.x, eb.y, '#ffffff', { kind: 'spark', count: 3, life: 0.14, speedMin: 60, speedMax: 140 }); }
+      if (eb.x - br < 0) { eb.x = br; eb.vx *= -1; markBankWall(eb, -1); spawnParticles(eb.x, eb.y, '#ffffff', { kind: 'spark', count: 3, life: 0.14, speedMin: 60, speedMax: 140 }); }
+      if (eb.x + br > W) { eb.x = W - br; eb.vx *= -1; markBankWall(eb, 1); spawnParticles(eb.x, eb.y, '#ffffff', { kind: 'spark', count: 3, life: 0.14, speedMin: 60, speedMax: 140 }); }
+      if (eb.y - br < 0) {
+        eb.y = br;
+        const v = rallyCeilingVelocity(eb.vx, eb.vy, eb.x, W);
+        eb.vx = v.vx; eb.vy = v.vy;
+        spawnParticles(eb.x, eb.y, '#ffffff', { kind: 'spark', count: 3, life: 0.14, speedMin: 60, speedMax: 140 });
+      }
       for (const key of ACTIVE_KEYS) {
         const p = paddles[key];
         if (eb.vy > 0 && eb.y + br >= PADDLE_Y && eb.y + br <= PADDLE_Y + PADDLE_H + 10 &&
@@ -34,6 +39,7 @@
           const spd = Math.hypot(eb.vx, eb.vy);
           eb.vx = Math.sin(angle) * spd;
           eb.vy = -Math.cos(angle) * spd;
+          armBankReturn(eb);
           eb.y = PADDLE_Y - br - 1;
         }
       }
@@ -41,6 +47,7 @@
       if (barrierTimeLeft > 0 && eb.vy > 0 && eb.y + br >= BARRIER_Y) {
         eb.y = BARRIER_Y - br;
         eb.vy *= -1;
+        eb.bankArmed = false; eb.bankSide = 0;
         spawnParticles(eb.x, BARRIER_Y, CAPSULE_INFO.netbarrier.color);
       }
       if (ballStatus.explosiveCharges > 0) spawnFlameTrail(eb.x, eb.y);

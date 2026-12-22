@@ -94,7 +94,8 @@ try {
     })()`;
     const result = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
-    fs.writeFileSync(path.join(out, track.id + '.wav'), Buffer.from(result.result.value, 'base64'));
+    const filename = 'orbital-salvage-' + track.title.toLowerCase().replace(/\s+/g, '-') + '.wav';
+    fs.writeFileSync(path.join(out, filename), Buffer.from(result.result.value, 'base64'));
     console.log('Rendered ' + track.title);
   }
 } finally {

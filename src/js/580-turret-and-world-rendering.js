@@ -421,6 +421,10 @@
     drawStatusBadgeRow(ballStatuses, W / 2, PADDLE_Y - 54);
 
     const br = ballRadius();
+    if (state === 'playing' && ball.launched) {
+      drawLandingGuide(ball, br);
+      for (const eb of extraBalls.slice(0, 3)) drawLandingGuide(eb, br);
+    }
 
     // A fading streak behind the ball(s) while a fast/slow status is active — red-hot for
     // Hyper Ball, cool blue for Slow Ball — drawn before the ball itself so the ball sits on
@@ -439,6 +443,18 @@
     }
 
     // Ball (with tether line if held by the force field)
+    if (state === 'playing' && ball.launched && !reduceMotion &&
+        ballStatus.fast <= 0 && ballStatus.slow <= 0) {
+      for (const b of [ball, ...extraBalls.slice(0, 4)]) {
+        const speed = Math.hypot(b.vx, b.vy);
+        if (b.held || speed < 1) continue;
+        const tx = b.x - b.vx / speed * 20, ty = b.y - b.vy / speed * 20;
+        const tail = ctx.createLinearGradient(tx, ty, b.x, b.y);
+        tail.addColorStop(0, 'rgba(125,223,204,0)'); tail.addColorStop(1, 'rgba(125,223,204,.65)');
+        ctx.save(); ctx.strokeStyle = tail; ctx.lineWidth = br * 0.65; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore();
+      }
+    }
     if (ball.held) {
       const p = paddles[ball.held];
       ctx.save();
@@ -480,10 +496,16 @@
     }
 
     if (state === 'playing' && !ball.launched) {
+      const aim = rallyLaunchVelocity(centerBallX(), W, 1);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(136,230,211,.7)'; ctx.lineWidth = 2; ctx.setLineDash([4, 5]);
+      ctx.beginPath(); ctx.moveTo(ball.x + aim.vx * 12, ball.y + aim.vy * 12);
+      ctx.lineTo(ball.x + aim.vx * 65, ball.y + aim.vy * 65); ctx.stroke();
+      ctx.restore();
       ctx.fillStyle = 'rgba(255,255,255,0.7)';
       ctx.font = scaledCanvasFont(14, '');
       ctx.textAlign = 'center';
-      ctx.fillText(isTouchDevice ? 'Tap FIRE to launch' : 'Click or press SPACE to launch', W / 2, PADDLE_Y - 30);
+      ctx.fillText(isTouchDevice ? 'Move to aim · FIRE to launch' : 'Move to aim · SPACE to launch', W / 2, PADDLE_Y - 30);
     }
 
     // Weapon impact flashes — a quick bright ring where a Cannon/Field shot connects

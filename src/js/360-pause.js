@@ -8,6 +8,7 @@
     if (state === 'paused' && !wasCounting) return; // already paused — guards against blur + visibilitychange both firing
     if (!wasCounting) pausedFromState = state;
     state = 'paused';
+    updateHud();
     // Drop held-key state: a keyup that lands while paused/blurred may never reach us, which
     // would leave the paddle/ship sliding after resume.
     for (const k in keys) keys[k] = false;
@@ -59,6 +60,8 @@
         resumeCountdownEl.classList.add('hidden');
         for (const k in keys) keys[k] = false; // drop anything pressed during the countdown
         state = pausedFromState;
+        if (document.activeElement === onscreenPauseBtn) onscreenPauseBtn.blur();
+        updateHud();
         return;
       }
       resumeCountdownEl.textContent = String(n);
@@ -123,6 +126,7 @@
     }
     stopAllRocketFlightSfx();
     state = 'menu';
+    updateHud();
     stageTimerEl.classList.add('hidden');
     shopOverlay.classList.add('hidden');
     leaderboardOverlay.classList.add('hidden');

@@ -60,6 +60,7 @@
 
     const meterBeforeChain = specialMeter; // see ZAP_CHAIN_METER_CAP above
     let frozenShattered = 0;
+    resetSalvageBeacon();
     for (const ob of zapped) {
       ob.alive = false;
       score += registerBrickKill();

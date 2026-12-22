@@ -40,7 +40,11 @@ try {
   session = (await send('Target.attachToTarget', { targetId: target.targetId, flatten: true })).sessionId;
   await send('Page.enable');
   await send('Runtime.enable');
-  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  const touch = process.argv.includes('--touch');
+  if (touch) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: touch ? 390 : 1440, height: touch ? 844 : 900, deviceScaleFactor: 1, mobile: touch
+  });
   await send('Page.navigate', { url: pathToFileURL(path.join(root, 'dist', 'index.html')).href });
   const evaluate = async expression => (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value;
   let ready = false;
@@ -54,13 +58,13 @@ try {
     const image = await send('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(image.data, 'base64'));
   };
-  await capture('menu');
+  if (!touch && !process.argv.includes('--gameplay-only')) await capture('menu');
   await evaluate("document.getElementById('startBtn').click()");
   await sleep(2300);
   await evaluate("window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))");
-  await sleep(500);
-  await capture('gameplay');
-  console.log('Captured menu and gameplay in docs/art-direction/');
+  await sleep(1450);
+  await capture(touch ? 'gameplay-touch' : 'gameplay');
+  console.log('Captured ' + (process.argv.includes('--gameplay-only') ? 'gameplay' : 'menu and gameplay') + ' in docs/art-direction/');
 } finally {
   ws?.close();
   child.kill();

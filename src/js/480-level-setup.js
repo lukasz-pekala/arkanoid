@@ -4,7 +4,7 @@
   function freshLevelStats(startScore) {
     return {
       impedimentsSpawned: 0, impedimentsCaught: 0, startScore: startScore || 0, startTime: 0,
-      basePoints: 0, comboTiers: { 3: { count: 0, points: 0 }, 4: { count: 0, points: 0 }, 5: { count: 0, points: 0 } },
+      basePoints: 0, bankPoints: 0, comboTiers: { 3: { count: 0, points: 0 }, 4: { count: 0, points: 0 }, 5: { count: 0, points: 0 } },
       lifeLostThisLevel: false
     };
   }
@@ -19,6 +19,9 @@
     'Warlord', 'The Bulwark', 'Ironclad', 'The Juggernaut', 'Steel Baron'
   ];
   function buildLevel(n) {
+    bankEffects.length = 0;
+    hullRipples.length = 0;
+    resetSalvageBeacon();
     sceneMode = 'breakout';
     bricks = [];
     levelTime = 0;
@@ -140,6 +143,8 @@
   }
 
   function resetBall() {
+    ball.bankArmed = false;
+    ball.bankSide = 0;
     ball.launched = false;
     ball.held = null;
     ball.holdTimer = 0;
@@ -282,14 +287,18 @@
     specialMeterBarEl.style.width = (specialMeter / SPECIAL_METER_MAX * 100) + '%';
     const specialReady = specialMeter >= SPECIAL_METER_MAX;
     specialMeterWrapEl.classList.toggle('ready', specialReady);
-    // The label used to just say "V" the whole time, whether or not the meter was actually
-    // full — a bare letter that never told you what it does or when it's usable, even less
-    // self-explanatory than intended since "V" alone doesn't read as a key prompt without
-    // context. "SPECIAL" at least names what's filling; swap to an explicit "PRESS V!"
-    // call-to-action right when it becomes actionable, and fire a one-time explainer toast the
-    // first time that ever happens so the effect itself (clears the board) isn't a mystery.
-    specialMeterLabelEl.textContent = specialReady ? 'PRESS V!' : 'SPECIAL';
-    if (specialReady && !specialMeterWasReady) showSpecialMeterTipOnce();
+    const percent = Math.floor(specialMeter / SPECIAL_METER_MAX * 100);
+    specialMeterLabelEl.textContent = specialReady ? 'SALVAGE BURST READY' : 'SALVAGE BURST · ' + percent + '%';
+    document.getElementById('specialMeterHelp').textContent = specialReady
+      ? (isTouchDevice ? 'Tap to activate' : 'Press V or click to activate')
+      : 'Break bricks to charge · Combos boost charge';
+    document.getElementById('specialMeterEffect').textContent = specialReady
+      ? 'Clears vulnerable bricks; walls, metal and bosses resist'
+      : 'Bank: paddle → side wall → brick · +50 pts / +4 charge';
+    specialMeterWrapEl.title = 'Break bricks and build combos to charge. Bank shots add 4. A full burst clears vulnerable bricks; walls, metal and bosses resist.';
+    if (specialReady && !specialMeterWasReady && !showSpecialMeterTipOnce()) {
+      announceSR('Salvage Burst ready. Press V or activate the burst panel to clear vulnerable bricks.');
+    }
     specialMeterWasReady = specialReady;
     // Every 10,000 points, a short ascending chime — checked here since this runs after
     // essentially every score change, rather than threading a hook through each += site.

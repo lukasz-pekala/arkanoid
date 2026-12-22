@@ -2,6 +2,10 @@
   let lastTime = performance.now();
   function update(dt) {
     updateSoundscape();
+    for (const effect of bankEffects) effect.life -= dt;
+    for (let i = bankEffects.length - 1; i >= 0; i--) if (bankEffects[i].life <= 0) bankEffects.splice(i, 1);
+    for (const ripple of hullRipples) ripple.life -= dt;
+    for (let i = hullRipples.length - 1; i >= 0; i--) if (hullRipples[i].life <= 0) hullRipples.splice(i, 1);
     pollGamepadFire(); // Desktop#2 — checked every frame regardless of state, same as it's a no-op when nothing's connected
     if (state === 'playing') updateBreakout(dt);
     else if (state === 'spaceship') updateSpaceship(dt);
@@ -82,7 +86,8 @@
         const pct = Math.max(0, Math.min(100, ((paddles.red.x + paddles.red.width / 2) / W) * 100));
         paddleSliderThumbEl.style.left = pct + '%';
       }
-    } else if (onscreenPauseBtn) {
+    }
+    if (onscreenPauseBtn) {
       onscreenPauseBtn.classList.toggle('hidden', !(state === 'playing' || state === 'spaceship'));
     }
   }
@@ -223,6 +228,7 @@
 
   function updateBreakout(dt) {
     if (state !== 'playing') return;
+    updateSalvageBeacon(dt);
 
     // Recompute effective widths first so movement/clamp/collision all use fresh values
     for (const key of ACTIVE_KEYS) paddles[key].width = computePaddleWidth(key);
@@ -438,9 +444,14 @@
       pushBallTrail(ball.x, ball.y);
 
       // Walls
-      if (ball.x - br < 0) { ball.x = br; ball.vx *= -1; spawnParticles(ball.x, ball.y, '#ffffff', { kind: 'spark', count: 3, life: 0.14, speedMin: 60, speedMax: 140 }); }
-      if (ball.x + br > W) { ball.x = W - br; ball.vx *= -1; spawnParticles(ball.x, ball.y, '#ffffff', { kind: 'spark', count: 3, life: 0.14, speedMin: 60, speedMax: 140 }); }
-      if (ball.y - br < 0) { ball.y = br; ball.vy *= -1; spawnParticles(ball.x, ball.y, '#ffffff', { kind: 'spark', count: 3, life: 0.14, speedMin: 60, speedMax: 140 }); }
+      if (ball.x - br < 0) { ball.x = br; ball.vx *= -1; markBankWall(ball, -1); spawnParticles(ball.x, ball.y, '#ffffff', { kind: 'spark', count: 3, life: 0.14, speedMin: 60, speedMax: 140 }); }
+      if (ball.x + br > W) { ball.x = W - br; ball.vx *= -1; markBankWall(ball, 1); spawnParticles(ball.x, ball.y, '#ffffff', { kind: 'spark', count: 3, life: 0.14, speedMin: 60, speedMax: 140 }); }
+      if (ball.y - br < 0) {
+        ball.y = br;
+        const v = rallyCeilingVelocity(ball.vx, ball.vy, ball.x, W);
+        ball.vx = v.vx; ball.vy = v.vy;
+        spawnParticles(ball.x, ball.y, '#ffffff', { kind: 'spark', count: 3, life: 0.14, speedMin: 60, speedMax: 140 });
+      }
 
       // Paddles (either can hit it, anywhere along bottom)
       for (const key of ACTIVE_KEYS) {
@@ -461,6 +472,7 @@
             const spd = Math.hypot(ball.vx, ball.vy);
             ball.vx = Math.sin(angle) * spd;
             ball.vy = -Math.cos(angle) * spd;
+            armBankReturn(ball);
             ball.y = PADDLE_Y - br - 1;
             spawnParticles(ball.x, ball.y, p.color);
             sfx.paddleHit(combo);
@@ -488,6 +500,7 @@
       if (barrierTimeLeft > 0 && ball.vy > 0 && ball.y + br >= BARRIER_Y) {
         ball.y = BARRIER_Y - br;
         ball.vy *= -1;
+        ball.bankArmed = false; ball.bankSide = 0;
         spawnParticles(ball.x, BARRIER_Y, CAPSULE_INFO.netbarrier.color);
         sfx.paddleHit();
       } else if (ball.y - br > H) {
@@ -504,6 +517,7 @@
           sfx.brickHit();
           const promoted = extraBalls.shift();
           ball.x = promoted.x; ball.y = promoted.y; ball.vx = promoted.vx; ball.vy = promoted.vy;
+          ball.bankArmed = promoted.bankArmed || false; ball.bankSide = promoted.bankSide || 0;
           ball.launched = true; ball.held = null; ball.holdTimer = 0; ball.holdOffset = 0;
         } else {
           lives -= 1;
@@ -579,7 +593,7 @@
           : recordLevelClear(clearedLevel, elapsedSec, totalGained);
         updateHud();
         refreshLevelSelectButton();
-        const comboInfo = { base: levelStats.basePoints, tiers: levelStats.comboTiers };
+        const comboInfo = { base: levelStats.basePoints, bank: levelStats.bankPoints, tiers: levelStats.comboTiers };
 
         if (clearedLevel % LEVELS_PER_CYCLE === 0) {
           showLevelClear(elapsedSec, baseScoreGained, comboInfo, dodgeBonus, dodgeLabel, lifeBonus, best, 'Scramble Ships', () => {

@@ -156,7 +156,6 @@
   const collectionCloseBtn = document.getElementById('collectionCloseBtn');
   const modeDiffBadgeEl = document.getElementById('modeDiffBadge');
   const firstRunHintEl = document.getElementById('firstRunHint');
-  const rotateHintBannerEl = document.getElementById('rotateHintBanner');
   const storageWarningEl = document.getElementById('storageWarning');
   const menuStatsEl = document.getElementById('menuStats');
   const menuStatsTextEl = document.getElementById('menuStatsText');
@@ -218,4 +217,3 @@
   const lsdBestsEl = document.getElementById('lsdBests');
   const lsdLaunchBtn = document.getElementById('lsdLaunchBtn');
   const lsdLockedEl = document.getElementById('lsdLocked');
-

@@ -50,5 +50,10 @@
     } else if (kind === 'pickup') {
       resonantCue(kind, [0, 3, 7].map((n, i) => ({ freq: 440 * Math.pow(2, n / 12),
         delay: i * 0.045, dur: 0.17, vol: 0.07, type: 'triangle' })));
+    } else if (kind === 'bankWall') {
+      resonantCue(kind, [{ freq: 330, end: 440, dur: 0.09, vol: 0.06 }]);
+    } else if (kind === 'bankReturn') {
+      resonantCue(kind, [0, 7, 12].map((n, i) => ({ freq: 440 * Math.pow(2, n / 12),
+        delay: i * 0.035, dur: 0.18, vol: 0.065, type: 'triangle' })));
     }
   }

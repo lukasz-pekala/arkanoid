@@ -163,6 +163,11 @@
     // Pitched by the broken brick's HP-tier index (0=red/lowest .. 4=blue/highest), so a
     // level's brick-break chatter has some melodic variety instead of one flat note.
     brickBreak: (tier) => impactCue('break', tier),
+    bankWall: () => impactCue('bankWall'),
+    bankReturn: () => impactCue('bankReturn'),
+    salvageBeacon: () => resonantCue('salvageBeacon', [
+      { freq: 620, dur: 0.23, vol: 0.045 }, { freq: 830, delay: 0.16, dur: 0.3, vol: 0.035 }
+    ]),
     fire: () => beep(180, 0.05, 'sawtooth', 0.10),
     // A heavier, lower "whump" for the Rocket Launcher — distinct from the cannon's quick
     // sawtooth blip, reads as launching something with actual mass behind it. Layered with a

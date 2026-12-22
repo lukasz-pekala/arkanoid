@@ -11,6 +11,40 @@ const economy = require('../src/pure/economy.js');
 const ach = require('../src/pure/achievements.js');
 const streak = require('../src/pure/streak.js');
 const soundtrack = require('../src/pure/soundtrack.js');
+const rally = require('../src/pure/rally.js');
+
+test('rally guides reflect at side walls and launch aims toward the center', () => {
+  assert.equal(rally.rallyLandingX(50, 20, 0, 10, 100, 5, 100), 50);
+  assert.equal(rally.rallyLandingX(80, 20, 10, 10, 100, 5, 100), 35);
+  assert.equal(rally.rallyLandingX(20, 20, -10, 10, 100, 5, 100), 65);
+  assert.equal(rally.rallyLandingX(50, 20, 0, -10, 100, 5, 100), null);
+  assert.equal(rally.rallyLandingX(50, 20, 0, 10, 100, 5, 10), null);
+  const left = rally.rallyLaunchVelocity(10, 100, 400);
+  const right = rally.rallyLaunchVelocity(90, 100, 400);
+  assert.ok(left.vx > 0 && right.vx < 0 && left.vy < 0);
+  assert.ok(Math.abs(left.vx + right.vx) < 1e-9);
+  const ceiling = rally.rallyCeilingVelocity(0, -400, 20, 100);
+  assert.ok(ceiling.vx > 0 && ceiling.vy > 0);
+  assert.ok(Math.abs(Math.hypot(ceiling.vx, ceiling.vy) - 400) < 1e-9);
+});
+
+test('bank rewards require a side wall and are paid only once per return', () => {
+  const fs = require('node:fs'), vm = require('node:vm');
+  const code = fs.readFileSync(path.join(__dirname, '../src/js/445-bank-rally.js'), 'utf8');
+  const context = { score: 0, specialMeter: 98, SPECIAL_METER_MAX: 100, levelStats: { bankPoints: 0 }, showBankGuideOnce() {},
+    sfx: { bankWall() {}, bankReturn() {} } };
+  const api = vm.runInNewContext(code + '\n;({armBankReturn, markBankWall, claimBankReturn})', context);
+  const ball = { x: 5, y: 30 }, brick = { type: 'normal', x: 20, y: 30, w: 50, h: 20 };
+  api.armBankReturn(ball);
+  api.claimBankReturn(ball, brick);
+  assert.equal(context.score, 0);
+  api.armBankReturn(ball); api.markBankWall(ball, -1);
+  api.claimBankReturn(ball, { ...brick, type: 'wall' });
+  api.claimBankReturn(ball, brick); api.claimBankReturn(ball, brick);
+  assert.equal(context.score, 50);
+  assert.equal(context.levelStats.bankPoints, 50);
+  assert.equal(context.specialMeter, 100);
+});
 
 test('orbital tracks share a motif and develop in stages', () => {
   const { ORBITAL_TRACKS, ORBITAL_MOTIF, orbitalScoreEvents } = soundtrack;

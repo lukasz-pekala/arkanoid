@@ -18,11 +18,13 @@
   <div id="stageTimer" class="hidden"></div>
   <div id="comboPopup"></div>
   <div id="comboTimerBarWrap"><div id="comboTimerBar"></div></div>
-  <div id="specialMeterWrap" class="hidden" title="Special meter — fills from combo kills, press V when full" role="status" aria-label="Special meter — fills from combo kills, press V when full">
-    <div id="specialMeterBar"></div>
-    <span id="specialMeterLabel">SPECIAL</span>
-  </div>
   <canvas id="game" width="900" height="620"></canvas>
+  <button id="specialMeterWrap" class="hidden" type="button" aria-describedby="specialMeterHelp">
+    <span id="specialMeterLabel">SALVAGE BURST · 0%</span>
+    <span id="specialMeterHelp">Break bricks to charge · Full burst clears targets</span>
+    <span id="specialMeterEffect">Bank: paddle → side wall → brick · +50 pts / +4 charge</span>
+    <span id="specialMeterBar" aria-hidden="true"></span>
+  </button>
   <div id="weaponStrip" class="hidden"></div>
-  <div id="touchHint" class="hidden">Drag to steer — tap FIRE</div>
+  <div id="touchHint" class="hidden">Drag slider to steer · FIRE to launch</div>
 </div>

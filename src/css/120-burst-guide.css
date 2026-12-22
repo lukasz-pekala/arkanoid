@@ -1,0 +1,22 @@
+  #specialMeterWrap {
+    position: relative; inset: auto; transform: none;
+    display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+    gap: 3px; width: min(340px, 94vw); height: auto; min-height: 66px;
+    margin: 8px 0 0; padding: 8px 13px 10px; box-sizing: border-box;
+    border: 1px solid #42616a; border-radius: 8px; overflow: hidden;
+    background: #102331; color: #e0eee9; text-align: left; cursor: pointer;
+    font: 500 12px/1.2 'Segoe UI', system-ui, sans-serif;
+  }
+  #specialMeterWrap #specialMeterLabel {
+    position: static; transform: none; font-size: 13px; font-weight: 750;
+    letter-spacing: .06em; color: #a4ead6; text-shadow: none;
+  }
+  #specialMeterHelp, #specialMeterEffect { display: block; color: #c1d4d4; }
+  #specialMeterEffect { color: #a9bdc2; font-size: 11px; }
+  #specialMeterWrap #specialMeterBar {
+    position: absolute; bottom: 0; left: 0; height: 4px; width: 0%;
+    background: #79dfc9; border-radius: 0;
+  }
+  #specialMeterWrap.ready { border-color: #ffb677; background: #28332e; }
+  #specialMeterWrap.ready #specialMeterLabel { color: #ffd499; }
+  #specialMeterWrap.ready #specialMeterBar { background: #ffb677; }

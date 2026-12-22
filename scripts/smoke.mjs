@@ -164,6 +164,19 @@ async function main() {
   }
   await waitFor(hidden('overlay'), 'menu overlay hidden after start');
   await sleep(400);
+  const burstGuide = await evalJs(`(() => {
+    const panel = document.getElementById('specialMeterWrap');
+    const guide = document.getElementById('specialMeterHelp').textContent;
+    const effect = document.getElementById('specialMeterEffect').textContent;
+    panel.click();
+      return !panel.classList.contains('hidden') && guide.includes('charge') &&
+        effect.includes('side wall') && effect.includes('+50 pts / +4 charge') &&
+      document.getElementById('toastContainer').textContent.includes('Bank shots add 4');
+  })()`);
+  if (!burstGuide) throw new Error('burst panel did not explain charge and effect');
+  step('launch ball');
+  await evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))");
+  await sleep(400);
   step('screen-reader sector announcement');
   await waitFor(`(() => {
     const el = document.querySelector('div[role="status"][style*="clip"]');
@@ -173,10 +186,12 @@ async function main() {
   await waitFor(hidden('pauseOverlay'), 'pause overlay not already visible before Esc');
   await pressEscape();
   await waitFor(visible('pauseOverlay'), 'pause overlay visible after Esc');
+  await waitFor(hidden('specialMeterWrap'), 'burst panel hidden while paused');
   step('resume (countdown)');
   await evalJs(`document.getElementById('resumeBtn').click()`);
   await waitFor(hidden('pauseOverlay'), 'pause overlay hidden after resume');
   await waitFor(hidden('resumeCountdown'), 'resume countdown finished', 8000);
+  await waitFor(visible('specialMeterWrap'), 'burst panel restored after resume');
   step('restart level (pause → restart → confirm)');
   await pressEscape();
   await waitFor(visible('pauseOverlay'), 'pause overlay visible for restart');

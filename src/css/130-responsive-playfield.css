@@ -1,0 +1,80 @@
+  :root { --hud-height: 64px; }
+  #overlay { justify-content: safe center; }
+  #overlay > * { flex-shrink: 0; }
+  :is(#settingsPanel, #helpPanel, #howToPlayPanel, #brickLegendPanel, #capsuleLegendPanel,
+      #collectionPanel, #pausePanel, #shopPanel, #levelSelectPanel, #leaderboardPanel) {
+    box-sizing: border-box; max-width: calc((100vw - 16px) / var(--panel-zoom, 1));
+    max-height: calc((100dvh - 16px) / var(--panel-zoom, 1)); overflow-y: auto;
+  }
+  body.textLarge { --panel-zoom: 1.15; }
+  body.textLarger { --panel-zoom: 1.3; }
+  @media (max-width: 640px), (max-height: 500px) {
+    body:has(#overlay:not(.hidden)) #overlay { top: 50px; }
+    body:has(#overlay:not(.hidden)) #hud { visibility: hidden; }
+    body:has(#overlay:not(.hidden)) :is(#muteBtn, #settingsBtn, #fullscreenBtn) {
+      top: 5px; bottom: auto; left: auto; transform: none; width: 40px; height: 40px;
+    }
+    body:has(#overlay:not(.hidden)) #muteBtn { right: 5px; }
+    body:has(#overlay:not(.hidden)) #settingsBtn { right: 50px; }
+    body:has(#overlay:not(.hidden)) #fullscreenBtn { right: 95px; }
+  }
+  #wrap:has(#specialMeterWrap:not(.hidden)) {
+    box-sizing: border-box;
+    height: 100vh; height: 100dvh;
+    padding: calc(var(--hud-height) + 10px) 0 8px;
+    justify-content: center; gap: 6px;
+  }
+  #wrap:has(#specialMeterWrap:not(.hidden)) #specialMeterWrap {
+    position: relative; inset: auto; transform: none; order: -1;
+    width: min(340px, 94vw); height: auto; min-height: 66px; margin: 0;
+  }
+  #wrap:has(#specialMeterWrap:not(.hidden)) #game {
+    box-sizing: border-box; flex: none; aspect-ratio: 900 / 620;
+    width: min(96vw, 1400px, calc((100dvh - var(--hud-height) - 128px) * 1.4516));
+    height: auto; max-width: none; max-height: none;
+  }
+  #wrap:has(#specialMeterWrap:not(.hidden)) #weaponStrip { order: 1; margin: 0; }
+  body.stretchCanvas #wrap:has(#specialMeterWrap:not(.hidden)) #game {
+    width: min(96vw, 1400px);
+    height: calc(100dvh - var(--hud-height) - 128px);
+  }
+  body.touchPlayDevice #wrap:has(#specialMeterWrap:not(.hidden)) {
+    padding: calc(var(--hud-height) + 10px) 0 175px;
+  }
+  body.touchPlayDevice #wrap:has(#specialMeterWrap:not(.hidden)) #game {
+    width: min(96vw, 1400px, calc((100dvh - var(--hud-height) - 295px) * 1.4516));
+    height: auto; max-height: none;
+  }
+  body.touchPlayDevice #wrap:has(#specialMeterWrap:not(.hidden)) #touchHint {
+    display: block; bottom: 165px; font-size: 11px; line-height: 14px; white-space: nowrap;
+  }
+  body.touchPlayDevice #onscreenPauseBtn { top: 4px; left: 4px; width: 42px; height: 42px; }
+  body.touchPlayDevice #hud > div { box-sizing: border-box; padding-left: 46px; }
+  @media (orientation: landscape) and (max-height: 500px) {
+    body.touchPlayDevice #wrap:has(#specialMeterWrap:not(.hidden)) #touchHint { display: none; }
+    body.touchPlayDevice #wrap:has(#specialMeterWrap:not(.hidden)) {
+      padding: calc(var(--hud-height) + 8px) 0 70px;
+    }
+    body.touchPlayDevice #wrap:has(#specialMeterWrap:not(.hidden)) #specialMeterWrap {
+      position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+      width: min(26vw, 220px); min-height: 0; padding: 7px 9px 10px;
+    }
+    body.touchPlayDevice #wrap:has(#specialMeterWrap:not(.hidden)) #game {
+      width: min(96vw, calc((100dvh - var(--hud-height) - 114px) * 1.4516), calc(100vw - 2 * min(28vw, 228px)));
+    }
+  }
+  @media (orientation: landscape) and (min-width: 520px) and (max-height: 500px) {
+    body.touchPlayDevice #wrap:has(#specialMeterWrap:not(.hidden)) {
+      padding: calc(var(--hud-height) + 8px) 0 4px;
+    }
+    body.touchPlayDevice #wrap:has(#specialMeterWrap:not(.hidden)) #specialMeterWrap {
+      top: calc(var(--hud-height) + 12px); transform: none;
+      width: min(21vw, 180px); padding: 7px 9px 10px;
+    }
+    body.touchPlayDevice #wrap:has(#specialMeterWrap:not(.hidden)) #game {
+      width: min(calc((100dvh - var(--hud-height) - 46px) * 1.4516), calc(100vw - 2 * min(23vw, 200px)));
+    }
+    body.touchPlayDevice:has(#specialMeterWrap:not(.hidden)) #paddleSlider {
+      left: auto; right: 8px; bottom: 82px; transform: none; width: min(20vw, 180px);
+    }
+  }

@@ -1,5 +1,6 @@
   // ---------- Touch controls (mobile) ----------
   const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  document.body.classList.toggle('touchPlayDevice', isTouchDevice);
   const touchControlsEl = document.getElementById('touchControls');
   const touchHintEl = document.getElementById('touchHint');
   const fireRedBtn = document.getElementById('fireRedBtn');
@@ -176,9 +177,11 @@
   function launchBall() {
     if (state === 'playing' && !ball.launched) {
       ball.launched = true;
-      const angle = -Math.PI / 2 + (Math.random() * 0.6 - 0.3);
-      ball.vx = Math.cos(angle) * ball.speed;
-      ball.vy = Math.sin(angle) * ball.speed;
+      const launch = rallyLaunchVelocity(centerBallX(), W, ball.speed);
+      ball.vx = launch.vx;
+      ball.vy = launch.vy;
+      ball.bankArmed = false;
+      ball.bankSide = 0;
     }
   }
 

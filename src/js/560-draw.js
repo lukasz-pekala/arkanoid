@@ -58,6 +58,7 @@
     if (state === 'menu') drawMenuBackground(0.016);
 
     if (sceneMode === 'spaceship') drawSpaceship(); else drawBreakout();
+    if (sceneMode === 'breakout') { drawSalvageBeacon(); drawHullRipples(); drawBankEffects(); }
 
     // Particles (shared across scenes)
     for (const p of particles) {
@@ -237,23 +238,15 @@
       ctx.restore();
     }
 
-    // VFX: chromatic-aberration-style "impact jolt" on the same big-blast moments as the pulse
-    // just above (fires together — see explodeAt's `caught >= 4` branch). A real per-channel
-    // RGB split needs a pixel read/write pass to isolate color channels, which is overkill for
-    // a one-shot flash; screen-blending two solid red/cyan rectangles offset a few px in
-    // opposite directions over the already-drawn frame reads as the same "lens just got
-    // jolted" cue for a fraction of the cost. Same reduceFlash/reduceMotion damping as the
-    // pulse above, for the same reason (one-shot bright flash + real-time animated offset).
+    // Keep the impact accent at the perimeter so targets and the ball stay readable.
     if (chromaticAberrationTime > 0) {
       const t = chromaticAberrationTime / CHROMATIC_ABERRATION_DURATION;
       const off = 4 * t * (reduceMotion ? 0.5 : 1);
       ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-      ctx.globalAlpha = 0.22 * t * (reduceFlash ? 0.5 : 1);
-      ctx.fillStyle = '#ff2a4c';
-      ctx.fillRect(-off, 0, W, H);
-      ctx.fillStyle = '#2ad4ff';
-      ctx.fillRect(off, 0, W, H);
+      ctx.globalAlpha = 0.55 * t * (reduceFlash ? 0.5 : 1);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ff9972'; ctx.strokeRect(2 + off, 2, W - 4 - off, H - 4);
+      ctx.strokeStyle = '#72e4d7'; ctx.strokeRect(2, 2 + off, W - 4, H - 4 - off);
       ctx.restore();
     }
 

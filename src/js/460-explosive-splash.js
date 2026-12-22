@@ -140,6 +140,7 @@
           // would register as several hits. One hit per encounter.
           if (b.hitCooldown <= 0) {
             b.hitCooldown = 0.15;
+            claimBankReturn(ballLike, b);
             if (phasing) {
               phaseDestroyBrick(b);
             } else {
