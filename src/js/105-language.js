@@ -48,6 +48,24 @@
   function tr(s) {
     if (language !== 'pl' || typeof s !== 'string') return s;
     if (PL[s]) return PL[s];
+    if (s.startsWith('Paddle: ') && s.includes('\n')) {
+      return s.replace('Paddle: ', 'Paletka: ').replaceAll('Space', 'Spacja')
+        .replaceAll(' or mouse', ' lub mysz').replaceAll(' or click to fire/launch', ' lub kliknij, aby strzelać lub odbić piłkę')
+        .replaceAll('Q swap weapon, 1-4 select', 'Q zmiana broni, 1–4 wybór');
+    }
+    if (s.startsWith('RED: ') && s.includes('\nGREEN: ')) {
+      return s.replace('RED: ', 'CZERWONY: ').replace('GREEN: ', 'ZIELONY: ')
+        .replaceAll('Space', 'Spacja').replaceAll('mouse or ', 'mysz lub ')
+        .replaceAll(' fire, ', ' strzał, ').replaceAll('/click fire', '/klik strzał')
+        .replaceAll('Q swap weapon, 1-4 select', 'Q zmiana broni, 1–4 wybór')
+        .replaceAll('I swap weapon, 6-9 select', 'I zmiana broni, 6–9 wybór');
+    }
+    let life = /^Life lost — (\d+) remaining$/.exec(s);
+    if (life) return 'Utrata życia — pozostało ' + life[1];
+    let points = /^([\d.,\s]+) points!$/.exec(s);
+    if (points) return points[1] + ' punktów!';
+    let sector = /^(⚠ )?SECTOR (\d+)( — BOSS ⚠)?$/.exec(s);
+    if (sector) return (sector[1] || '') + 'SEKTOR ' + sector[2] + (sector[3] ? ' — BOSS ⚠' : '');
     if (s.startsWith('Santa made it through. The elves have promoted you to Chief Present Catcher!'))
       return s.replace('Santa made it through. The elves have promoted you to Chief Present Catcher!',
         'Mikołaj dotarł na miejsce. Elfy mianowały Cię Naczelnym Łapaczem Prezentów!');

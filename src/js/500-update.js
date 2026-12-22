@@ -264,6 +264,7 @@
     }
 
     // Paddle movement
+    const previousPaddleX = holidayActive ? Object.fromEntries(ACTIVE_KEYS.map(key => [key, paddles[key].x])) : null;
     const redSpeedMult = paddles.red.status.quick > 0 ? 1.5 : (paddles.red.status.slow > 0 ? 0.5 : 1);
     if (paddles.red.status.freeze <= 0) {
       const gamepadAxis = readGamepadAxis(); // Desktop#2 — 0 when nothing's connected/centered
@@ -301,6 +302,14 @@
         }
       }
       paddles.green.x = clamp(paddles.green.x, 0, W - paddles.green.width);
+    }
+    if (holidayActive) {
+      for (const key of ACTIVE_KEYS) {
+        const p = paddles[key];
+        const velocity = dt > 0 ? (p.x - previousPaddleX[key]) / dt : 0;
+        const target = reduceMotion ? 0 : clamp(-velocity / 620 * 0.22, -0.24, 0.24);
+        p.holidayLean = (p.holidayLean || 0) + (target - (p.holidayLean || 0)) * Math.min(1, dt * 9);
+      }
     }
 
     // Weapon fire cooldown / status effect timers

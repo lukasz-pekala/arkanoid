@@ -27,7 +27,7 @@
       pattern[Math.min(6, Math.floor(r * 7 / rows))][Math.min(9, Math.floor(c * 10 / cols))] === 'X'));
   }
   document.getElementById('holidayBtn').addEventListener('click', () => {
-    showOverlay('Holiday rescue', 'Break five gates blocking Santa. Watch out for the Grinch, then catch falling presents in the sleigh!',
+    showOverlay('Holiday rescue', 'Break five gates blocking Santa. The sleigh flying overhead is scenery. Watch out for the Grinch, then catch falling presents!',
       'Start holiday rescue', () => startGame(1, false, true), false);
     mainMenuBtn.classList.remove('hidden');
   });
@@ -71,6 +71,9 @@
     }
     ctx.globalAlpha = .9;
     drawSantaSleigh((t*42)%(W+180)-90, 26, .55);
+    ctx.globalAlpha = 1;
+    ctx.font = '12px sans-serif'; ctx.textAlign = 'right'; ctx.fillStyle = '#d6e8ed';
+    ctx.fillText(tr('Santa flyby · scenery'), W - 12, 38);
     for (const b of bricks) if (b.alive && b.type !== 'wall') {
       ctx.globalAlpha = .8;
       ctx.fillStyle = b.isBoss ? '#72c35c' : '#f9d078';

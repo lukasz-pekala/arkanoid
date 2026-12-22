@@ -154,6 +154,7 @@ async function main() {
   if (!holidayStarted) throw new Error('holiday game did not start');
   await pressEscape();
   await waitFor(visible('pauseOverlay'), 'holiday pause');
+  await waitFor("document.getElementById('pauseControls').textContent.includes('Paletka:') || document.getElementById('pauseControls').textContent.includes('CZERWONY:')", 'Polish pause controls');
   await evalJs("document.getElementById('quitToMenuBtn').click(); document.getElementById('confirmQuitBtn').click()");
   await waitFor(visible('overlay'), 'holiday return to menu');
   await evalJs(`document.querySelector('#languageSelect [data-language="en"]').click()`);

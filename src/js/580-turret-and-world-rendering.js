@@ -353,10 +353,10 @@
       ctx.shadowColor = p.glow;
       ctx.shadowBlur = 8;
       const hull = ctx.createLinearGradient(0, PADDLE_Y, 0, PADDLE_Y + PADDLE_H);
-      hull.addColorStop(0, '#d7e8df');
-      hull.addColorStop(0.28, p.status.freeze > 0 ? '#8fd8ff' : p.color);
-      hull.addColorStop(0.75, '#3c6570');
-      hull.addColorStop(1, '#1a303e');
+      hull.addColorStop(0, holidayActive ? '#ffb2a1' : '#d7e8df');
+      hull.addColorStop(0.28, p.status.freeze > 0 ? '#8fd8ff' : holidayActive ? '#cf253c' : p.color);
+      hull.addColorStop(0.75, holidayActive ? '#9c1830' : '#3c6570');
+      hull.addColorStop(1, holidayActive ? '#55162a' : '#1a303e');
       ctx.fillStyle = hull;
       roundRect(ctx, p.x, PADDLE_Y, p.width, PADDLE_H, 6);
       ctx.fill();
@@ -390,8 +390,19 @@
 
       // The equipped weapon is always mounted on the paddle now (there's always one — Single
       // Cannon at minimum), rather than only appearing while a temporary pickup was active.
-      if (holidayActive) drawSantaSleigh(p.x + p.width / 2 - 12, PADDLE_Y + 4, Math.min(0.85, p.width / 125));
-      else drawTurret(ctx, p);
+      if (holidayActive) {
+        const cx = p.x + p.width / 2;
+        ctx.save();
+        ctx.fillStyle = '#f3fbff';
+        for (let x = p.x + 5; x < p.x + p.width - 4; x += 8) {
+          ctx.beginPath(); ctx.ellipse(x, PADDLE_Y + 1, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.translate(cx - p.width * 0.52, PADDLE_Y + 10);
+        ctx.rotate(p.holidayLean || 0);
+        drawSantaSleigh(0, 0, Math.min(0.65, p.width / 190));
+        ctx.restore();
+      }
+      drawTurret(ctx, p);
 
       // Status-effect badges above the paddle: labeled circles with a depleting ring
       // showing time remaining, so it's clear these are timed effects, not permanent.
@@ -506,7 +517,7 @@
       ctx.fillStyle = 'rgba(255,255,255,0.7)';
       ctx.font = scaledCanvasFont(14, '');
       ctx.textAlign = 'center';
-      ctx.fillText(isTouchDevice ? 'Move to aim · FIRE to launch' : 'Move to aim · SPACE to launch', W / 2, PADDLE_Y - 30);
+      ctx.fillText(tr(isTouchDevice ? 'Move to aim · FIRE to launch' : 'Move to aim · SPACE to launch'), W / 2, PADDLE_Y - 30);
     }
 
     // Weapon impact flashes — a quick bright ring where a Cannon/Field shot connects
@@ -539,7 +550,7 @@
       ctx.font = 'bold 30px Segoe UI, Arial';
       const cardTitle = holidayActive ? holidayName(sectorCard.level) :
         (sectorCard.boss ? `⚠ SECTOR ${sectorCard.level} — BOSS ⚠` : `SECTOR ${sectorCard.level}`);
-      ctx.fillText(cardTitle, W / 2, H / 2 + (sectorCard.boss && sectorCard.bossNickname ? 4 : 10));
+      ctx.fillText(holidayActive ? cardTitle : tr(cardTitle), W / 2, H / 2 + (sectorCard.boss && sectorCard.bossNickname ? 4 : 10));
       // FUN: boss brick nickname — a small subtitle naming this level's boss brick, giving
       // the recurring encounter a bit of character/memorability beyond just "the tanky one."
       if (holidayActive || sectorCard.boss && sectorCard.bossNickname) {

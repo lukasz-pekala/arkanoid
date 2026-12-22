@@ -59,11 +59,13 @@ try {
     fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(image.data, 'base64'));
   };
   if (!touch && !process.argv.includes('--gameplay-only')) await capture('menu');
+  const holiday = process.argv.includes('--holiday');
+  if (holiday) await evaluate("document.getElementById('holidayBtn').click()");
   await evaluate("document.getElementById('startBtn').click()");
   await sleep(2300);
   await evaluate("window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }))");
   await sleep(1450);
-  await capture(touch ? 'gameplay-touch' : 'gameplay');
+  await capture(holiday ? 'holiday-gameplay' : touch ? 'gameplay-touch' : 'gameplay');
   console.log('Captured ' + (process.argv.includes('--gameplay-only') ? 'gameplay' : 'menu and gameplay') + ' in docs/art-direction/');
 } finally {
   ws?.close();
