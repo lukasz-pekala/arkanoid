@@ -29,6 +29,7 @@
     levelStats.startTime = performance.now();
     levelStartSnapshot = {
       score, cores, lives, specialMeter, weaponAmmo: { ...weaponAmmo },
+      paddleStatus: { red: { ...paddles.red.status }, green: { ...paddles.green.status } },
       holidayRunClean, peakCombo: runStats.peakCombo, bricksBroken: runStats.bricksBroken
     };
     const rng = levelRng(n);

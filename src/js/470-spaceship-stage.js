@@ -119,7 +119,7 @@
   const ROCKET_SINGLE_COST = 15;
   const ROCKET_PACK5 = 5, ROCKET_PACK5_COST = 60;
   function buyAmmoPack(pool, amount, cost) {
-    if (cores < cost) return;
+    if (cores < cost || weaponAmmo[pool] + amount > 999) return;
     const coresBefore = cores;
     cores -= cost;
     weaponAmmo[pool] = Math.min(999, weaponAmmo[pool] + amount);
@@ -278,11 +278,11 @@
       const lvlSpan = document.createElement('span'); lvlSpan.className = 'level'; lvlSpan.textContent = '';
       const btn20 = document.createElement('button');
       btn20.textContent = `+${GUN_AMMO_PACK20} — ${GUN_AMMO_PACK20_COST}`;
-      btn20.disabled = cores < GUN_AMMO_PACK20_COST;
+      btn20.disabled = cores < GUN_AMMO_PACK20_COST || weaponAmmo.gun + GUN_AMMO_PACK20 > 999;
       btn20.addEventListener('click', () => buyAmmoPack('gun', GUN_AMMO_PACK20, GUN_AMMO_PACK20_COST));
       const btn50 = document.createElement('button');
       btn50.textContent = `+${GUN_AMMO_PACK50} — ${GUN_AMMO_PACK50_COST} (20% off)`;
-      btn50.disabled = cores < GUN_AMMO_PACK50_COST;
+      btn50.disabled = cores < GUN_AMMO_PACK50_COST || weaponAmmo.gun + GUN_AMMO_PACK50 > 999;
       btn50.addEventListener('click', () => buyAmmoPack('gun', GUN_AMMO_PACK50, GUN_AMMO_PACK50_COST));
       row.appendChild(lvlSpan); row.appendChild(btn20); row.appendChild(btn50);
       card.appendChild(head); card.appendChild(p); card.appendChild(current); card.appendChild(row);
@@ -307,11 +307,11 @@
       const lvlSpan = document.createElement('span'); lvlSpan.className = 'level'; lvlSpan.textContent = '';
       const btn1 = document.createElement('button');
       btn1.textContent = `+1 — ${ROCKET_SINGLE_COST}`;
-      btn1.disabled = cores < ROCKET_SINGLE_COST;
+      btn1.disabled = cores < ROCKET_SINGLE_COST || weaponAmmo.rocket + 1 > 999;
       btn1.addEventListener('click', () => buyAmmoPack('rocket', 1, ROCKET_SINGLE_COST));
       const btn5 = document.createElement('button');
       btn5.textContent = `+${ROCKET_PACK5} — ${ROCKET_PACK5_COST} (20% off)`;
-      btn5.disabled = cores < ROCKET_PACK5_COST;
+      btn5.disabled = cores < ROCKET_PACK5_COST || weaponAmmo.rocket + ROCKET_PACK5 > 999;
       btn5.addEventListener('click', () => buyAmmoPack('rocket', ROCKET_PACK5, ROCKET_PACK5_COST));
       row.appendChild(lvlSpan); row.appendChild(btn1); row.appendChild(btn5);
       card.appendChild(head); card.appendChild(p); card.appendChild(current); card.appendChild(row);
@@ -371,7 +371,7 @@
     card.appendChild(head); card.appendChild(p); card.appendChild(current); card.appendChild(row);
     shopItemsEl.appendChild(card);
     decorateHolidayShop();
-    if (holidayActive) translateTree(shopItemsEl);
+    translateTree(shopItemsEl);
     lastBoughtKey = null; // one-shot — only flashes on the render right after a purchase
     lastMaxedKey = null;
     // DESKTOP: keyboard-only shop navigation — restore focus (see focusedBtnIndex above). A

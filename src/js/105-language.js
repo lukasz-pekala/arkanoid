@@ -246,7 +246,7 @@
     if (state === 'shop') {
       document.getElementById('shopTitle').textContent = tr(holidayActive ? 'Santa’s Workshop' : 'SUPPLY DEPOT');
       updateShopIntro();
-      if (holidayActive) renderShop();
+      renderShop();
     }
     if (state === 'paused') updatePauseControls();
     if (!howToPlayOverlay.classList.contains('hidden')) updateHowToPlayControlsText();

@@ -1,0 +1,642 @@
+{
+  "doubleReward": 1,
+  "beforePickup": {
+    "lives": 3,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "afterPickup": {
+    "lives": 4,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "afterRestart": {
+    "lives": 4,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "secondRestart": {
+    "lives": 5,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "holidayRestart": {
+    "lives": 3,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "wideBefore": {
+    "lives": 3,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 11.25,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "wideAfter": {
+    "lives": 3,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 11.25,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "beforeBuy": {
+    "lives": 3,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "afterBuy": {
+    "lives": 3,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "language": {
+    "en": [
+      "❄Single Snowball CannonUpgrade from one to two, then three snowballs per shot. Each snowball uses one round of Gun Ammo.Current: 1 snowballs per shotNext tier: 2 snowballs per shotLv 1/3Buy — 40Upgrade lasts for this campaign",
+      "❄Snowball LauncherLaunches a snowball fan. Each upgrade adds two snowballs; unlock and upgrades include one volley.Unlocks at: 3 snowballs per volleyLv 0/3Unlock — 30 (+1 volley)Upgrade lasts for this campaign",
+      "⬡Force FieldCatches the ball on contact so you can aim your next release. Upgrade to hold it longer.Unlocks at: 0.45s hold per catchLv 0/3Unlock — 60Upgrade lasts for this campaign"
+    ],
+    "pl": [
+      "❄Pojedyncze działo śnieżneUlepsz działo z jednej do dwóch, a potem trzech śnieżek na strzał. Każda śnieżka zużywa jedną sztukę amunicji.Teraz: 1 śnieżka na strzałNastępny poziom: 2 śnieżki na strzałPoz. 1/3Kup — 40Ulepszenie do końca kampanii",
+      "❄Wyrzutnia śnieżekWystrzeliwuje wachlarz śnieżek. Każde ulepszenie dodaje dwie śnieżki; odblokowanie i ulepszenia zapewniają jedną salwę.Po odblokowaniu: 3 śnieżki w salwiePoz. 0/3Odblokuj — 30 (+1 salwa)Ulepszenie do końca kampanii",
+      "⬡Pole siłoweŁapie piłkę przy kontakcie, umożliwiając wycelowanie przed jej wypuszczeniem. Ulepszenie wydłuża czas przytrzymania.Po odblokowaniu: 0.45s przytrzymania na odbiciePoz. 0/3Odblokuj — 60Ulepszenie do końca kampanii"
+    ]
+  },
+  "classicLanguage": {
+    "en": [
+      "▲Single CannonAlways owned. Draws from the shared Gun Ammo pool (starts with 20). Upgrade for a faster fire rate.Current: 0.3s between shotsNext tier: 0.24s between shotsLv 1/3Buy — 40",
+      "▲▲Double CannonFires two bolts per trigger — burns Gun Ammo twice as fast as Single Cannon. Upgrade for a faster fire rate.Unlocks at: 0.3s between shotsLv 0/3Unlock — 60"
+    ],
+    "pl": [
+      "▲Pojedyncze działoDostępne od początku. Korzysta ze wspólnej amunicji (początkowo 20 szt.). Ulepszenie zwiększa szybkostrzelność.Teraz: 0.3s między strzałamiNastępny poziom: 0.24s między strzałamiPoz. 1/3Kup — 40",
+      "▲▲Podwójne działoWystrzeliwuje dwa pociski naraz, zużywając dwa razy więcej amunicji niż pojedyncze działo. Ulepszenie zwiększa szybkostrzelność.Po odblokowaniu: 0.3s między strzałamiPoz. 0/3Odblokuj — 60"
+    ]
+  },
+  "classicAfterBuy": [
+    "▲Single CannonAlways owned. Draws from the shared Gun Ammo pool (starts with 20). Upgrade for a faster fire rate.Current: 0.3s between shotsNext tier: 0.24s between shotsLv 1/3Buy — 40",
+    "▲▲Double CannonFires two bolts per trigger — burns Gun Ammo twice as fast as Single Cannon. Upgrade for a faster fire rate.Unlocks at: 0.3s between shotsLv 0/3Unlock — 60",
+    "◆Rocket LauncherSlow, but clears a whole blast area on impact — like a TNT brick. Runs on its own Rocket Ammo pool. Unlock and radius upgrades each include +1 rocket.Current: 95px blast radiusNext tier: 120px blast radiusLv 1/3Buy — 60 (+1 rocket)"
+  ],
+  "fullAmmoBefore": {
+    "lives": 3,
+    "cores": 410,
+    "score": 0,
+    "state": "shop",
+    "level": 1,
+    "ammo": {
+      "gun": 999,
+      "rocket": 1
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": true,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "fullAmmoAfter": {
+    "lives": 3,
+    "cores": 390,
+    "score": 0,
+    "state": "shop",
+    "level": 1,
+    "ammo": {
+      "gun": 999,
+      "rocket": 1
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": true,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "finalBefore": {
+    "lives": 3,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [
+      {
+        "type": "extralife",
+        "y": 30
+      }
+    ],
+    "clean": true
+  },
+  "finalAfter": {
+    "lives": 3,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [
+      {
+        "type": "extralife",
+        "y": 31.52
+      }
+    ],
+    "clean": true
+  },
+  "coop": {
+    "lives": 3,
+    "cores": 410,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 1
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": true,
+      "field": false
+    },
+    "active": [
+      "red",
+      "green"
+    ],
+    "equipped": [
+      "cannon",
+      "rocket"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "coopFire": {
+    "lives": 3,
+    "cores": 410,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 19,
+      "rocket": 1
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": true,
+      "field": false
+    },
+    "active": [
+      "red",
+      "green"
+    ],
+    "equipped": [
+      "cannon",
+      "rocket"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "newCampaign": {
+    "lives": 3,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "lifeLost": {
+    "lives": 2,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "lifeRestart": {
+    "lives": 2,
+    "cores": 0,
+    "score": 0,
+    "state": "playing",
+    "level": 1,
+    "ammo": {
+      "gun": 20,
+      "rocket": 0
+    },
+    "owned": {
+      "cannon": true,
+      "doublecannon": false,
+      "rocket": false,
+      "field": false
+    },
+    "active": [
+      "red"
+    ],
+    "equipped": [
+      "cannon",
+      "cannon"
+    ],
+    "status": {
+      "wide": 0,
+      "quick": 0,
+      "freeze": 0,
+      "shrink": 0,
+      "slow": 0
+    },
+    "caps": [],
+    "clean": true
+  },
+  "storage": {
+    "loaded": true,
+    "warning": true,
+    "game": "playing",
+    "errors": []
+  }
+}

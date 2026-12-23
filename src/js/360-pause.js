@@ -157,7 +157,8 @@
     pauseMainViewEl.classList.remove('hidden');
     // Roll back anything earned in this attempt so restarting can't be used to farm cores/score.
     if (levelStartSnapshot) {
-      if (holidayActive) lives = levelStartSnapshot.lives;
+      lives = levelStartSnapshot.lives;
+      for (const key of ['red', 'green']) paddles[key].status = { ...levelStartSnapshot.paddleStatus[key] };
       holidayRunClean = levelStartSnapshot.holidayRunClean;
       score = levelStartSnapshot.score;
       cores = levelStartSnapshot.cores;
