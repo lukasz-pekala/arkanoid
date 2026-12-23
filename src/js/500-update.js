@@ -213,6 +213,7 @@
           sfx.fleetLifeLost();
           triggerShake(10, 0.3);
           lives -= 1;
+          if (holidayActive) holidayRunClean = false;
           levelStats.lifeLostThisLevel = true;
           if (lives === 1) lowLifeVignetteTime = LOW_LIFE_VIGNETTE_DURATION;
           // A11y: a visible (and screen-reader-announced, via the toast container's aria-live
@@ -384,6 +385,7 @@
         if (c.x + CAPSULE_W / 2 > p.x && c.x - CAPSULE_W / 2 < p.x + p.width &&
             c.y + CAPSULE_H / 2 > PADDLE_Y && c.y - CAPSULE_H / 2 < PADDLE_Y + PADDLE_H) {
           c.caught = true;
+          if (holidayActive && CAPSULE_INFO[c.type].kind !== 'impediment') holidayGiftSparkles(c.x,c.y);
           applyCapsule(c.type, key);
           updateHud();
         }
@@ -586,6 +588,7 @@
           ball.launched = true; ball.held = null; ball.holdTimer = 0; ball.holdOffset = 0;
         } else {
           lives -= 1;
+          if (holidayActive) holidayRunClean = false;
           levelStats.lifeLostThisLevel = true;
           sfx.lifeLost();
           if (lives === 1) lowLifeVignetteTime = LOW_LIFE_VIGNETTE_DURATION;
@@ -615,6 +618,7 @@
       if (state === 'playing' && bricks.every(b => !b.alive || b.type === 'wall') &&
           !capsules.some(c => c.giftFountain)) {
         const clearedLevel = level;
+        if (holidayActive) collectHolidayOrnament(clearedLevel);
         state = 'levelclear';
         announceSR(language === 'pl' ? `Ukończono poziom ${clearedLevel}` : `Sector ${clearedLevel} cleared`);
         // A brief light-sweep flash plays over the last live frame — since update()/draw()
@@ -699,4 +703,3 @@
   }
 
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
-

@@ -63,10 +63,12 @@
     background: rgba(255,255,255,0.05); border: 1px solid rgba(139,110,255,0.35);
     box-shadow: 0 0 16px rgba(120,80,255,0.25) inset;
   }
-  #paddleSliderTrack::before {
-    content: 'DRAG TO STEER'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    color: rgba(203,168,255,0.32); font-size: 11px; letter-spacing: 1.5px; font-weight: 700; pointer-events: none;
+  #paddleSliderTrack::before, #paddleSliderTrack::after {
+    position: absolute; top: 50%; transform: translateY(-50%); pointer-events: none;
+    color: rgba(203,168,255,0.58); font-size: 27px; font-weight: 700; line-height: 1;
   }
+  #paddleSliderTrack::before { content: '‹'; left: 16px; }
+  #paddleSliderTrack::after { content: '›'; right: 16px; }
   #paddleSliderThumb {
     position: absolute; top: 4px; bottom: 4px; width: 64px; left: 0%; transform: translateX(-50%);
     border-radius: 20px; pointer-events: none;

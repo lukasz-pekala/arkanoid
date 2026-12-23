@@ -1,8 +1,13 @@
-  let language = 'en';
-  try { language = localStorage.getItem('galaxyBreakersLanguage') === 'pl' ? 'pl' : 'en'; } catch {}
+  let language = /^pl(?:-|$)/i.test(navigator.language || '') ? 'pl' : 'en';
+  try {
+    const savedLanguage = localStorage.getItem('galaxyBreakersLanguage');
+    if (savedLanguage === 'pl' || savedLanguage === 'en') language = savedLanguage;
+  } catch {}
   const PL = {
     'Targets highlighted. Press V or tap the burst panel for vulnerable bricks.':'Cele podświetlone. Naciśnij V lub dotknij impulsu, aby zniszczyć podatne klocki.',
     'Targets highlighted. Aim with your paddle or use a charged burst.':'Cele podświetlone. Celuj paletką lub użyj naładowanego impulsu.',
+    'Targets highlighted. Move under the ball to preview its bounce.':'Cele podświetlone. Ustaw paletkę pod piłką, aby zobaczyć kierunek odbicia.',
+    'Targets highlighted. Move under the ball to preview its bounce, or use your burst.':'Cele podświetlone. Ustaw paletkę pod piłką, aby zobaczyć kierunek odbicia, albo użyj impulsu.',
     'Press Esc anytime to exit fullscreen':'Naciśnij Esc, aby wyjść z pełnego ekranu',
     'Language':'Język', 'Level:':'Poziom:', 'Score:':'Wynik:', 'Cores:':'Rdzenie:', 'Lives:':'Życia:',
     'Mute sound':'Wycisz dźwięk', 'Unmute sound':'Włącz dźwięk', 'Unmute':'Włącz dźwięk',
@@ -49,17 +54,29 @@
     'Drag slider to steer · FIRE to launch':'Przesuwaj suwak · STRZAŁ uruchamia piłkę',
     'HOLIDAY RESCUE ENDED':'KONIEC ŚWIĄTECZNEJ MISJI',
     'MISSION FAILED':'MISJA NIE POWIODŁA SIĘ', 'FLEET LOST':'FLOTA UTRACONA',
-    'Gift catch':'Łapanie prezentów', 'Gifts':'Prezenty', 'Catch gifts':'Łap prezenty',
+    'Gift catch':'Łapanie prezentów',
+    'Break five gates blocking Santa. The comet is scenery. Watch out for the Grinch, then catch falling presents!':'Rozbij pięć bram blokujących Mikołaja. Kometa jest elementem tła. Uważaj na Grincha, a potem łap spadające prezenty!',
+    'HOLIDAY RESCUE ENDED':'ŚWIĄTECZNA MISJA ZAKOŃCZONA',
+    '✦ SANTA’S WORKSHOP':'✦ WARSZTAT MIKOŁAJA',
+    'Snowball Launcher':'Wyrzutnia śnieżek', 'Snowball volleys':'Salwy śnieżek',
+    'Launches a snowball fan. Each upgrade adds two snowballs; unlock and upgrades include one volley.':'Wystrzeliwuje wachlarz śnieżek. Każde ulepszenie dodaje dwie śnieżki. Odblokowanie i ulepszenie zapewniają jedną salwę.',
+    'Refills the snowball launcher.':'Uzupełnia amunicję wyrzutni śnieżek.', 'Gifts':'Prezenty', 'Catch gifts':'Łap prezenty',
     'Catch falling gifts! Move left and right.':'Łap spadające prezenty! Poruszaj się w lewo i w prawo.',
     'Catch the remaining gifts!':'Złap pozostałe prezenty!',
     'Drag left or right to catch falling gifts.':'Przeciągaj w lewo i w prawo, aby łapać prezenty.',
     'Move left or right to catch falling gifts.':'Poruszaj się w lewo i w prawo, aby łapać prezenty.', 'Christmas saved!':'Święta uratowane!', 'Gift run complete':'Koniec zbierania prezentów',
     'Santa made it through. The elves have promoted you to Chief Present Catcher!':'Mikołaj dotarł na miejsce. Elfy mianowały Cię Naczelnym Łapaczem Prezentów!',
-    'Present warehouse':'Magazyn prezentów', 'Elf bakery':'Piekarnia elfów', 'Frozen sleigh yard':'Zamarznięty plac sań',
+    'Present warehouse':'Magazyn prezentów', 'Gingerbread chimney':'Piernikowy komin', 'Elf bakery':'Piekarnia elfów', 'Frozen sleigh yard':'Zamarznięty plac sań',
     'Grinch headquarters':'Kwatera Grincha', 'North Pole gate':'Brama Bieguna Północnego',
     'Visit workshop':'Odwiedź warsztat', 'Holiday rescue':'Świąteczny ratunek', 'Start holiday rescue':'Rozpocznij świąteczną misję',
     'Break five gates blocking Santa. Watch out for the Grinch, then catch falling presents in the sleigh!':'Rozbij pięć bram blokujących Mikołaja. Uważaj na Grincha, a potem łap prezenty saniami!',
     'Gift catch':'Łapanie prezentów',
+    'Break five gates blocking Santa. The comet is scenery. Watch out for the Grinch, then catch falling presents!':'Rozbij pięć bram blokujących Mikołaja. Kometa jest elementem tła. Uważaj na Grincha, a potem łap spadające prezenty!',
+    'HOLIDAY RESCUE ENDED':'ŚWIĄTECZNA MISJA ZAKOŃCZONA',
+    '✦ SANTA’S WORKSHOP':'✦ WARSZTAT MIKOŁAJA',
+    'Snowball Launcher':'Wyrzutnia śnieżek', 'Snowball volleys':'Salwy śnieżek',
+    'Launches a snowball fan. Each upgrade adds two snowballs; unlock and upgrades include one volley.':'Wystrzeliwuje wachlarz śnieżek. Każde ulepszenie dodaje dwie śnieżki. Odblokowanie i ulepszenie zapewniają jedną salwę.',
+    'Refills the snowball launcher.':'Uzupełnia amunicję wyrzutni śnieżek.',
     'RED':'CZERWONY', 'GREEN':'ZIELONY', 'FIRE':'STRZAŁ', 'SWAP':'ZMIANA',
     'Two Players, One Fleet':'Dwóch graczy, jedna flota', "Got it — Let's Go":'Jasne, gramy',
     'Player 1 — RED':'Gracz 1 — CZERWONY', 'Player 2 — GREEN':'Gracz 2 — ZIELONY',
@@ -200,6 +217,7 @@
     try { localStorage.setItem('galaxyBreakersLanguage', language); } catch {}
     applyLanguage();
     updateSpecialMeterCopy(specialMeter >= SPECIAL_METER_MAX);
+    if (!collectionOverlay.classList.contains('hidden')) openCollection();
     if (state === 'shop') updateShopIntro();
     if (state === 'paused') updatePauseControls();
     if (!howToPlayOverlay.classList.contains('hidden')) updateHowToPlayControlsText();

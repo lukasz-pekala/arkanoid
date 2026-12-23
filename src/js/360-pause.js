@@ -177,6 +177,8 @@
     returnToMenu();
   });
   function returnToMenu() {
+    overlay.classList.remove('holidayFinish');
+    overlay.querySelectorAll('.holidayFireworks').forEach(canvas => canvas.remove());
     // Restore the player's real difficulty if a Daily Challenge run had it pinned — otherwise
     // the difficulty selector would silently show 'medium' as active after any daily run,
     // even though the player never actually changed their preference.

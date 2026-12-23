@@ -147,6 +147,27 @@ test('rally guides reflect at side walls and launch aims toward the center', () 
   assert.ok(Math.abs(Math.hypot(ceiling.vx, ceiling.vy) - 400) < 1e-9);
 });
 
+test('last-target bounce preview stops at the first blocker and reflects at side walls', () => {
+  const blocker = {x:40, y:20, w:20, h:10};
+  const line = rally.rallyBouncePreview(50, 0, 100, 100, 5, 200, [blocker]);
+  assert.equal(line.length, 1);
+  assert.equal(line[0].x1, 50);
+  assert.equal(line[0].y1, 95);
+  assert.ok(Math.abs(line[0].x2 - 50) < 1e-8);
+  assert.ok(Math.abs(line[0].y2 - 35) < 1e-8);
+  assert.equal(line[0].hit, true);
+  const wall = {x:40, y:50, w:20, h:10};
+  const blocked = rally.rallyBouncePreview(50, 0, 100, 100, 5, 200, [blocker, wall]);
+  assert.equal(blocked.length, 1);
+  assert.equal(blocked[0].hit, true);
+  assert.ok(Math.abs(blocked[0].y2 - 65) < 1e-8);
+  assert.deepEqual(rally.rallyBouncePreview(150, 0, 100, 100, 5, 200, [blocker]), []);
+  const reflected = rally.rallyBouncePreview(90, 0, 100, 200, 5, 200, []);
+  assert.ok(reflected.length >= 2);
+  assert.ok(Math.abs(reflected[0].x2 - 195) < 1e-8);
+  assert.ok(reflected[1].x2 < reflected[1].x1);
+});
+
 test('bank rewards require a side wall and are paid only once per return', () => {
   const fs = require('node:fs'), vm = require('node:vm');
   const code = fs.readFileSync(path.join(__dirname, '../src/js/445-bank-rally.js'), 'utf8');

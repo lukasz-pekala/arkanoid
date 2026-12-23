@@ -62,6 +62,27 @@ fs.writeFileSync(visualFile, built.slice(0,closureEnd) + `
         y: iceProbe && iceProbe.y, life: iceProbe && iceProbe.life };
     },
     iceState: () => iceProbe && ({y:iceProbe.y, life:iceProbe.life}),
+    aimPreview: () => {
+      const target = bricks.find(b => b.type === 'normal' && !b.isBoss);
+      if (!target) throw new Error('No target for bounce preview');
+      bricks.forEach(b => { b.alive = false; });
+      Object.assign(target, {alive:true,x:W/2-target.w/2,y:160,frozen:false,spawnProgress:1});
+      const p = paddles.red;
+      p.x = W/2-p.width/2; p.equippedWeapon = 'cannon'; mouseX = W/2;
+      ballStatus.phase = 0;
+      ballStatus.explosiveCharges = 0;
+      Object.assign(ball,{x:W/2,y:PADDLE_Y-180,vx:0,vy:200,launched:true,held:null});
+      state = 'playing'; salvageBeacon = true;
+      const landing = rallyLandingX(ball.x,ball.y,ball.vx,ball.vy,PADDLE_Y,ballRadius(),W);
+      const segments = rallyBouncePreview(landing,p.x,p.width,PADDLE_Y,ballRadius(),W,[target]);
+      const probe = {x:landing,y:PADDLE_Y-ballRadius(),vx:0,vy:-300};
+      const previousHp = target.hp, previousMaxHp = target.maxHp;
+      target.hp = target.maxHp = 5; target.hitCooldown = 0;
+      for (let i=0;i<300 && target.hp === 5;i++) stepBallThroughBricks(probe,0,-300/120,ballRadius());
+      const actualY = target.hp < 5 ? probe.y : null;
+      target.hp = previousHp; target.maxHp = previousMaxHp; target.hitCooldown = 0;
+      return {segments,actualY};
+    },
     flight: () => { level = 5; startSpaceshipStage(); }
   };
 ` + built.slice(closureEnd));
@@ -193,6 +214,10 @@ try {
     await page.screenshot({path:path.join(output,`briefing-${width}.png`)});
     await page.locator('#startBtn').click();
     await page.locator('#overlay').waitFor({state:'hidden'});
+    if (touch) {
+      const arrow = await page.locator('#paddleSliderTrack').evaluate(el => getComputedStyle(el, '::before').content);
+      if (!arrow.includes('‹')) throw new Error(`Touch slider direction cue is missing at ${width}`);
+    }
     if (!await page.locator('#livesRow').getAttribute('aria-label').then(s => s.startsWith('Życia:')))
       throw new Error(`Lives are not announced in Polish at ${width}`);
     if (!touch) {
@@ -307,6 +332,12 @@ try {
         throw new Error(`Snow particles did not fall and age: ${JSON.stringify({ice,next})}`);
       await page.screenshot({path:path.join(output,'ice-shatter-1280.png')});
     }
+    const preview = await page.evaluate(() => window.__visualTest.aimPreview());
+    if (!preview.segments.length || !preview.segments.at(-1).hit || preview.actualY === null ||
+        Math.abs(preview.segments.at(-1).y2-preview.actualY) > 2)
+      throw new Error(`Bounce preview differs from actual collision: ${JSON.stringify(preview)}`);
+    await page.waitForTimeout(100);
+    await page.screenshot({path:path.join(output,`bounce-preview-${width}.png`)});
     await page.evaluate(() => window.__visualTest.flight());
     await page.waitForTimeout(250);
     const hud = await page.locator('#hud').boundingBox();

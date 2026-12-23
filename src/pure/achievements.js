@@ -8,7 +8,7 @@
 // Distinct small badge glyph per achievement, instead of one repeated trophy — each reads
 // as its own little icon at a glance rather than all achievements looking identical.
 const ACHIEVEMENT_BADGES = {
-  firstWall: '🧱', firstExplosive: '💥', firstGold: '★', firstMetal: '⛭',
+  flawlessHoliday: '🏆', firstWall: '🧱', firstExplosive: '💥', firstGold: '★', firstMetal: '⛭',
   firstConductor: '⚡', combo10: '✦', combo20: '✷', clusterBombs: '🎇', bossDefeated: '👑', chainThroughIce: '⚡❄'
 };
 

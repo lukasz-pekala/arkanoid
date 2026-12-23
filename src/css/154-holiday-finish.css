@@ -1,0 +1,55 @@
+  #overlay.holidayFinish {
+    background: radial-gradient(ellipse at 50% 35%, #244c50 0%, #142b39 38%, #091523 75%);
+    isolation: isolate;
+  }
+  #overlay.holidayFinish::before, #overlay.holidayFinish::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background-image: radial-gradient(ellipse, #ffd36e 0 2px, transparent 3px),
+      radial-gradient(ellipse, #f079a8 0 2px, transparent 3px),
+      radial-gradient(ellipse, #70d9de 0 2px, transparent 3px);
+    background-size: 87px 113px, 131px 97px, 103px 149px;
+    opacity: .8;
+    animation: holidayConfetti 12s linear infinite;
+  }
+  #overlay.holidayFinish::after {
+    background-position: 37px 20px, 67px 44px, 17px 89px;
+    opacity: .4;
+    animation-duration: 19s;
+  }
+  #overlay.holidayFinish #menuHero {
+    border-color: #e9c579;
+    background: rgba(15, 38, 43, .85);
+    box-shadow: 0 0 42px rgba(255, 207, 105, .22);
+  }
+  #overlay.holidayFinish #menuHero::before {
+    content: '✦ ❄ ✦';
+    color: #ffe09a;
+    font-size: 24px;
+    letter-spacing: 5px;
+  }
+  #overlay.holidayFinish h1 { color: #ffe09a; text-shadow: 0 0 18px #b65b36; }
+  #overlay .holidayFireworks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    pointer-events: none;
+    z-index: -1;
+  }
+  @keyframes holidayConfetti {
+    to { background-position: 87px 226px, -131px 194px, 103px 298px; }
+  }
+  body.reduceMotion #overlay.holidayFinish::before,
+  body.reduceMotion #overlay.holidayFinish::after { animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    #overlay.holidayFinish::before, #overlay.holidayFinish::after { animation: none; }
+  }

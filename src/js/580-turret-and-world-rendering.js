@@ -160,7 +160,7 @@
       if (!b.alive) continue;
       drawBrickVisual(ctx, b, levelTime);
       if (holidayActive && b.type !== 'wall' && (b.spawnProgress == null || b.spawnProgress >= 1)) {
-        if (b.isBoss) drawHolidayBossFace(b); else drawHolidayBrickTrim(b);
+        if (b.isBoss) drawHolidayBossFace(b); else { drawHolidayBrickTrim(b); drawHolidayIceCracks(b); }
       }
     }
 
@@ -483,7 +483,10 @@
     }
 
     // Ball (with tether line if held by the force field)
-    if (state === 'playing' && ball.launched && !reduceMotion &&
+    if (holidayActive && state === 'playing') {
+      for (const b of [ball, ...extraBalls.slice(0, 4)]) drawHolidayBallTail(b, br);
+    }
+    if (!holidayActive && state === 'playing' && ball.launched && !reduceMotion &&
         ballStatus.fast <= 0 && ballStatus.slow <= 0) {
       for (const b of [ball, ...extraBalls.slice(0, 4)]) {
         const speed = Math.hypot(b.vx, b.vy);
@@ -582,9 +585,10 @@
     }
 
     // Sector transition card — a brief "SECTOR n" banner as a level begins
+    if (holidayActive && sectorCard && sectorCard.boss) drawHolidayBossArrival();
     if (sectorCard) {
       const p = 1 - sectorCard.life / sectorCard.maxLife;
-      const slide = p < 0.25 ? p / 0.25 : (p > 0.75 ? 1 - (p - 0.75) / 0.25 : 1);
+      const slide = p < 0.12 ? p / 0.12 : (p > 0.65 ? (1 - p) / 0.35 : 1);
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, slide));
       ctx.textAlign = 'center';

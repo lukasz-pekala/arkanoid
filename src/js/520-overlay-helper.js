@@ -1,6 +1,9 @@
   // ---------- Overlay helper ----------
   let pendingContinue = null;
   function showOverlay(title, text, btnLabel, onContinue, showSelectors) {
+    document.getElementById('holidayRunSummary').classList.add('hidden');
+    overlay.classList.remove('holidayFinish');
+    overlay.querySelectorAll('.holidayFireworks').forEach(canvas => canvas.remove());
     overlay.querySelector('h1').textContent = title;
     introBlockEl.classList.add('hidden');
     overlayMessageEl.textContent = text;
@@ -8,6 +11,9 @@
     levelClearPanelEl.classList.add('hidden');
     runSummaryEl.classList.add('hidden');
     startBtn.textContent = btnLabel;
+    translateTree(overlay.querySelector('h1'));
+    translateTree(overlayMessageEl);
+    translateTree(startBtn);
     scoreEntryEl.classList.add('hidden');
     menuConfigPanelEl.classList.toggle('hidden', !showSelectors);
     mainMenuBtn.classList.add('hidden'); // only the game-over screen turns this back on
@@ -25,6 +31,7 @@
     // of the level you just died on.
     const retryDaily = dailyChallengeActive, retryHoliday = holidayActive;
     showOverlay(title, text, 'New Game', () => startGame(1, retryDaily, retryHoliday), false);
+    if (retryHoliday) renderHolidayRunSummary();
     mainMenuBtn.classList.remove('hidden');
     rsTimeEl.textContent = formatTime((performance.now() - runStats.startTime) / 1000);
     rsLevelsEl.textContent = String(runStats.levelsCleared);

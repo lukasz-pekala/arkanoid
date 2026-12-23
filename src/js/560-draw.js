@@ -49,8 +49,8 @@
   function draw() {
     ctx.clearRect(0, 0, W, H);
     ctx.save();
-    drawOrbitalBackdrop();
-    drawStars(reduceMotion ? 0 : 16);
+    if (holidayActive && sceneMode === 'breakout') drawHolidayLandscape();
+    else { drawOrbitalBackdrop(); drawStars(reduceMotion ? 0 : 16); }
     if (state === 'menu') drawMenuBackground(0.016);
 
     // The background and canvas bounds stay fixed. Only world objects shake.

@@ -33,12 +33,19 @@
   });
   function holidayName(n) { return HOLIDAY_LEVELS[n - 1] ? HOLIDAY_LEVELS[n - 1][language === 'pl' ? 1 : 0] : ''; }
   function drawGift(x, y, r, color) {
+    const ribbon = GIFT_PALETTE.find(p => p[0] === color)?.[1] || '#ffe39a';
     ctx.fillStyle = color; ctx.fillRect(x-r, y-r, r*2, r*2);
-    ctx.fillStyle = '#ffe39a'; ctx.fillRect(x-r*.2,y-r,r*.4,r*2); ctx.fillRect(x-r,y-r*.35,r*2,r*.3);
-    ctx.strokeStyle = '#ffe39a'; ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x-r,y+r*.65,r*2,r*.35);
+    ctx.fillStyle = ribbon; ctx.fillRect(x-r*.2,y-r,r*.4,r*2); ctx.fillRect(x-r,y-r*.35,r*2,r*.3);
+    ctx.strokeStyle = ribbon; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(x-r*.35,y-r-3,r*.4,r*.22,-.4,0,Math.PI*2);
     ctx.ellipse(x+r*.35,y-r-3,r*.4,r*.22,.4,0,Math.PI*2); ctx.stroke();
   }
+  const GIFT_PALETTE = [
+    ['#e74450','#ffe39a'], ['#37a66a','#d7f5ff'], ['#a35ed5','#ffdf8a'],
+    ['#258acb','#ffb9cf'], ['#ec8b30','#fff0bc'], ['#dc589d','#c5f9e3'],
+    ['#5270d8','#f2d4ff'], ['#16a6a0','#fff0bc']
+  ];
   function drawSantaSleigh(x, y, scale) {
     ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale);
     // Reindeer leads the sleigh, with a bright red nose.
@@ -49,7 +56,7 @@
     ctx.strokeStyle = '#d8ad75'; ctx.beginPath(); ctx.moveTo(60,-15); ctx.lineTo(55,-27); ctx.lineTo(51,-29);
     ctx.moveTo(56,-23); ctx.lineTo(60,-28); ctx.moveTo(65,-16); ctx.lineTo(68,-27); ctx.stroke();
     ctx.fillStyle = '#ff4e55'; ctx.beginPath(); ctx.arc(69,-9,4,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#bc2337'; ctx.beginPath(); ctx.moveTo(-42,2); ctx.quadraticCurveTo(-38,23,11,14);
+    ctx.fillStyle = (SLEIGH_SKINS.find(s => s[0] === holidayProgress().skin) || SLEIGH_SKINS[0])[1]; ctx.beginPath(); ctx.moveTo(-42,2); ctx.quadraticCurveTo(-38,23,11,14);
     ctx.lineTo(22,0); ctx.quadraticCurveTo(8,9,-42,2); ctx.fill();
     ctx.strokeStyle = '#ffd36e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-44,22); ctx.lineTo(12,22);
     ctx.quadraticCurveTo(25,21,26,13); ctx.stroke();
@@ -261,6 +268,72 @@
     ctx.restore();
   }
   let holidayCheer = 0, holidayGiftsCaught = 0;
+  function celebrateHolidayFinish() {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'holidayFireworks';
+    canvas.setAttribute('aria-hidden', 'true');
+    overlay.appendChild(canvas);
+    const paint = canvas.getContext('2d');
+    if (!paint) { canvas.remove(); return; }
+    const colors = ['#ffd477', '#ff7899', '#77e8ee', '#b69bff', '#a8efaa'];
+    let width = 0, height = 0, last = 0, elapsed = 0, nextBurst = 0;
+    const sparks = [];
+    function resize() {
+      const w = overlay.clientWidth, h = overlay.clientHeight;
+      if (w === width && h === height) return;
+      width = w; height = h;
+      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
+      paint.setTransform(scale, 0, 0, scale, 0, 0);
+    }
+    function burst(index) {
+      const x = width * ([.18, .82, .33, .68, .12, .88][index % 6]);
+      const y = height * ([.27, .23, .15, .12, .55, .52][index % 6]);
+      const color = colors[index % colors.length];
+      for (let i = 0; i < 48; i++) {
+        const angle = i * Math.PI * 2 / 48;
+        const speed = 55 + Math.random() * 85;
+        sparks.push({x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          life: 1.5 + Math.random() * .8, color});
+      }
+    }
+    resize();
+    if (reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (let i = 0; i < 4; i++) burst(i);
+      for (const s of sparks) {
+        paint.fillStyle = s.color;
+        paint.beginPath(); paint.arc(s.x + s.vx * .55, s.y + s.vy * .55, 2, 0, Math.PI * 2); paint.fill();
+      }
+      return;
+    }
+    let count = 0;
+    function frame(time) {
+      if (!overlay.classList.contains('holidayFinish') || overlay.classList.contains('hidden')) {
+        canvas.remove(); return;
+      }
+      resize();
+      const dt = last ? Math.min((time - last) / 1000, .05) : 0;
+      last = time; elapsed += dt;
+      if (elapsed >= nextBurst && count < 10) { burst(count++); nextBurst += .7; }
+      paint.clearRect(0, 0, width, height);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.life -= dt;
+        if (s.life <= 0) { sparks.splice(i, 1); continue; }
+        const oldX = s.x, oldY = s.y;
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        s.vx *= Math.pow(.72, dt); s.vy += 38 * dt;
+        paint.globalAlpha = Math.min(1, s.life) * (reduceFlash ? .55 : .9);
+        paint.strokeStyle = s.color; paint.lineWidth = 2;
+        paint.beginPath(); paint.moveTo(oldX - s.vx * .045, oldY - s.vy * .045);
+        paint.lineTo(s.x, s.y); paint.stroke();
+      }
+      paint.globalAlpha = 1;
+      if (count < 10 || sparks.length) requestAnimationFrame(frame);
+      else canvas.remove();
+    }
+    requestAnimationFrame(frame);
+  }
   function santaCheer() {
     holidayCheer = 1.1;
     sfx.winterBell();
@@ -276,7 +349,7 @@
     spaceshipSpawnTimer -= dt;
     if (spaceshipSpawnTimer <= 0) {
       asteroids.push({x: 20+Math.random()*(W-60), y:-24,
-        vx:0, vy:65+Math.random()*155, r:14, value:1, color:['#e74450','#37a66a','#a35ed5'][Math.floor(Math.random()*3)]});
+        vx:0, vy:65+Math.random()*155, r:14, value:1, color:GIFT_PALETTE[Math.floor(Math.random()*GIFT_PALETTE.length)][0]});
       spaceshipSpawnTimer = .55;
     }
     for (const gift of asteroids) {
@@ -284,6 +357,7 @@
       for (const key of ACTIVE_KEYS) {
         const s=ships[key];
         if (!gift.dead && giftTouchesSleigh(gift,s)) {
+          holidayGiftSparkles(gift.x,gift.y);
           gift.dead=true; holidayGiftsCaught++; cores++; score+=10; santaCheer(); updateHud(); break;
         }
       }
@@ -292,9 +366,16 @@
     spaceshipTimer -= dt;
     if (spaceshipTimer <= 0) {
       state='gameover'; stageTimerEl.classList.add('hidden'); updateHud();
+      if (holidayRunClean && !holidayProgress().clean) {
+        holidayProgress().clean = true; saveHolidayProgress();
+        unlockAchievement("flawlessHoliday", language === "pl" ? "Idealny ratunek!" : "Flawless rescue!", true);
+      }
       const result = `Gifts caught: ${holidayGiftsCaught}. Final score: ${fmtNum(score)}.`;
       const title = holidayGiftsCaught ? 'Christmas saved!' : 'Gift run complete';
       showOverlay(title, result, 'Main Menu', () => returnToMenu(), false);
+      renderHolidayRunSummary();
+      overlay.classList.add('holidayFinish');
+      celebrateHolidayFinish();
       announceSR(tr(title) + ' ' + tr(result));
     }
   }

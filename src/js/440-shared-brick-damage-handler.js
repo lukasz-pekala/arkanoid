@@ -31,6 +31,7 @@
     }
     b.hp -= dmg;
     score += 10;
+    if (b.frozen && holidayActive) b.holidayCrackAt = performance.now();
     if (b.frozen) {
       // Still iced — every ordinary hit chips real HP off it (same as any other brick) but
       // it stays visibly frozen the whole time instead of losing the ice after one hit; only

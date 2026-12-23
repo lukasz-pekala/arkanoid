@@ -113,18 +113,34 @@ async function main() {
   if (end < 0) throw new Error('Game closure not found');
   fs.writeFileSync(auditHtml, html.slice(0,end) +
     `let auditTarget = null; window.__campaignTest = {
-    simulate: (n, diff) => {
-      muted = true; gameMode = 'single'; difficulty = diff;
-      startGame(n, false, true);
-      let steps=0;
-      for (;steps<36000 && state==='playing';steps++) {
-        if (!ball.launched && !collectingFinalGifts()) launchBall();
-        const target = rallyLandingX(ball.x,ball.y,ball.vx,ball.vy,PADDLE_Y,ballRadius(),W);
-        if (target !== null) mouseX = clamp(target + Math.sin(steps/250)*paddles.red.width*.22,0,W);
-        update(1/120);
-      }
-      return {level:n,difficulty:diff,state,seconds:steps/120,lives,
-        remaining:bricks.filter(b=>b.alive && b.type!=='wall').length};
+    simulate: (n, diff, seed, pilot) => {
+      const originalRandom = Math.random;
+      Math.random = mulberry32(seed);
+      try {
+        muted = true; gameMode = 'single'; difficulty = diff;
+        startGame(n, false, true);
+        let steps=0;
+        for (;steps<36000 && state==='playing';steps++) {
+          if (!ball.launched && !collectingFinalGifts()) launchBall();
+          const target = rallyLandingX(ball.x,ball.y,ball.vx,ball.vy,PADDLE_Y,ballRadius(),W);
+          if (target !== null) {
+            const remaining = bricks.filter(b=>b.alive && b.type!=='wall');
+            if (pilot === 'aim' && remaining.length <= 3 && remaining.length > 0) {
+              const b = remaining.reduce((best,candidate) =>
+                Math.abs(candidate.x+candidate.w/2-target) < Math.abs(best.x+best.w/2-target) ? candidate : best);
+              const angle = Math.atan2(b.x+b.w/2-target, PADDLE_Y-(b.y+b.h/2));
+              const offset = clamp(angle/(Math.PI/3), -.85, .85) * paddles.red.width/2;
+              mouseX = clamp(target-offset,0,W);
+            } else mouseX = clamp(target + Math.sin(steps/250)*paddles.red.width*.22,0,W);
+          }
+          update(1/120);
+        }
+        const remaining = bricks.filter(b=>b.alive && b.type!=='wall');
+        return {level:n,difficulty:diff,seed,pilot,state,seconds:steps/120,lives,
+          remaining:remaining.length,
+          targets:state === 'playing' ? remaining.map(b => ({type:b.type,boss:b.isBoss,hp:b.hp,x:b.x,y:b.y})) : [],
+          ball:state === 'playing' ? {x:ball.x,y:ball.y,vx:ball.vx,vy:ball.vy,launched:ball.launched} : null};
+      } finally { Math.random = originalRandom; }
     },
     clear: () => { ball.launched = true; bricks.forEach(b => b.alive = false); },
     lastGift: () => { bricks.forEach(b => b.alive = false); resetBall(); spawnGiftFountain(W/2, 100); },
@@ -191,10 +207,18 @@ async function main() {
 
 
   await waitFor(visible('overlay'), 'menu');
-  for (const difficulty of ['easy','medium','hard','veryhard']) {
-    for (const n of [1,2,3,4,5]) {
-      const result = await evalJs(`window.__campaignTest.simulate(${n}, '${difficulty}')`);
-      console.log(JSON.stringify(result));
+  const trialArg = process.argv.find(arg => arg.startsWith('--trials='));
+  const trials = trialArg ? Number(trialArg.slice('--trials='.length)) : 1;
+  const pilotArg = process.argv.find(arg => arg.startsWith('--pilot='));
+  const pilot = pilotArg ? pilotArg.slice('--pilot='.length) : 'baseline';
+  if (!Number.isInteger(trials) || trials < 1 || trials > 100) throw new Error('trials must be an integer from 1 to 100');
+  if (!['baseline','aim'].includes(pilot)) throw new Error('pilot must be baseline or aim');
+  for (let trial = 1; trial <= trials; trial++) {
+    for (const difficulty of ['easy','medium','hard','veryhard']) {
+      for (const n of [1,2,3,4,5]) {
+        const result = await evalJs(`window.__campaignTest.simulate(${n}, '${difficulty}', ${trial}, '${pilot}')`);
+        console.log(JSON.stringify(result));
+      }
     }
   }
   if (exceptions.length) throw new Error(exceptions.join('\n'));
