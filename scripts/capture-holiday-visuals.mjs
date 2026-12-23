@@ -30,9 +30,9 @@ fs.writeFileSync(probe,html.slice(0,end)+`
     boss:()=>{startGame(4,false,true);seenMechanics=new Set(Object.keys(mechanicGuide));bricks.forEach(b=>b.spawnProgress=1);sectorCard.life=2;draw();},
     finish:()=>{
       startGame(5,false,true); seenMechanics=new Set(Object.keys(mechanicGuide)); startSpaceshipStage();
-      state='gameover'; document.querySelectorAll('.toast').forEach(e=>e.remove());
+      runStats.peakCombo=8; holidayGiftsCaught=18; state='gameover'; document.querySelectorAll('.toast').forEach(e=>e.remove());
       showOverlay('Christmas saved!','Gifts caught: 18. Final score: 2400.','Main Menu',()=>returnToMenu(),false);
-      overlay.classList.add('holidayFinish');celebrateHolidayFinish();
+      overlay.classList.add('holidayFinish');renderHolidayRunSummary();showHolidayFinishCard();celebrateHolidayFinish();
     }
   };
 `+html.slice(end));
@@ -56,6 +56,15 @@ try{
  await page.evaluate(()=>window.__holidayPreview.finish());
  await page.waitForTimeout(1100);
  await page.screenshot({path:path.join(out,'fireworks.png')});
+ await page.setViewportSize({width:712,height:393});
+ await page.waitForTimeout(300);
+ await page.screenshot({path:path.join(out,'finish-card-712.png')});
+ await page.setViewportSize({width:390,height:700});
+ await page.waitForTimeout(300);
+ await page.screenshot({path:path.join(out,'finish-card-mobile.png')});
+ await page.locator('#startBtn').click();
+ if(await page.locator('.holidayFinishCard').count()) throw Error('Finish card was not removed');
+ if(!await page.locator('#menuHero').isVisible()) throw Error('Menu was not restored');
  if(errors.length) throw Error(errors.join('\n'));
 } finally{await browser.close();}
 

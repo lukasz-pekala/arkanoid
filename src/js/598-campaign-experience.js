@@ -11,7 +11,7 @@
     gifts: ['Gift catch', 'Łapanie prezentów', 'Move the sleigh left and right to catch falling gifts.', 'Przesuwaj sanie w lewo i w prawo, aby łapać prezenty.', '🎁', '#318264']
   };
   let seenMechanics = new Set();
-  let previewTimer = 0, previewReturnState = null;
+  let previewOpenedAt = null, previewReturnState = null;
   let previewSpawnSnapshot = [];
   const previewDialog = document.getElementById('mechanicPreview');
   function drawMechanicSwatch(badge, kind) {
@@ -28,7 +28,12 @@
     badge.classList.add('brickSwatch');
   }
   function closeMechanicPreview() {
-    clearTimeout(previewTimer);
+    if (previewOpenedAt !== null) {
+      const elapsed = performance.now() - previewOpenedAt;
+      runStats.startTime += elapsed;
+      if (previewReturnState === 'playing') levelStats.startTime += elapsed;
+      previewOpenedAt = null;
+    }
     for (const [brick, progress] of previewSpawnSnapshot) brick.spawnProgress = progress;
     previewSpawnSnapshot = [];
     if (previewDialog.open) previewDialog.close();
@@ -77,6 +82,7 @@
         copy.append(title, detail); row.append(badge, copy); items.append(row);
       }
       previewReturnState = state; state = 'mechanicPreview';
+      previewOpenedAt = performance.now();
       if (expectedState === 'playing') {
         previewSpawnSnapshot = levelBricks.map(b => [b, b.spawnProgress]);
         for (const b of levelBricks) b.spawnProgress = 1;
@@ -84,7 +90,6 @@
       previewDialog.showModal();
       fresh.forEach(k => seenMechanics.add(k));
       updateHud();
-      previewTimer = setTimeout(closeMechanicPreview, Math.min(9000, Math.max(5000, fresh.length * 2200)));
     });
   }
   function updateCampaignProgress() {

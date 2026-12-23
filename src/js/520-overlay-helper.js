@@ -2,6 +2,7 @@
   let pendingContinue = null;
   function showOverlay(title, text, btnLabel, onContinue, showSelectors) {
     document.getElementById('holidayRunSummary').classList.add('hidden');
+    restoreHolidayFinishCard();
     overlay.classList.remove('holidayFinish');
     overlay.querySelectorAll('.holidayFireworks').forEach(canvas => canvas.remove());
     overlay.querySelector('h1').textContent = title;

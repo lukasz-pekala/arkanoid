@@ -49,7 +49,7 @@
     // regardless of state, same as the other transient VFX above.
     for (const f of impactFlashes) f.life -= dt;
     impactFlashes = impactFlashes.filter(f => f.life > 0);
-    if (sectorCard) {
+    if (sectorCard && state !== 'mechanicPreview' && state !== 'paused') {
       sectorCard.life -= dt;
       if (sectorCard.life <= 0) sectorCard = null;
     }
