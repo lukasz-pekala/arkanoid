@@ -58,7 +58,7 @@
   #overlay.holidayFinish .holidayFinishCard {
     box-sizing: border-box;
     width: min(620px, 100%);
-    padding: clamp(20px, 5vw, 48px);
+    padding: clamp(28px, 6vw, 56px) clamp(20px, 5vw, 48px);
     border: 2px solid #e9c579;
     border-radius: 22px;
     background: rgba(15, 38, 43, .94);
@@ -107,7 +107,7 @@
       justify-content: flex-start;
     }
     #overlay.holidayFinish .holidayFinishCard {
-      padding: 12px 24px;
+      padding: 16px 24px;
       gap: 8px;
       border-radius: 16px;
     }
