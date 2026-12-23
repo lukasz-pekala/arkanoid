@@ -339,7 +339,10 @@
     }
     ctx.save(); ctx.shadowBlur = 0;
     ctx.strokeStyle = bad ? '#ffb7bb' : '#ffe09a'; ctx.lineWidth = 1.5;
+    if (bad) ctx.setLineDash([3,3]);
     roundRect(ctx,-CAPSULE_W/2-2,-CAPSULE_H/2-2,CAPSULE_W+4,CAPSULE_H+4,7); ctx.stroke();
+    ctx.setLineDash([]);
+    if (bad) drawHolidayHazardMark(ctx);
     ctx.fillStyle = bad ? '#ff6675' : '#fff1be';
     for (const x of [-CAPSULE_W/2+3,CAPSULE_W/2-3]) {
       ctx.beginPath(); ctx.arc(x,-CAPSULE_H/2-2,2,0,Math.PI*2); ctx.fill();

@@ -1,0 +1,13 @@
+.holidayShop .shopItem .row:has(.holidayPurchaseReason) {
+  flex-wrap: wrap;
+}
+.holidayPurchaseReason {
+  display: block;
+  flex: 1 0 100%;
+  color: #ffe2af;
+  line-height: 1.35;
+  font-size: .82rem;
+}
+.holidayShop .capsuleSwatch canvas {
+  max-width: none;
+}

@@ -44,10 +44,13 @@
         sw.style.color = color;
         // Draw the same symbol as the falling pickup, so the guide is a true legend.
         const icon = document.createElement('canvas');
-        icon.width = 24; icon.height = 24; icon.setAttribute('aria-hidden', 'true');
+        icon.width = holidayActive ? 30 : 24; icon.height = holidayActive ? 26 : 24; icon.setAttribute('aria-hidden', 'true');
         const iconCtx = icon.getContext('2d');
-        iconCtx.translate(12, 12); iconCtx.fillStyle = color; iconCtx.strokeStyle = color;
-        if ((holidayActive && drawHolidayPickupArt(iconCtx, key)) || drawCapsuleIcon(iconCtx, key)) sw.appendChild(icon);
+        iconCtx.translate(holidayActive ? 15 : 12, 12); iconCtx.fillStyle = color; iconCtx.strokeStyle = color;
+        if ((holidayActive && drawHolidayPickupArt(iconCtx, key)) || drawCapsuleIcon(iconCtx, key)) {
+          if (holidayActive && info.kind === 'impediment') drawHolidayHazardMark(iconCtx);
+          sw.appendChild(icon);
+        }
         else sw.textContent = info.label;
         const txt = document.createElement('span');
         txt.textContent = (holidayActive && holidayPickupName(key)) || tr(info.name);

@@ -51,6 +51,15 @@
     }
     ctx.restore(); return true;
   }
+  // A corner warning mark keeps hazards identifiable without relying on color.
+  function drawHolidayHazardMark(ctx) {
+    ctx.save();
+    ctx.fillStyle = '#ffe3a2'; ctx.strokeStyle = '#24182a'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(7,-10); ctx.lineTo(12,-2); ctx.lineTo(2,-2);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#24182a'; ctx.fillRect(6.4,-7.7,1.3,3);
+    ctx.fillRect(6.4,-3.8,1.3,1.3); ctx.restore();
+  }
   function holidayPickupFeedback(type) {
     const pl = language === 'pl';
     const feedback = {
@@ -79,6 +88,25 @@
     const cards = [...shopItemsEl.querySelectorAll('.shopItem')];
     for (const card of cards) {
       const title = card.querySelector('h3')?.textContent || '';
+      const buttons = [...card.querySelectorAll('button')];
+      for (const button of buttons) {
+        if (!button.disabled) continue;
+        const price = Number(button.textContent.match(/—\s*(\d+)/)?.[1]);
+        const reason = button.textContent === 'MAXED'
+          ? (pl ? 'Osiągnięto maksymalny poziom.' : 'Maximum level reached.')
+          : price > cores
+            ? (pl ? 'Brakuje ' + (price - cores) + ' pierników.' : 'Need ' + (price - cores) + ' more gingerbread.')
+            : (pl ? 'Osiągnięto limit amunicji.' : 'Ammo capacity reached.');
+        const hint = document.createElement('small');
+        hint.className = 'holidayPurchaseReason';
+        hint.textContent = button.textContent + ' · ' + reason;
+        button.parentElement.appendChild(hint);
+        button.title = reason;
+        button.setAttribute('aria-label', button.textContent + ' · ' + reason);
+      }
+      const icon = card.querySelector('.icon');
+      if (icon && title === 'Snowball Launcher') icon.textContent = '❄⁺';
+      if (icon && title === 'Gun Ammo') icon.textContent = '❄▤';
       const note = document.createElement('small'); note.className = 'holidayShopNote';
       const life = title === 'Reinforced Hull';
       const ammo = title === 'Gun Ammo' || title === 'Snowball volleys';
@@ -90,7 +118,7 @@
         const labels = {
           'Paddle Plating': ['Szersza paletka', '+8% szerokości paletki na poziom.'],
           'Cannon Rounds': ['Moc działa', '+1 do obrażeń działa na poziom.'],
-          'Salvage Scanner': ['Szansa na bonus', '+6% szansy na kapsułę na poziom.'],
+          'Salvage Scanner': ['Szansa na bonus', '+6 punktów procentowych szansy na bonus na poziom.'],
           'Thruster Boost': ['Szybsze sanie', '+15% szybkości sań na poziom.'],
           'Reinforced Hull': ['Dodatkowe życie', '+1 życie natychmiast.'],
           'Gun Ammo': ['Amunicja do śnieżek', 'Uzupełnia wspólną amunicję działa.']
@@ -105,9 +133,11 @@
           'Salvage Scanner':'Bonus chance','Thruster Boost':'Faster sleigh','Reinforced Hull':'Extra life'};
         if (names[title]) card.querySelector('h3').textContent = names[title];
       }
-      const recommended = (level === 1 && title === 'Paddle Plating') ||
-        (level === 3 && (life || title === 'Snowball Launcher')) ||
-        (level === 4 && title === 'Paddle Plating');
+      const available = buttons.some(button => !button.disabled);
+      const recommended = available && ((level === 1 && title === 'Paddle Plating' && upgrades.paddleWidth < 4) ||
+        (level === 3 && ((life && lives <= 2) ||
+          (title === 'Snowball Launcher' && !weaponsOwned.rocket))) ||
+        (level === 4 && title === 'Paddle Plating' && upgrades.paddleWidth < 4));
       if (recommended) {
         card.classList.add('holidayRecommended');
         const badge = document.createElement('span'); badge.className = 'holidayShopBadge';
