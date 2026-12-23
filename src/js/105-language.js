@@ -237,6 +237,7 @@
     const story = document.getElementById('holidayStory');
     if (!story.classList.contains('hidden') && story.dataset.chapter !== undefined) {
       showHolidayStory(Number(story.dataset.chapter));
+      if (state === 'menu' && story.dataset.chapter === '0') updateHolidayIntroGoal();
     }
     updateSpecialMeterCopy(specialMeter >= SPECIAL_METER_MAX);
     if (!collectionOverlay.classList.contains('hidden')) openCollection();
@@ -245,6 +246,7 @@
     if (state === 'shop') {
       document.getElementById('shopTitle').textContent = tr(holidayActive ? 'Santa’s Workshop' : 'SUPPLY DEPOT');
       updateShopIntro();
+      if (holidayActive) renderShop();
     }
     if (state === 'paused') updatePauseControls();
     if (!howToPlayOverlay.classList.contains('hidden')) updateHowToPlayControlsText();

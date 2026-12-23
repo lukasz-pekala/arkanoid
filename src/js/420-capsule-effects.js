@@ -41,6 +41,6 @@
     // generic pickup click, so skip it for those.
     if (type !== 'extralife' && type !== 'slowball' && type !== 'fastball') sfx.capsule();
     vibrate(info.kind === 'impediment' ? [15, 30, 15] : 15);
-    if (pickupToasts) showToast(`${(holidayActive && holidayPickupName(type)) || info.name}!`);
+    if (pickupToasts) showToast(holidayActive ? holidayPickupFeedback(type) : info.name + '!');
   }
 

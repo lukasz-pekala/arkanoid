@@ -117,7 +117,7 @@ async function main() {
     lastGift: () => { bricks.forEach(b => b.alive = false); resetBall(); spawnGiftFountain(W/2, 100); },
     removeGifts: () => { capsules = capsules.filter(c => !c.giftFountain); },
     tryLaunch: () => { launchBall(); return ball.launched; },
-    status: () => ({state, level, sceneMode, holidayActive, x: ships.red.x, y: ships.red.y}),
+    status: () => ({state, level, sceneMode, holidayActive, cores, x: ships.red.x, y: ships.red.y}),
     lose: () => { lives = 1; score = 99999; ball.launched = true; ball.y = H + 100; extraBalls = []; },
     finish: () => { spaceshipTimer = 0.01; },
     catchProbe: offset => {
@@ -218,16 +218,21 @@ async function main() {
   })()`);
   if (layoutAudit.length) throw new Error(layoutAudit.join(', '));
   console.log('Seed audit passed for 200 mode/difficulty/level combinations; 160 normal previews match');
-  await evalJs(`document.querySelector('[data-language="pl"]').click(); document.getElementById('holidayBtn').click();`);
+  const dismissPreview = async () => {
+    await evalJs("if (document.getElementById('mechanicPreview').open) document.getElementById('mechanicPreviewContinue').click()");
+  };
+  await evalJs(`document.querySelector('[data-language="pl"]').click(); document.querySelector('.campaignBtn[data-campaign="christmas"]').click();`);
   await sleep(200);
   await evalJs("document.getElementById('startBtn').click()");
   await waitFor(hidden('overlay'), 'holiday start');
+  await dismissPreview();
   await evalJs("window.__campaignTest.lose()");
   await waitFor(visible('overlay'), 'holiday game over');
   if (await evalJs("!document.getElementById('scoreEntry').classList.contains('hidden')"))
     throw new Error('Holiday score offered to regular leaderboard');
   await evalJs("document.getElementById('startBtn').click()");
   await waitFor(hidden('overlay'), 'holiday retry');
+  await dismissPreview();
   if (!await evalJs('window.__campaignTest.status().holidayActive'))
     throw new Error('Retry switched out of holiday mode');
   for (let n=1;n<=5;n++) {
@@ -267,11 +272,17 @@ async function main() {
     } else await evalJs('window.__campaignTest.clear()');
     await waitFor(visible('overlay'), 'level clear');
     await evalJs("document.getElementById('startBtn').click()");
+    await dismissPreview();
     if (n<5) {
       await waitFor(visible('shopOverlay'), 'workshop');
       const info = await evalJs("document.getElementById('shopIntro').textContent");
       if (!info.includes('opcjonalne')) throw new Error('Missing workshop guidance: '+info);
       if (n === 1) {
+        const firstReward = await evalJs('window.__campaignTest.status().cores');
+        if (firstReward !== 20) throw new Error('First gate reward missing: ' + firstReward);
+        const shopCopy = await evalJs("({currency:document.getElementById('shopCurrencyLabel').textContent, recommended:!!document.querySelector('.holidayRecommended'), notes:document.querySelectorAll('.holidayShopNote').length})");
+        if (!shopCopy.currency.includes('pierniki') || !shopCopy.recommended || !shopCopy.notes)
+          throw new Error('Holiday shop guidance missing: ' + JSON.stringify(shopCopy));
         await evalJs("window.__campaignTest.fund()");
         await evalJs(`[...document.querySelectorAll('#shopItems .shopItem')].find(card => card.querySelector('h3')?.textContent === 'Wyrzutnia śnieżek').querySelector('button').click()`);
         const purchase = await evalJs("window.__campaignTest.rocketStatus()");
@@ -298,9 +309,11 @@ async function main() {
         await evalJs("document.querySelector('[data-language=\"pl\"]').click()");
       }
       await evalJs("document.getElementById('shopContinueBtn').click()");
+      await dismissPreview();
     }
   }
   await waitFor("window.__campaignTest.status().state === 'spaceship'", 'gift catch');
+  await dismissPreview();
   const probes = await evalJs('[window.__campaignTest.catchProbe(-39),window.__campaignTest.catchProbe(20),window.__campaignTest.catchProbe(50)]');
   if (JSON.stringify(probes) !== JSON.stringify([1,1,0])) throw new Error('Sleigh collection bounds incorrect: '+JSON.stringify(probes));
   await evalJs('window.__campaignTest.resetGifts()');

@@ -24,6 +24,11 @@
     }
   }
   function updatePauseControls() {
+    const restartExplanation = document.getElementById('restartExplanation');
+    restartExplanation.textContent = holidayActive
+      ? (language === 'pl' ? 'Powtórzyć poziom? Wynik, pierniki i rozbite klocki z tej próby zostaną cofnięte.'
+        : 'Restart this level? Score, gingerbread and bricks from this attempt will be rolled back.')
+      : tr('Restart this level? Progress in this attempt (score, cores, bricks) will be rolled back.');
     // DESKTOP: pause hint reflects BOTH players' ACTUAL current keybinds (Desktop#1 made Green
     // rebindable too, same as Red always was), not hardcoded defaults — the fixed Q/I swap +
     // 1-4/6-9 select keys are never rebindable, so those stay literal.
@@ -152,6 +157,8 @@
     pauseMainViewEl.classList.remove('hidden');
     // Roll back anything earned in this attempt so restarting can't be used to farm cores/score.
     if (levelStartSnapshot) {
+      if (holidayActive) lives = levelStartSnapshot.lives;
+      holidayRunClean = levelStartSnapshot.holidayRunClean;
       score = levelStartSnapshot.score;
       cores = levelStartSnapshot.cores;
       specialMeter = levelStartSnapshot.specialMeter;

@@ -47,7 +47,7 @@
         icon.width = 24; icon.height = 24; icon.setAttribute('aria-hidden', 'true');
         const iconCtx = icon.getContext('2d');
         iconCtx.translate(12, 12); iconCtx.fillStyle = color; iconCtx.strokeStyle = color;
-        if (drawCapsuleIcon(iconCtx, key)) sw.appendChild(icon);
+        if ((holidayActive && drawHolidayPickupArt(iconCtx, key)) || drawCapsuleIcon(iconCtx, key)) sw.appendChild(icon);
         else sw.textContent = info.label;
         const txt = document.createElement('span');
         txt.textContent = (holidayActive && holidayPickupName(key)) || tr(info.name);

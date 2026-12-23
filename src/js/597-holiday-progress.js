@@ -29,7 +29,13 @@
     try { localStorage.setItem(HOLIDAY_SAVE_KEY, JSON.stringify(holidayProgress())); }
     catch (_) { markStorageUnavailable(); }
   }
+  const HOLIDAY_FIRST_CLEAR_GINGERBREAD = 20;
   function collectHolidayOrnament(n) {
+    // Paid once per run on clearing the first gate, including repeat campaigns.
+    if (n === 1) {
+      cores += HOLIDAY_FIRST_CLEAR_GINGERBREAD;
+      showToast(language === 'pl' ? '+20 pierników za otwarcie bramy' : '+20 gingerbread for opening the gate', true);
+    }
     const p = holidayProgress();
     if (n < 1 || n > 5 || p.ornaments.includes(n)) return;
     p.ornaments.push(n);

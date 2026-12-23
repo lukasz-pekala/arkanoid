@@ -393,3 +393,31 @@ test('holiday cannon upgrades fire one, two and three snowballs with matching am
   assert.equal(ctx.weaponAmmo.gun, 1);
   assert.equal(ctx.projectiles[0].snowball, undefined);
 });
+
+test('first Christmas gate funds a useful purchase after two coal pickups', () => {
+  const fs = require('node:fs'), vm = require('node:vm');
+  const read = file => fs.readFileSync(path.join(__dirname, '../src/js', file), 'utf8');
+  const holiday = read('595-holiday.js');
+  const patterns = holiday.slice(holiday.indexOf('  const HOLIDAY_PATTERNS'), holiday.indexOf('  let selectedCampaign'));
+  const grid = vm.runInNewContext(patterns + '\n holidayGrid')(5, 10, 1);
+  const bricks = grid.flat().filter(Boolean).length;
+  const progress = read('597-holiday-progress.js');
+  const reward = Number(/HOLIDAY_FIRST_CLEAR_GINGERBREAD = (\d+)/.exec(progress)[1]);
+  assert.equal(bricks, 34);
+  assert.ok(bricks + reward - 2 * 10 >= 30);
+});
+
+test('holiday pickup illustrations support the key symbols and feedback is localized', () => {
+  const fs = require('node:fs'), vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname, '../src/js/596-holiday-pickup-art.js'), 'utf8');
+  const context = { language: 'pl', PERK_DURATION: 11.25, IMPEDIMENT_DURATION: 9 };
+  vm.runInNewContext(source, context);
+  const canvas = new Proxy({}, { get: (obj, key) => obj[key] || (() => {}), set: (obj, key, val) => (obj[key] = val, true) });
+  for (const type of ['extralife','ammoRocket','naughtyCoal','christmasStar','widepaddle']) {
+    assert.equal(context.drawHolidayPickupArt(canvas, type), true);
+  }
+  assert.equal(context.drawHolidayPickupArt(canvas, 'unknown'), false);
+  assert.match(context.holidayPickupFeedback('widepaddle'), /11.25 s/);
+  context.language = 'en';
+  assert.match(context.holidayPickupFeedback('extralife'), /Extra life/);
+});

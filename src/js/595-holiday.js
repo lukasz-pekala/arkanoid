@@ -46,6 +46,7 @@
     showOverlay('Holiday rescue', 'Break five gates blocking Santa. The comet is scenery. Watch out for the Grinch, then catch falling presents!',
       'Start holiday rescue', () => startGame(1, false, true), false);
     showHolidayStory(0);
+    updateHolidayIntroGoal();
     mainMenuBtn.classList.remove('hidden');
   }
   // Each chapter is revealed after its corresponding level is cleared.
@@ -320,6 +321,22 @@
   }
   function drawHolidayPickupTrim(ctx, type) {
     const bad = CAPSULE_INFO[type].kind === 'impediment';
+    ctx.save();
+    ctx.fillStyle = CAPSULE_INFO[type].color;
+    ctx.fillRect(-13,-9,26,18);
+    ctx.scale(.77,.77);
+    const drawn = drawHolidayPickupArt(ctx, type);
+    ctx.restore();
+    if (!drawn) {
+      // Restore the original glyph for pickups without a custom illustration.
+      ctx.fillStyle = CAPSULE_INFO[type].color;
+      ctx.fillRect(-13,-9,26,18);
+      ctx.fillStyle = '#160e2e'; ctx.strokeStyle = '#160e2e';
+      if (!drawCapsuleIcon(ctx,type)) {
+        ctx.font = scaledCanvasFont(13); ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(CAPSULE_INFO[type].label,0,1);
+      }
+    }
     ctx.save(); ctx.shadowBlur = 0;
     ctx.strokeStyle = bad ? '#ffb7bb' : '#ffe09a'; ctx.lineWidth = 1.5;
     roundRect(ctx,-CAPSULE_W/2-2,-CAPSULE_H/2-2,CAPSULE_W+4,CAPSULE_H+4,7); ctx.stroke();

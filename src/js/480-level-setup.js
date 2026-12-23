@@ -28,8 +28,8 @@
     levelStats = freshLevelStats(score);
     levelStats.startTime = performance.now();
     levelStartSnapshot = {
-      score, cores, specialMeter, weaponAmmo: { ...weaponAmmo },
-      peakCombo: runStats.peakCombo, bricksBroken: runStats.bricksBroken
+      score, cores, lives, specialMeter, weaponAmmo: { ...weaponAmmo },
+      holidayRunClean, peakCombo: runStats.peakCombo, bricksBroken: runStats.bricksBroken
     };
     const rng = levelRng(n);
     const extraRows = Math.min(2, Math.floor((n - 1) / 2));
@@ -258,6 +258,7 @@
     scoreEl.textContent = fmtNum(score);
     coresEl.textContent = cores;
     document.getElementById('currencyLabel').textContent = tr(holidayActive ? 'Gingerbread:' : 'Cores:');
+    document.getElementById('currencyLabel').classList.toggle('gingerbreadCurrency', holidayActive);
     document.getElementById('shopCurrencyLabel').textContent = tr(holidayActive ? 'Gingerbread available:' : 'Cores available:');
     heartsRowEl.textContent = '♥'.repeat(Math.max(0, lives));
     livesRowEl.setAttribute('aria-label', `${tr('Lives:')} ${Math.max(0, lives)}`);
