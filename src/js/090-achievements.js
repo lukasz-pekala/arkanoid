@@ -32,6 +32,7 @@
   // here rather than invented fresh copy, so the Collection screen can never describe an
   // achievement in a way that contradicts what actually unlocked it.
   const ACHIEVEMENT_INFO = {
+    flawlessHoliday: 'Flawless rescue',
     combo10: '10x Combo!',
     combo20: '20x Combo — on fire!',
     firstWall: 'First Wall Brick spotted',
@@ -43,4 +44,3 @@
     clusterBombs: 'Cluster Bombs! (Fireball + Multiball)',
     bossDefeated: 'Boss Brick defeated!'
   };
-

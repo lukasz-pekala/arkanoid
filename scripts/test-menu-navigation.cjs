@@ -1,0 +1,43 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const root = path.resolve(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8');
+(async () => {
+  const browser = await chromium.launch({headless:true, channel:'chrome'});
+  try {
+    const page = await browser.newPage({viewport:{width:1280,height:900}});
+    const errors = [];
+    page.on('pageerror', e => errors.push(String(e)));
+    await page.route('http://menu.test/**', r => r.fulfill({contentType:'text/html; charset=utf-8',body:html}));
+    const home = () => page.goto('http://menu.test/');
+    await home();
+    assert.equal(await page.locator('#startBtn').isVisible(), false);
+    await page.locator('#difficultySlider').focus();
+    await page.locator('#difficultySlider').press('End');
+    assert.equal(await page.locator('.diffBtn.active').getAttribute('data-diff'), 'veryhard');
+    await page.locator('.diffBtn[data-diff="medium"]').click();
+    assert.equal(await page.locator('#difficultySlider').inputValue(), '1');
+    await page.locator('[data-campaign="classic"]').click();
+    await page.locator('#mechanicPreview[open]').waitFor();
+    await page.locator('#mechanicPreviewContinue').click();
+    await page.locator('#onscreenPauseBtn').click();
+    assert.equal(await page.locator('#pauseOverlay').isVisible(), true);
+    await home();
+    await page.locator('[data-campaign="christmas"]').click();
+    assert.equal(await page.locator('#holidayStory').isVisible(), true);
+    await page.locator('#startBtn').click();
+    await page.locator('#mechanicPreview[open]').waitFor();
+    await page.locator('#mechanicPreviewContinue').click();
+    await home();
+    await page.locator('.modeBtn[data-mode="coop"]').click();
+    await page.locator('[data-campaign="classic"]').click();
+    assert.equal(await page.locator('#coopSetupPrompt').isVisible(), true);
+    await home();
+    await page.locator('#helpBtn').click();
+    assert.equal(await page.locator('#helpOverlay').isVisible(), true);
+    assert.deepEqual(errors, []);
+    console.log('Menu navigation browser checks passed');
+  } finally { await browser.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });

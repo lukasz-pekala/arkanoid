@@ -53,3 +53,69 @@
   @media (prefers-reduced-motion: reduce) {
     #overlay.holidayFinish::before, #overlay.holidayFinish::after { animation: none; }
   }
+
+  /* A single frame around all visible holiday result content. */
+  #overlay.holidayFinish .holidayFinishCard {
+    box-sizing: border-box;
+    width: min(620px, 100%);
+    padding: clamp(28px, 6vw, 56px) clamp(20px, 5vw, 48px);
+    border: 2px solid #e9c579;
+    border-radius: 22px;
+    background: rgba(15, 38, 43, .94);
+    box-shadow: 0 0 42px rgba(255, 207, 105, .22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(16px, 3vw, 26px);
+    flex: 0 0 auto;
+    margin: auto;
+  }
+  #overlay.holidayFinish .holidayFinishCard #menuHero {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  #overlay.holidayFinish .holidayFinishCard h1 {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    letter-spacing: .035em;
+    -webkit-text-fill-color: currentColor;
+  }
+  #overlay.holidayFinish .holidayFinishCard #menuButtons {
+    width: 100%;
+    max-width: 440px;
+    margin: 0;
+  }
+  #overlay.holidayFinish .holidayFinishCard #overlayMessage {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  #overlay.holidayFinish .holidayFinishCard #holidayRunSummary {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  @media (max-height: 480px) {
+    #overlay.holidayFinish { justify-content: flex-start; }
+    #overlay.holidayFinish .holidayFinishCard { margin: auto; }
+  }
+
+  @media (max-height: 480px) {
+    #overlay.holidayFinish {
+      padding: 54px 12px 12px;
+      justify-content: flex-start;
+    }
+    #overlay.holidayFinish .holidayFinishCard {
+      padding: 16px 24px;
+      gap: 8px;
+      border-radius: 16px;
+    }
+    #overlay.holidayFinish .holidayFinishCard #menuHero { gap: 4px; }
+    #overlay.holidayFinish .holidayFinishCard #menuHero::before { font-size: 18px; }
+    #overlay.holidayFinish .holidayFinishCard h1 { font-size: clamp(24px, 6vw, 32px); }
+    #overlay.holidayFinish .holidayFinishCard #holidayRunSummary { margin: 0; gap: 8px; }
+    #overlay.holidayFinish .holidayFinishCard #holidayRunSummary div { padding: 6px 12px; }
+    #overlay.holidayFinish .holidayFinishCard #holidayRunSummary b { font-size: 19px; }
+    #overlay.holidayFinish .holidayFinishCard #startBtn { min-height: 44px; padding: 8px 16px; }
+  }

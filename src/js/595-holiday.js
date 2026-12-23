@@ -110,7 +110,7 @@
     ctx.strokeStyle = '#d8ad75'; ctx.beginPath(); ctx.moveTo(60,-15); ctx.lineTo(55,-27); ctx.lineTo(51,-29);
     ctx.moveTo(56,-23); ctx.lineTo(60,-28); ctx.moveTo(65,-16); ctx.lineTo(68,-27); ctx.stroke();
     ctx.fillStyle = '#ff4e55'; ctx.beginPath(); ctx.arc(69,-9,4,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#bc2337'; ctx.beginPath(); ctx.moveTo(-42,2); ctx.quadraticCurveTo(-38,23,11,14);
+    ctx.fillStyle = (SLEIGH_SKINS.find(s => s[0] === holidayProgress().skin) || SLEIGH_SKINS[0])[1]; ctx.beginPath(); ctx.moveTo(-42,2); ctx.quadraticCurveTo(-38,23,11,14);
     ctx.lineTo(22,0); ctx.quadraticCurveTo(8,9,-42,2); ctx.fill();
     ctx.strokeStyle = '#ffd36e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-44,22); ctx.lineTo(12,22);
     ctx.quadraticCurveTo(25,21,26,13); ctx.stroke();
@@ -411,6 +411,7 @@
       for (const key of ACTIVE_KEYS) {
         const s=ships[key];
         if (!gift.dead && giftTouchesSleigh(gift,s)) {
+          holidayGiftSparkles(gift.x,gift.y);
           gift.dead=true; holidayGiftsCaught++; cores++; score+=10; santaCheer(); updateHud(); break;
         }
       }
@@ -419,10 +420,16 @@
     spaceshipTimer -= dt;
     if (spaceshipTimer <= 0) {
       state='gameover'; stageTimerEl.classList.add('hidden'); updateHud();
+      if (holidayRunClean && !holidayProgress().clean) {
+        holidayProgress().clean = true; saveHolidayProgress();
+        unlockAchievement("flawlessHoliday", language === "pl" ? "Idealny ratunek!" : "Flawless rescue!", true);
+      }
       const result = `Gifts caught: ${holidayGiftsCaught}. Final score: ${fmtNum(score)}.`;
       const title = holidayGiftsCaught ? 'Christmas saved!' : 'Gift run complete';
       showOverlay(title, result, 'Main Menu', () => returnToMenu(), false);
+      renderHolidayRunSummary();
       overlay.classList.add('holidayFinish');
+      showHolidayFinishCard();
       celebrateHolidayFinish();
       announceSR(tr(title) + ' ' + tr(result));
     }

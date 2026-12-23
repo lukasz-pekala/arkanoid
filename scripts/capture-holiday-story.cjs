@@ -20,6 +20,8 @@ const html = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8').replace
 (async () => {
   const browser = await chromium.launch({headless:true, channel:"chrome"});
   const page = await browser.newPage({viewport:{width:1280,height:900}, deviceScaleFactor:1});
+  page.setDefaultTimeout(8000);
+  try {
   await page.route('http://story.test/**', route => route.fulfill({contentType:'text/html; charset=utf-8',body:html}));
   for (const [chapter, name] of [[0,'01-intro'],[1,'02-warehouse'],[4,'03-grinch'],[5,'04-flight']]) {
     await page.goto('http://story.test/');
@@ -36,10 +38,5 @@ const html = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8').replace
   await page.locator('#holidayStory').waitFor({state:'visible'});
   if (await page.locator('#specialMeterWrap').isVisible()) throw new Error('Gameplay meter visible on mobile');
   await page.screenshot({path:path.join(out, '05-mobile.png')});
-  await page.locator('#startBtn').click();
-  await page.setViewportSize({width:360,height:640});
-  await page.goto('http://story.test/');
-  await page.evaluate(() => window.captureStory(4));
-  await page.locator('#startBtn').click();
-  await browser.close();
+  } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

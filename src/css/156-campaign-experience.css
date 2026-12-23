@@ -1,0 +1,27 @@
+#mechanicPreview { box-sizing: border-box; width: min(440px, 92vw); max-height: 85vh; overflow: auto; padding: 22px; border: 1px solid #8571c8; border-radius: 16px; background: #17112c; color: #f4edff; box-shadow: 0 0 38px #6844aa66; }
+#mechanicPreview::backdrop { background: #070415bb; }
+.mechanicEyebrow { color: #b7a3ff; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+#mechanicPreview h2 { margin: 6px 0 14px; }
+.mechanicItem { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #ffffff20; }
+.mechanicIcon { flex: 0 0 58px; height: 34px; display: grid; place-items: center; border: 2px solid #ffffff66; border-radius: 5px; background: var(--mechanic-color); color: white; font-weight: 800; box-shadow: inset 0 3px #ffffff35; }
+.mechanicIcon.brickSwatch { background: #100d21; border-color: #ffffff20; box-shadow: none; }
+.mechanicIcon canvas { width: 58px; height: auto; max-width: none; max-height: none; border: 0; box-shadow: none; background: transparent; }
+.mechanicItem p { margin: 3px 0 0; font-size: 13px; color: #d3cae8; }
+#mechanicPreviewContinue { margin-top: 12px; padding: 9px 18px; border: 1px solid #a48be5; border-radius: 8px; background: #50388a; color: #fff; font: inherit; cursor: pointer; }
+#campaignProgress { box-sizing: border-box; width: min(900px, 96vw); display: flex; align-items: center; gap: 12px; padding: 7px 10px; color: #d4f5e1; font-size: 12px; }
+#campaignProgressTrack { display: flex; flex: 1; gap: 4px; min-width: 90px; }
+#campaignProgressTrack i { flex: 1; height: 8px; border-radius: 4px; background: #29423e; }
+#campaignProgressTrack i.done { background: #65d8a1; }
+#campaignProgressTrack i.current { background: #ffd47e; }
+#holidayRunSummary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+#holidayRunSummary.hidden, #campaignProgress.hidden { display: none; }
+#holidayRunSummary div { background: #173a39; border: 1px solid #497a68; border-radius: 10px; padding: 12px; }
+#holidayRunSummary b { display: block; color: #ffe09a; font-size: 24px; }
+.mechanicIcon[data-kind="mover"] { animation: mechanicDrift 1.5s ease-in-out infinite alternate; }
+.mechanicIcon[data-kind="gifts"] { animation: mechanicDrop 1.5s ease-in-out infinite; }
+.mechanicIcon[data-kind="explosive"], .mechanicIcon[data-kind="conductor"] { animation: mechanicPulse 1.5s ease-in-out infinite; }
+@keyframes mechanicDrift { to { transform: translateX(4px); } }
+@keyframes mechanicDrop { 50% { transform: translateY(3px); } }
+@keyframes mechanicPulse { 50% { box-shadow: inset 0 3px #ffffff35, 0 0 12px #fff8; } }
+body.reduceMotion .mechanicIcon { animation: none; }
+@media (prefers-reduced-motion: reduce) { .mechanicIcon { animation: none; } }

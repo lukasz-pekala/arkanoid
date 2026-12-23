@@ -2,6 +2,17 @@
   // Read-only review of every achievement and cosmetic — earned ones lit up with their real
   // badge/color, unearned ones dimmed with a lock glyph/empty swatch, so a returning player can
   // see at a glance what they've already found and what's still out there.
+  const COLLECTION_PL = {
+    flawlessHoliday: 'Idealny ratunek', combo10: 'Kombo ×10', combo20: 'Kombo ×20',
+    firstWall: 'Pierwszy klocek ścienny', firstGold: 'Pierwszy złoty klocek',
+    firstMetal: 'Pierwszy metalowy klocek', firstConductor: 'Pierwsze wyładowanie przewodnika',
+    firstExplosive: 'Pierwszy wybuch TNT', chainThroughIce: 'Łańcuch rozbił lód',
+    clusterBombs: 'Bomby kasetowe (ognista piłka + wielopiłka)', bossDefeated: 'Boss pokonany'
+  };
+  const COSMETIC_PL = {
+    aurum: 'Aurum (rozbij złoty klocek)', volt: 'Volt (rozładuj przewodnik)',
+    ember: 'Ember (uzyskaj kombo ×20)'
+  };
   function openCollection() {
     const earned = loadAchievements();
     const keys = Object.keys(ACHIEVEMENT_BADGES);
@@ -16,11 +27,11 @@
       badge.className = 'collectionBadge';
       badge.textContent = got ? ACHIEVEMENT_BADGES[key] : '🔒';
       const txt = document.createElement('span');
-      txt.textContent = ACHIEVEMENT_INFO[key] || key;
+      txt.textContent = (language === 'pl' ? COLLECTION_PL[key] : ACHIEVEMENT_INFO[key]) || key;
       li.appendChild(badge); li.appendChild(txt);
       collectionAchievementsEl.appendChild(li);
     }
-    collectionAchievementCountEl.textContent = `${earnedCount}/${keys.length} earned`;
+    collectionAchievementCountEl.textContent = language === "pl" ? `Zdobyto: ${earnedCount}/${keys.length}` : `${earnedCount}/${keys.length} earned`;
 
     const unlockedCosmeticIds = computeUnlockedCosmeticIds();
     collectionCosmeticsEl.innerHTML = '';
@@ -35,10 +46,15 @@
       swatch.style.background = got ? def.color : 'transparent';
       const inUse = got && (selectedSkin === id || selectedTrail === id);
       const txt = document.createElement('span');
-      txt.textContent = def.label + (got ? (inUse ? ' — in use' : ' — unlocked') : ' — locked');
+      const pl = language === 'pl';
+      const label = pl ? (COSMETIC_PL[id] || def.label) : def.label;
+      txt.textContent = label + ' — ' + (got
+        ? (inUse ? (pl ? 'w użyciu' : 'in use') : (pl ? 'odblokowano' : 'unlocked'))
+        : (pl ? 'zablokowano' : 'locked'));
       li.appendChild(swatch); li.appendChild(txt);
       collectionCosmeticsEl.appendChild(li);
     }
+    renderHolidayCollection();
     collectionOverlay.classList.remove('hidden');
   }
   collectionCloseBtn.addEventListener('click', () => collectionOverlay.classList.add('hidden'));
@@ -73,4 +89,3 @@
     lastWheelCycleTime = now;
     cycleWeapon('green');
   }, { passive: false });
-

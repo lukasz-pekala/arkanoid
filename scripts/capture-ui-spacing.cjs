@@ -36,6 +36,7 @@ const html = fs.readFileSync(path.join(root,'dist/index.html'),'utf8').replace('
   await page.locator('#howToPlayBtn').click(); await shot('how-to');
   await home(); await page.locator('#settingsBtn').click(); await shot('settings');
   await home(); await page.locator('[data-campaign="classic"]').click();
+  if (await page.locator('#mechanicPreview[open]').count()) await page.locator('#mechanicPreviewContinue').click();
   await page.locator('#onscreenPauseBtn').click(); await shot('pause');
   await home(); await page.evaluate(()=>window.auditShop()); await shot('shop');
   await page.close();

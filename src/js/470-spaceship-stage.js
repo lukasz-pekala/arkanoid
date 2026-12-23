@@ -58,6 +58,7 @@
       holidayCheer = 0;
       showToast(tr('Catch falling gifts! Move left and right.'), false, null, 4000);
       announceSR(tr('Catch falling gifts! Move left and right.'));
+      queueMechanicPreview('gifts');
     }
     ships.red.x = W * 0.32; ships.red.y = H * 0.75; ships.red.invuln = 0.6; ships.red.cooldown = 0;
     ships.green.x = W * 0.68; ships.green.y = H * 0.75; ships.green.invuln = 0.6; ships.green.cooldown = 0;

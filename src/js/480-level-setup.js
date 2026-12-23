@@ -27,7 +27,10 @@
     levelTime = 0;
     levelStats = freshLevelStats(score);
     levelStats.startTime = performance.now();
-    levelStartSnapshot = { score, cores, specialMeter, weaponAmmo: { ...weaponAmmo } };
+    levelStartSnapshot = {
+      score, cores, specialMeter, weaponAmmo: { ...weaponAmmo },
+      peakCombo: runStats.peakCombo, bricksBroken: runStats.bricksBroken
+    };
     const rng = levelRng(n);
     const extraRows = Math.min(2, Math.floor((n - 1) / 2));
     const rows = holidayActive && n === 4 ? 7 : BRICK_ROWS + extraRows;
@@ -133,6 +136,7 @@
         b.movePhase = rng() * Math.PI * 2;
       }
     }
+    if (holidayActive && n === 1) assignSnowContents(bricks);
     ball.speed = (BALL_SPEED_BASE + (n - 1) * BALL_SPEED_INCREMENT) * DIFFICULTY_PRESETS[difficulty].ballSpeedMult * mutatorMult('ball');
     capsules = [];
     // A rocket can still be mid-flight (engine-whoosh loop and all) when a level clears and
@@ -144,6 +148,7 @@
     ballStatus = { big: 0, small: 0, slow: 0, fast: 0, phase: 0, explosiveCharges: 0 };
     barrierTimeLeft = 0;
     resetBall();
+    queueMechanicPreview();
   }
 
   function resetBall() {
@@ -159,7 +164,10 @@
   }
 
   function startGame(startLevel, isDaily, holiday = false) {
+    resetMechanicPreviews();
+    holidayGiftsCaught = 0;
     holidayActive = holiday;
+    holidayRunClean = true;
     level = startLevel || 1; score = 0; cores = 0;
     dailyChallengeActive = !!isDaily;
     activeMutator = dailyChallengeActive ? todaysMutator() : null;
@@ -240,6 +248,7 @@
   }
 
   function updateHud() {
+    updateCampaignProgress();
     document.body.classList.toggle('holidayFlight',
       holidayActive && (state === 'spaceship' || (state === 'paused' && pausedFromState === 'spaceship')));
     // Keep the playfield's normal layout reserved while paused and counting down.
@@ -336,4 +345,3 @@
       : 'Bank: paddle → side wall → brick · +50 pts / +4 charge');
     specialMeterWrapEl.title = tr('Break bricks and build combos to charge. Bank shots add 4. A full burst clears vulnerable bricks; walls, metal and bosses resist.');
   }
-

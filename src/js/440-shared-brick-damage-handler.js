@@ -31,6 +31,7 @@
     }
     b.hp -= dmg;
     score += 10;
+    if (b.frozen && holidayActive) b.holidayCrackAt = performance.now();
     if (b.frozen) {
       // Still iced — every ordinary hit chips real HP off it (same as any other brick) but
       // it stays visibly frozen the whole time instead of losing the ice after one hit; only
@@ -100,7 +101,10 @@
       }
       // Bricks that carried ice keep a themed edge even after they break — their capsule
       // drop leans toward the Frozen Paddle hazard instead of a uniform roll.
-      if (b.type === 'gold') spawnGiftFountain(b.x + b.w / 2, b.y + b.h / 2);
+      if (b.snowContents) {
+        capsules.push({ x: findClearCapsuleX(b.x+b.w/2,b.y), y: b.y, vy: CAPSULE_FALL_SPEED, type: b.snowContents });
+        spawnSnow(b.x+b.w/2,b.y,10);
+      } else if (b.type === 'gold') spawnGiftFountain(b.x + b.w / 2, b.y + b.h / 2);
       else spawnCapsule(b.x + b.w / 2, b.y + b.h / 2, b.wasFrozen);
       if (b.type === 'gold') sfx.goldBreak(); else sfx.brickBreak(Math.min(b.maxHp - 1, BRICK_COLORS.length - 1));
       hapticForKill(1, { special: b.type !== 'normal' && b.type !== 'mover', boss: b.isBoss });
