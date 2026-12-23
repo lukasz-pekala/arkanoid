@@ -161,6 +161,7 @@
       drawBrickVisual(ctx, b, levelTime);
       if (holidayActive && b.type !== 'wall' && (b.spawnProgress == null || b.spawnProgress >= 1)) {
         if (b.isBoss) drawHolidayBossFace(b); else { drawHolidayBrickTrim(b); drawHolidayIceCracks(b); }
+        if (b.snowContents) drawSnowContentBrick(b);
       }
     }
 

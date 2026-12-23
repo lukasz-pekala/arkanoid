@@ -133,6 +133,7 @@
         b.movePhase = rng() * Math.PI * 2;
       }
     }
+    if (holidayActive && n === 1) assignSnowContents(bricks);
     ball.speed = (BALL_SPEED_BASE + (n - 1) * BALL_SPEED_INCREMENT) * DIFFICULTY_PRESETS[difficulty].ballSpeedMult * mutatorMult('ball');
     capsules = [];
     // A rocket can still be mid-flight (engine-whoosh loop and all) when a level clears and
