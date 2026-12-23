@@ -244,9 +244,9 @@
     }
   }
 
-  function collectingFinalGifts() {
-    return bricks.every(b => !b.alive || b.type === 'wall') &&
-      capsules.some(c => c.giftFountain);
+  //@include pure/final-bonuses.js
+  function collectingFinalBonuses() {
+    return hasPendingFinalBonuses(bricks, capsules, CAPSULE_INFO);
   }
   function updateBreakout(dt) {
     if (state !== 'playing') return;
@@ -487,9 +487,9 @@
     }
     projectiles = projectiles.filter(pr => !pr.dead && pr.y > -20);
 
-    // Let the final present's rewards fall before the results screen appears.
+    // Let remaining bonuses fall before the results screen appears.
     // The ball is parked so waiting for a reward cannot cost a life.
-    if (collectingFinalGifts()) {
+    if (collectingFinalBonuses()) {
       if (ball.launched || ball.held) resetBall();
       return;
     }
@@ -616,7 +616,7 @@
 
       // Check even if the ball is parked or held. A projectile can clear the last brick.
       if (state === 'playing' && bricks.every(b => !b.alive || b.type === 'wall') &&
-          !capsules.some(c => c.giftFountain)) {
+          !collectingFinalBonuses()) {
         const clearedLevel = level;
         if (holidayActive) collectHolidayOrnament(clearedLevel);
         state = 'levelclear';

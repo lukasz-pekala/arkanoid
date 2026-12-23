@@ -548,7 +548,7 @@
     if (state === 'playing' && !ball.launched) {
       const aim = rallyLaunchVelocity(centerBallX(), W, 1);
       ctx.save();
-      ctx.globalAlpha = collectingFinalGifts() ? 0 : 1;
+      ctx.globalAlpha = collectingFinalBonuses() ? 0 : 1;
       ctx.strokeStyle = 'rgba(136,230,211,.7)'; ctx.lineWidth = 2; ctx.setLineDash([4, 5]);
       ctx.beginPath(); ctx.moveTo(ball.x + aim.vx * 12, ball.y + aim.vy * 12);
       ctx.lineTo(ball.x + aim.vx * 65, ball.y + aim.vy * 65); ctx.stroke();
@@ -558,9 +558,9 @@
       ctx.font = scaledCanvasFont(14, '');
       ctx.textBaseline = 'middle';
       const hintY = PADDLE_Y - 30;
-      if (collectingFinalGifts() || isTouchDevice) {
+      if (collectingFinalBonuses() || isTouchDevice) {
         ctx.textAlign = 'center';
-        ctx.fillText(tr(collectingFinalGifts() ? 'Catch the remaining gifts!' : 'Move to aim · FIRE to launch'), W / 2, hintY);
+        ctx.fillText(tr(collectingFinalBonuses() ? 'Catch the remaining bonuses!' : 'Move to aim · FIRE to launch'), W / 2, hintY);
       } else {
         const prefix = language === 'pl' ? 'Ustaw paletkę · ' : 'Move to aim · ';
         const key = tr(keyDisplayName(keymap.fire));

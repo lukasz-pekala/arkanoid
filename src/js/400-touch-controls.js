@@ -175,7 +175,7 @@
   }
 
   function launchBall() {
-    if (state === 'playing' && !ball.launched && !collectingFinalGifts()) {
+    if (state === 'playing' && !ball.launched && !collectingFinalBonuses()) {
       ball.launched = true;
       const launch = rallyLaunchVelocity(centerBallX(), W, ball.speed);
       ball.vx = launch.vx;

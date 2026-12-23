@@ -13,6 +13,18 @@ const streak = require('../src/pure/streak.js');
 const soundtrack = require('../src/pure/soundtrack.js');
 const rally = require('../src/pure/rally.js');
 const { isChristmasShimmerDate } = require('../src/pure/christmas-season.js');
+const { hasPendingFinalBonuses } = require('../src/pure/final-bonuses.js');
+
+test('final bonuses delay level completion until collected or gone', () => {
+  const info = { life: { kind: 'bonus' }, freeze: { kind: 'impediment' } };
+  const cleared = [{ alive: false }, { alive: true, type: 'wall' }];
+  const falling = { type: 'life', delay: 0.2 };
+  assert.equal(hasPendingFinalBonuses(cleared, [falling], info), true);
+  assert.equal(hasPendingFinalBonuses([{ alive: true }], [falling], info), false);
+  assert.equal(hasPendingFinalBonuses(cleared, [{ ...falling, caught: true }], info), false);
+  assert.equal(hasPendingFinalBonuses(cleared, [{ type: 'freeze' }], info), false);
+  assert.equal(hasPendingFinalBonuses(cleared, [], info), false);
+});
 
 test('Christmas shimmer runs from December 18 through January 1 inclusive', () => {
   for (const [year, month, day, expected] of [
