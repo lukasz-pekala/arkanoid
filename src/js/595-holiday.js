@@ -27,6 +27,14 @@
       pattern[Math.min(6, Math.floor(r * 7 / rows))][Math.min(9, Math.floor(c * 10 / cols))] === 'X'));
   }
   let selectedCampaign = 'classic';
+  //@include pure/christmas-season.js
+  const christmasCampaignButton = document.querySelector('.campaignBtn[data-campaign="christmas"]');
+  function refreshChristmasShimmer() {
+    christmasCampaignButton?.classList.toggle('christmasShimmer', isChristmasShimmerDate());
+  }
+  refreshChristmasShimmer();
+  // Keep the effect in sync when the menu stays open across midnight.
+  setInterval(refreshChristmasShimmer, 60_000);
   document.querySelectorAll('.campaignBtn').forEach(button => {
     button.addEventListener('click', () => {
       selectedCampaign = button.dataset.campaign;

@@ -103,6 +103,23 @@
     background: linear-gradient(180deg, #f3d695, #d9af68);
     color: #302311; border-color: #ffe4ad; box-shadow: 0 3px 0 #896632;
   }
+  #overlay .campaignBtn.christmasShimmer { overflow: hidden; }
+  #overlay .campaignBtn.christmasShimmer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 38%, rgba(255,255,255,.55) 50%, transparent 62%);
+    transform: translateX(-100%);
+    animation: christmasCampaignShimmer 3s ease-in-out infinite;
+  }
+  @keyframes christmasCampaignShimmer {
+    0%, 15% { transform: translateX(-100%); }
+    65%, 100% { transform: translateX(100%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #overlay .campaignBtn.christmasShimmer::before { animation: none; }
+  }
   @media (min-width: 641px) {
     #overlay:has(#menuConfigPanel:not(.hidden)) #menuSecondaryRow:has(#levelSelectBtn.hidden) {
       grid-template-columns: repeat(3, minmax(0, 1fr));

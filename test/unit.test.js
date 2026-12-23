@@ -12,6 +12,17 @@ const ach = require('../src/pure/achievements.js');
 const streak = require('../src/pure/streak.js');
 const soundtrack = require('../src/pure/soundtrack.js');
 const rally = require('../src/pure/rally.js');
+const { isChristmasShimmerDate } = require('../src/pure/christmas-season.js');
+
+test('Christmas shimmer runs from December 18 through January 1 inclusive', () => {
+  for (const [year, month, day, expected] of [
+    [2026, 11, 17, false], [2026, 11, 18, true], [2026, 11, 25, true],
+    [2026, 11, 31, true], [2027, 0, 1, true], [2027, 0, 2, false],
+    [2027, 6, 1, false]
+  ]) {
+    assert.equal(isChristmasShimmerDate(new Date(year, month, day, 12)), expected);
+  }
+});
 
 test('holiday campaign has five playable layouts', () => {
   const fs = require('node:fs'), vm = require('node:vm');
