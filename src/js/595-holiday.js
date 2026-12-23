@@ -313,7 +313,7 @@
   function holidayPickupName(type) {
     const names = {
       christmasStar: ['Christmas Star · +250 points', 'Gwiazda świąteczna · +250 punktów'],
-      naughtyCoal: ['Naughty Coal · −10 cores', 'Niegrzeczny węgielek · −10 rdzeni'],
+      naughtyCoal: ['Naughty Coal · −10 gingerbread', 'Niegrzeczny węgielek · −10 pierników'],
       ammoRocket: ['Snowball Ammo', 'Amunicja do śnieżek']
     };
     return names[type] ? names[type][language === 'pl' ? 1 : 0] : null;

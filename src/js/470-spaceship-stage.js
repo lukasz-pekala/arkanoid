@@ -88,6 +88,7 @@
     document.getElementById('shopPanel').classList.toggle('holidayShop', holidayActive);
     document.querySelector('.shopEyebrow').textContent = holidayActive ? '✦ SANTA’S WORKSHOP' : '✦ MISSION WORKSHOP';
     document.querySelector('.shopBriefIcon').textContent = holidayActive ? '❄' : '✦';
+    document.getElementById('shopTitle').textContent = tr(holidayActive ? 'Santa’s Workshop' : 'SUPPLY DEPOT');
     // Discard combat notices before entering a new modal; purchases may still
     // create their own feedback after the workshop opens.
     toastContainerEl.replaceChildren();
@@ -136,6 +137,7 @@
     const idx = weaponTierIndex(type), def = WEAPON_DEFS[type];
     if (def.isField) return `Current: ${def.holdTime[idx]}s hold per catch`;
     if (def.isRocket) return holidayActive ? `Current: ${3+2*idx} snowballs per volley` : `Current: ${def.blastRadius[idx]}px blast radius`;
+    if (holidayCannonCount(type)) return `Current: ${holidayCannonCount(type)} snowballs per shot`;
     return `Current: ${def.cooldown[idx]}s between shots`;
   }
   // UX: shop stat-delta preview — the "Current:" line above only ever showed where a weapon
@@ -150,6 +152,7 @@
     let val;
     if (def.isField) val = `${def.holdTime[idx]}s hold per catch`;
     else if (def.isRocket) val = holidayActive ? `${3+2*idx} snowballs per volley` : `${def.blastRadius[idx]}px blast radius`;
+    else if (holidayActive && type === 'cannon') val = `${idx + 1} snowballs per shot`;
     else val = `${def.cooldown[idx]}s between shots`;
     return tier === 0 ? `Unlocks at: ${val}` : `Next tier: ${val}`;
   }
@@ -222,18 +225,19 @@
     // Weapon cards (unlock, then up to 2 fire-rate/utility tiers) — rendered first since
     // picking a loadout is a bigger decision than the flat stat upgrades below.
     for (const type of WEAPON_ORDER) {
+      if (holidayActive && type === 'doublecannon') continue;
       const def = WEAPON_DEFS[type];
       const tier = weaponTiers[type];
       const maxTier = weaponMaxTier(type);
       const maxed = tier >= maxTier;
       const cost = weaponNextCost(type);
       const card = document.createElement('div');
-      card.className = 'shopItem' + (maxed ? ' maxed' : '') + (lastBoughtKey === 'weapon:' + type ? ' justBought' : '') + (lastMaxedKey === 'weapon:' + type ? ' justMaxed' : '');
+      card.className = 'shopItem' + (holidayActive && type === 'cannon' ? ' snowCannonCard' : '') + (maxed ? ' maxed' : '') + (lastBoughtKey === 'weapon:' + type ? ' justBought' : '') + (lastMaxedKey === 'weapon:' + type ? ' justMaxed' : '');
       const head = document.createElement('div'); head.className = 'head';
-      const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = holidayActive && type === 'rocket' ? '❄' : def.icon;
-      const h3 = document.createElement('h3'); h3.textContent = holidayActive && type === 'rocket' ? 'Snowball Launcher' : def.name;
+      const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = holidayCannonCount(type) ? '❄'.repeat(holidayCannonCount(type)) : holidayActive && type === 'rocket' ? '❄' : def.icon;
+      const h3 = document.createElement('h3'); h3.textContent = weaponDisplayName(type);
       head.appendChild(icon); head.appendChild(h3);
-      const p = document.createElement('p'); p.textContent = holidayActive && type === 'rocket' ? 'Launches a snowball fan. Each upgrade adds two snowballs; unlock and upgrades include one volley.' : WEAPON_SHOP_DESC[type];
+      const p = document.createElement('p'); p.textContent = holidayActive && type === 'cannon' ? 'Upgrade from one to two, then three snowballs per shot. Each snowball uses one round of Gun Ammo.' : holidayActive && type === 'rocket' ? 'Launches a snowball fan. Each upgrade adds two snowballs; unlock and upgrades include one volley.' : WEAPON_SHOP_DESC[type];
       const current = document.createElement('div'); current.className = 'current';
       current.textContent = weaponCurrentText(type);
       const next = document.createElement('div'); next.className = 'next';
@@ -264,7 +268,7 @@
       const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = '▤';
       const h3 = document.createElement('h3'); h3.textContent = 'Gun Ammo';
       head.appendChild(icon); head.appendChild(h3);
-      const p = document.createElement('p'); p.textContent = 'Refills the shared Single/Double Cannon pool.';
+      const p = document.createElement('p'); p.textContent = holidayActive ? 'Refills snowball cannon ammunition.' : 'Refills the shared Single/Double Cannon pool.';
       const current = document.createElement('div'); current.className = 'current';
       current.textContent = `Current: ${weaponAmmo.gun} rounds`;
       const row = document.createElement('div'); row.className = 'row';

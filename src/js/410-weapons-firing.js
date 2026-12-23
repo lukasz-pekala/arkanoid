@@ -19,10 +19,19 @@
     // fall back to, so running dry on a weapon just blocks it (denial cue) until more ammo is
     // caught or bought, rather than silently auto-switching to something that might be just as
     // empty.
-    if (weaponAmmo[def.ammoPool] < def.ammoPerShot) { sfx.weaponDenied(); flashWeaponDenied(playerKey); return; }
     const tierIdx = weaponTierIndex(type);
     const cx = p.x + p.width / 2;
-    if (def.isRocket && holidayActive) {
+    const snowCount = holidayCannonCount(type);
+    const ammoCost = snowCount || def.ammoPerShot;
+    if (weaponAmmo[def.ammoPool] < ammoCost) { sfx.weaponDenied(); flashWeaponDenied(playerKey); return; }
+    if (snowCount) {
+      for (let i = 0; i < snowCount; i++) {
+        const offset = (i - (snowCount - 1) / 2) * 14;
+        projectiles.push({ x: cx + offset, y: PADDLE_Y - 6, vx: 0, vy: -PROJECTILE_SPEED,
+          owner: playerKey, weapon: type, snowball: true });
+      }
+      spawnSnow(cx, PADDLE_Y - 8, 4);
+    } else if (def.isRocket && holidayActive) {
       for (const vx of snowballVolleyVelocities(tierIdx)) {
         projectiles.push({ x: cx, y: PADDLE_Y - 6, vx, vy: -410,
           owner: playerKey, weapon: type, snowball: true, snowCentre: vx === 0 });
@@ -51,9 +60,9 @@
     // Drives the turret's recoil kick + muzzle flash (drawTurret) — bigger/longer for the
     // Rocket Launcher so it reads as heavier than a cannon bolt.
     p.recoilTimer = def.isRocket ? 0.16 : 0.12;
-    weaponAmmo[def.ammoPool] -= def.ammoPerShot;
+    weaponAmmo[def.ammoPool] -= ammoCost;
     updateHud();
-    if (holidayActive && def.isRocket) sfx.snowLaunch();
+    if (holidayActive && (def.isRocket || snowCount)) sfx.snowLaunch();
     else sfx[def.isRocket ? 'rocketLaunch' : 'fire']();
   }
 

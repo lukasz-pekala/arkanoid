@@ -257,6 +257,8 @@
     lvlEl.textContent = level;
     scoreEl.textContent = fmtNum(score);
     coresEl.textContent = cores;
+    document.getElementById('currencyLabel').textContent = tr(holidayActive ? 'Gingerbread:' : 'Cores:');
+    document.getElementById('shopCurrencyLabel').textContent = tr(holidayActive ? 'Gingerbread available:' : 'Cores available:');
     heartsRowEl.textContent = '♥'.repeat(Math.max(0, lives));
     livesRowEl.setAttribute('aria-label', `${tr('Lives:')} ${Math.max(0, lives)}`);
     bombIndicatorEl.classList.toggle('hidden', ballStatus.explosiveCharges <= 0);
@@ -293,7 +295,7 @@
         // the strip readable as a compact icon-only row instead of hiding the whole strip.
         const iconSpan = document.createElement('span');
         iconSpan.className = 'wIcon';
-        iconSpan.textContent = def.icon;
+        iconSpan.textContent = holidayCannonCount(type) ? '❄'.repeat(holidayCannonCount(type)) : def.icon;
         chip.appendChild(iconSpan);
         if (def.ammoPool) {
           const ammoSpan = document.createElement('span');
@@ -301,7 +303,7 @@
           ammoSpan.textContent = ' ' + weaponAmmo[def.ammoPool];
           chip.appendChild(ammoSpan);
         }
-        chip.title = tr(holidayActive && type === 'rocket' ? 'Snowball Launcher' : def.name);
+        chip.title = tr(weaponDisplayName(type));
         weaponStripEl.appendChild(chip);
       }
       weaponEquipFlash.red = null;

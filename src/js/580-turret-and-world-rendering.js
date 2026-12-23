@@ -55,7 +55,13 @@
       }
     }
 
-    if (type === 'rocket' && holidayActive) {
+    if (holidayCannonCount(type)) {
+      const count = holidayCannonCount(type);
+      for (let i = 0; i < count; i++) {
+        const bx = cx + (i - (count - 1) / 2) * 12;
+        drawBarrel(bx, 8, 12, '#a4dbe8');
+      }
+    } else if (type === 'rocket' && holidayActive) {
       ctx.save();
       ctx.fillStyle = '#a4dbe8'; ctx.strokeStyle = '#e8ffff'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(cx-10,PADDLE_Y-2); ctx.lineTo(cx-7,PADDLE_Y-15-kick);
