@@ -27,7 +27,10 @@
     levelTime = 0;
     levelStats = freshLevelStats(score);
     levelStats.startTime = performance.now();
-    levelStartSnapshot = { score, cores, specialMeter, weaponAmmo: { ...weaponAmmo } };
+    levelStartSnapshot = {
+      score, cores, specialMeter, weaponAmmo: { ...weaponAmmo },
+      peakCombo: runStats.peakCombo, bricksBroken: runStats.bricksBroken
+    };
     const rng = levelRng(n);
     const extraRows = Math.min(2, Math.floor((n - 1) / 2));
     const rows = holidayActive && n === 4 ? 7 : BRICK_ROWS + extraRows;

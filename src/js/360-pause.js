@@ -156,6 +156,8 @@
       cores = levelStartSnapshot.cores;
       specialMeter = levelStartSnapshot.specialMeter;
       weaponAmmo = { ...levelStartSnapshot.weaponAmmo };
+      runStats.peakCombo = levelStartSnapshot.peakCombo;
+      runStats.bricksBroken = levelStartSnapshot.bricksBroken;
     }
     combo = 0; comboTimer = 0;
     buildLevel(level);
@@ -177,6 +179,7 @@
     returnToMenu();
   });
   function returnToMenu() {
+    restoreHolidayFinishCard();
     overlay.classList.remove('holidayFinish');
     overlay.querySelectorAll('.holidayFireworks').forEach(canvas => canvas.remove());
     // Restore the player's real difficulty if a Daily Challenge run had it pinned — otherwise
@@ -205,6 +208,7 @@
     overlay.querySelector('h1').textContent = 'GALAXY BREAKERS';
     introBlockEl.classList.remove('hidden');
     overlayMessageEl.classList.add('hidden');
+    document.getElementById('holidayRunSummary').classList.add('hidden');
     levelClearPanelEl.classList.add('hidden');
     runSummaryEl.classList.add('hidden');
     scoreEntryEl.classList.add('hidden');

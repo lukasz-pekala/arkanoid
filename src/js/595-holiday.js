@@ -375,6 +375,7 @@
       showOverlay(title, result, 'Main Menu', () => returnToMenu(), false);
       renderHolidayRunSummary();
       overlay.classList.add('holidayFinish');
+      showHolidayFinishCard();
       celebrateHolidayFinish();
       announceSR(tr(title) + ' ' + tr(result));
     }
