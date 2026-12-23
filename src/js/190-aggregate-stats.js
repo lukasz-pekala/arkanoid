@@ -37,7 +37,16 @@
   // goes through Level Select. Only call this when actually preparing the main menu — the
   // level-clear/game-over screens repurpose #startBtn with their own label separately.
   function updateMenuStartCta() {
+    if (selectedCampaign === 'christmas') {
+      startBtn.textContent = 'Start Christmas campaign';
+      pendingContinue = showHolidayIntro;
+      return;
+    }
     const prog = getProgress();
+    const hint = document.getElementById('classicCampaignHint');
+    hint.textContent = prog.maxLevelCleared > 0
+      ? (language === 'pl' ? 'Kontynuuj · Sektor ' : 'Continue · Sector ') + (prog.maxLevelCleared + 1)
+      : tr('Play the classic campaign');
     if (prog.maxLevelCleared > 0) {
       const nextLevel = prog.maxLevelCleared + 1;
       startBtn.textContent = `▶ Continue — Sector ${nextLevel}`;
@@ -53,5 +62,5 @@
     return m > 0 ? `${m}:${String(s).padStart(2, '0')}` : `${s}s`;
   }
   function refreshLevelSelectButton() {
-    levelSelectBtn.classList.toggle('hidden', getProgress().maxLevelCleared <= 0);
+    levelSelectBtn.classList.toggle('hidden', selectedCampaign === 'christmas' || getProgress().maxLevelCleared <= 0);
   }

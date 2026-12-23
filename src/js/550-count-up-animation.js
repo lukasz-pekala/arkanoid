@@ -15,7 +15,10 @@
   // hazard-dodge bonus, no-life-lost bonus), a summing progress bar, and this level's best
   // time/score so there's something to beat.
   function showLevelClear(elapsedSec, baseScore, comboInfo, dodgeBonus, dodgeLabel, lifeBonus, bestInfo, btnLabel, onContinue) {
-    overlay.querySelector('h1').textContent = 'SECTOR CLEARED';
+    overlay.querySelector('h1').textContent = holidayActive
+      ? (language === 'pl' ? 'ROZDZIAŁ UKOŃCZONY' : 'CHAPTER COMPLETE') : 'SECTOR CLEARED';
+    if (holidayActive) showHolidayStory(level);
+    specialMeterWrapEl.classList.add('hidden');
     introBlockEl.classList.add('hidden');
     overlayMessageEl.classList.add('hidden');
     scoreEntryEl.classList.add('hidden');

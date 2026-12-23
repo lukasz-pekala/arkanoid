@@ -71,10 +71,6 @@
           g.beginPath(); g.moveTo(x, y); g.lineTo(x + (x < W / 2 ? 1 : -1) * (y % 42 === 0 ? 7 : 3), y); g.stroke();
         }
       }
-      g.fillStyle = 'rgba(146,199,190,.45)';
-      g.font = '600 9px monospace';
-      g.fillText('GB / ORBITAL RANGE', 20, 19);
-
       g.strokeStyle = 'rgba(113,181,173,.2)';
       g.beginPath(); g.moveTo(20, 26); g.lineTo(W - 20, 26); g.stroke();
     }

@@ -10,9 +10,10 @@
     if (remaining.length > 0 && remaining.length <= 3) {
       salvageBeacon = true;
       sfx.salvageBeacon();
-      showToast(specialMeter >= SPECIAL_METER_MAX
-        ? tr('Targets highlighted. Press V or tap the burst panel for vulnerable bricks.')
-        : tr('Targets highlighted. Aim with your paddle or use a charged burst.'), false, null, 3000);
+      const burstCanHelp = specialMeter >= SPECIAL_METER_MAX && remaining.some(b => b.type !== 'metal' && !b.isBoss);
+      showToast(burstCanHelp
+        ? tr('Targets highlighted. Move under the ball to preview its bounce, or use your burst.')
+        : tr('Targets highlighted. Move under the ball to preview its bounce.'), false, null, 4000);
     }
   }
   function drawSalvageBeacon() {
@@ -112,5 +113,18 @@
     ctx.setLineDash([]);
     ctx.beginPath(); ctx.moveTo(x - 5, PADDLE_Y - 8); ctx.lineTo(x, PADDLE_Y - 3);
     ctx.lineTo(x + 5, PADDLE_Y - 8); ctx.stroke();
+    if (salvageBeacon) {
+      const paddle = ACTIVE_KEYS.map(key => paddles[key]).find(p => x >= p.x - radius && x <= p.x + p.width + radius);
+      const fieldWillCatch = ballLike === ball && paddle && paddle.equippedWeapon === 'field' && weaponsOwned.field;
+      if (paddle && !fieldWillCatch && ballStatus.phase <= 0) {
+        const segments = rallyBouncePreview(x, paddle.x, paddle.width, PADDLE_Y, radius, W, bricks.filter(b => b.alive));
+        ctx.strokeStyle = '#b7f4df'; ctx.globalAlpha = .72; ctx.lineWidth = 1.5;
+        ctx.setLineDash([7, 7]); ctx.beginPath();
+        for (const segment of segments) { ctx.moveTo(segment.x1, segment.y1); ctx.lineTo(segment.x2, segment.y2); }
+        ctx.stroke(); ctx.setLineDash([]);
+        const last = segments[segments.length - 1];
+        if (last && last.hit) { ctx.beginPath(); ctx.arc(last.x2, last.y2, 5, 0, Math.PI * 2); ctx.stroke(); }
+      }
+    }
     ctx.restore();
   }

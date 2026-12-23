@@ -40,7 +40,7 @@
     // second time — the two conditions happen to always agree in practice (n % 5 === 0
     // implies n >= 5, which always makes rows === 7 too), but there's no reason to keep two
     // separately-written expressions for the same fact.
-    sectorCard = { level: n, life: 1.6, maxLife: 1.6, boss: isBossLevel };
+    sectorCard = { level: n, life: 3, maxLife: 3, boss: isBossLevel };
     const grid = holidayActive ? holidayGrid(rows, BRICK_COLS, n) : isBossLevel ? bossBrickGrid() : brickGrid(rows, BRICK_COLS, n);
     // grid2d mirrors `bricks` by row/col (rather than pixel x/y) purely so repairBrickLayout
     // below can walk grid adjacency — it's discarded once repair finishes.

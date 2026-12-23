@@ -1,0 +1,149 @@
+  /* Space between sections and controls on non-gameplay screens. */
+  #overlay:has(#menuConfigPanel:not(.hidden)) #menuConfigPanel {
+    padding: 20px;
+    gap: 18px;
+  }
+  #menuConfigPanel .selectorRow { gap: 10px; }
+  #menuConfigPanel .selectorBtns, #menuSecondaryRow { gap: 10px; }
+  #menuConfigPanel .selectorDivider { margin: 2px 0; }
+  #menuButtons { gap: 14px; }
+
+  #pausePanel { box-sizing: border-box; padding: 26px; }
+  #pausePanel h1 { margin-bottom: 18px; }
+  #pauseControls { margin-bottom: 22px; line-height: 1.8; }
+  #pauseButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #pauseButtons #resumeBtn { grid-column: 1 / -1; margin-bottom: 4px; }
+  #pauseButtons button { padding: 10px 8px; min-height: 44px; }
+  #pausePanel .pauseHint { margin-top: 20px; }
+
+  :is(#settingsPanel, #helpPanel, #howToPlayPanel, #brickLegendPanel, #capsuleLegendPanel, #collectionPanel,
+      #leaderboardPanel, #levelSelectPanel) {
+    padding: 24px clamp(16px, 3vw, 28px);
+    scrollbar-color: #527b80 #102331;
+  }
+  :is(#settingsPanel, #helpPanel, #howToPlayPanel, #brickLegendPanel, #capsuleLegendPanel, #collectionPanel) h1 {
+    margin-bottom: 20px;
+  }
+  #helpButtons { gap: 12px; margin-bottom: 14px; }
+  #settingsTabs { margin-bottom: 22px; gap: 8px; }
+  .settingsRow { gap: 12px; margin-bottom: 20px; }
+  #volumeSlider, #dragSensitivitySlider { min-width: 40px; }
+  .howToPlayRow { padding: 14px 0; }
+  .howToPlayRow h2 { margin-bottom: 6px; }
+  #brickLegendList li, .capsuleLegendRow, .collectionRow { padding: 10px 0; }
+  #leaderboardList li { padding: 10px; }
+  #levelSelectIntro { margin-bottom: 18px; }
+  .lsRow { padding: 11px 10px; }
+
+  #shopItems { gap: 14px; }
+  .shopItem { padding: 16px; }
+  #shopPanel .shopItem p { line-height: 1.45; }
+  .shopSection { margin-top: 18px; padding-bottom: 9px; }
+  body:has(#shopOverlay:not(.hidden)) #languageControl { visibility: hidden; }
+
+  @media (max-width: 640px), (max-height: 500px) {
+    #overlay:has(#menuConfigPanel:not(.hidden)) #menuConfigPanel { padding: 14px; gap: 12px; }
+    #menuButtons { gap: 10px; }
+    #pausePanel { padding: 18px; max-height: calc(100dvh - 16px); overflow-y: auto; }
+    #pauseControls { margin-bottom: 16px; }
+    #pauseButtons { gap: 8px; }
+    :is(#settingsPanel, #helpPanel, #howToPlayPanel, #brickLegendPanel, #capsuleLegendPanel, #collectionPanel,
+        #leaderboardPanel, #levelSelectPanel) { padding: 16px; }
+    .settingsRow { flex-wrap: wrap; margin-bottom: 14px; }
+    .shopItem { padding: 12px; }
+    #shopItems { gap: 10px; }
+    .shopSection { margin-top: 12px; padding-bottom: 6px; }
+  }
+  @media (max-height: 500px) {
+    #pausePanel { padding: 12px 16px; }
+    #pausePanel h1, #pauseControls { margin-bottom: 8px; }
+    #pausePanel .pauseHint { margin-top: 8px; }
+  }
+  #pauseControls kbd, #howToPlayList kbd { white-space: nowrap; }
+  :is(#howToPlayPanel, #brickLegendPanel, #capsuleLegendPanel, #collectionPanel):focus-visible {
+    outline: 2px solid #79dfc9;
+    outline-offset: -3px;
+  }
+  #campaignSelect .campaignBtn {
+    width: 100%; min-width: 0; min-height: 44px; padding: 8px 6px;
+    background: linear-gradient(180deg, #213e4b, #142a37);
+    border: 1px solid #42616a; border-radius: 7px; color: #d3e2e0; cursor: pointer;
+  }
+  #campaignSelect .campaignBtn.active {
+    border-color: #91ddcd; background: #254c49; color: #d9fff0; font-weight: 700;
+  }
+  #campaignSelect .campaignBtn:focus-visible { outline: 2px solid #ffe3a0; outline-offset: 2px; }
+  #overlay:has(#menuConfigPanel:not(.hidden)) #startBtn,
+  #overlay:has(#menuConfigPanel.hidden) #campaignSelect { display: none; }
+  #campaignSelect { width: 100%; text-align: left; }
+  #campaignSelect h2 {
+    margin: 0 0 10px; font-size: 11px; font-weight: 700;
+    letter-spacing: 1.2px; text-transform: uppercase; color: #a4ead6;
+  }
+  .campaignActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #overlay .campaignBtn {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start;
+    justify-content: center; gap: 5px; min-height: 76px; padding: 12px 24px 12px 14px;
+    background: linear-gradient(180deg, #a4ead6, #70cbb7); color: #09232a;
+    border: 1px solid #b6f4df; box-shadow: 0 3px 0 #376f69; text-align: left;
+  }
+  #overlay .campaignBtn[data-campaign="christmas"] {
+    background: linear-gradient(145deg, #28534c, #183b3d); color: #e2f6eb;
+    border-color: #80bca4; box-shadow: 0 3px 0 #23443e;
+  }
+  .campaignBtn span { font-size: 15px; font-weight: 750; overflow-wrap: anywhere; }
+  .campaignBtn small { font-size: 11px; line-height: 1.3; font-weight: 500; }
+  .campaignBtn::after { content: '›'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 23px; }
+  .campaignBtn:focus-visible { outline: 2px solid #ffe3a0; outline-offset: 3px; }
+  @media (max-width: 420px) {
+    .campaignActions { grid-template-columns: 1fr; gap: 12px; }
+    #overlay .campaignBtn { min-height: 58px; }
+  }
+  #overlay .campaignBtn[data-campaign="christmas"] {
+    background: linear-gradient(180deg, #f3d695, #d9af68);
+    color: #302311; border-color: #ffe4ad; box-shadow: 0 3px 0 #896632;
+  }
+  @media (min-width: 641px) {
+    #overlay:has(#menuConfigPanel:not(.hidden)) #menuSecondaryRow:has(#levelSelectBtn.hidden) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  #difficultySelect { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  #difficultySlider {
+    appearance: none; -webkit-appearance: none; width: 100%; height: 8px; margin: 10px 0 2px;
+    border-radius: 6px; cursor: pointer;
+    background: linear-gradient(to right, #83d8c3 var(--progress, 33%), #35515b var(--progress, 33%));
+  }
+  #difficultySlider::-webkit-slider-thumb {
+    appearance: none; -webkit-appearance: none; width: 20px; height: 20px;
+    border-radius: 50%; background: #b6f4df; border: 2px solid #477f74;
+  }
+  #difficultySlider::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%; background: #b6f4df; border: 2px solid #477f74;
+  }
+  #difficultySlider:focus-visible { outline: 2px solid #ffe3a0; outline-offset: 7px; }
+  .difficultyLegend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  #difficultySelect .diffBtn {
+    min-width: 0; min-height: 36px; border: 0; background: transparent; box-shadow: none;
+    color: #b7c9cd; opacity: 1; padding: 4px 2px; font-size: 12px; line-height: 1.2;
+    border-radius: 5px;
+  }
+  #difficultySelect .diffBtn.active { color: #b6f4df; background: #254c49; font-weight: 700; }
+  #difficultySelect .diffBtn.active::before { content: none; }
+  #difficultySlider { width: calc(75% + 20px); margin-inline: calc(12.5% - 10px); }
+  #overlay:has(#menuConfigPanel.hidden) :is(#quickGame, #menuExtras) { display: none; }
+  .menuSection { width: 100%; text-align: left; }
+  .menuSection h2 {
+    margin: 0 0 10px; font-size: 11px; font-weight: 700;
+    letter-spacing: 1.2px; text-transform: uppercase; color: #a4ead6;
+  }
+  #menuButtons { gap: 20px; }
+  #quickGame { padding-top: 16px; border-top: 1px solid #34515b; }
+  #overlay #dailyChallengeBtn { width: 100%; min-height: 44px; }
+  #dailyMutatorNote { margin: 8px 0 0; font-size: 12px; line-height: 1.5; text-align: left; }
+  #overlay:has(#menuConfigPanel:not(.hidden)) #menuSecondaryRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #campaignSelect #levelSelectBtn { width: 100%; min-height: 44px; margin-top: 12px; }
+  @media (max-width: 640px), (max-height: 599px) {
+    #menuButtons { gap: 14px; }
+    #quickGame { padding-top: 12px; }
+  }

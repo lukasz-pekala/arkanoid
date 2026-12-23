@@ -177,6 +177,9 @@
     returnToMenu();
   });
   function returnToMenu() {
+    document.getElementById('holidayStory').classList.add('hidden');
+    overlay.classList.remove('holidayFinish');
+    overlay.querySelectorAll('.holidayFireworks').forEach(canvas => canvas.remove());
     // Restore the player's real difficulty if a Daily Challenge run had it pinned — otherwise
     // the difficulty selector would silently show 'medium' as active after any daily run,
     // even though the player never actually changed their preference.
@@ -188,6 +191,7 @@
     }
     stopAllRocketFlightSfx();
     holidayActive = false;
+    selectedCampaign = 'classic';
     sceneMode = 'breakout';
     pendingContinue = null;
     state = 'menu';

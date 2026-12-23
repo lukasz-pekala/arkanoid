@@ -24,6 +24,54 @@ function rallyCeilingVelocity(vx, vy, x, width) {
   return { vx: nextX, vy: Math.sqrt(speed * speed - nextX * nextX) };
 }
 
+// Forecast the next bounce from the current paddle position. Segments stop at
+// the first brick (including walls), the ceiling, or a bounded number of side
+// reflections. Coordinates describe the centre of a ball with the given radius.
+function rallyBouncePreview(landingX, paddleX, paddleWidth, paddleY, radius, width, blockers) {
+  if (![landingX, paddleX, paddleWidth, paddleY, radius, width].every(Number.isFinite) ||
+      paddleWidth <= 0 || radius < 0 || width <= radius * 2 ||
+      landingX < paddleX - radius || landingX > paddleX + paddleWidth + radius) return [];
+  const hit = (landingX - (paddleX + paddleWidth / 2)) / (paddleWidth / 2);
+  const angle = hit * Math.PI / 3;
+  let dx = Math.sin(angle), dy = -Math.cos(angle);
+  if (dy >= -0.001) return [];
+  let x = Math.max(radius, Math.min(width - radius, landingX)), y = paddleY - radius;
+  const segments = [];
+  for (let bounce = 0; bounce < 4; bounce++) {
+    const sideDistance = dx > 0.000001 ? (width - radius - x) / dx
+      : dx < -0.000001 ? (radius - x) / dx : Infinity;
+    const ceilingDistance = (radius - y) / dy;
+    let distance = Math.min(sideDistance, ceilingDistance);
+    let hitBrick = false;
+    for (const b of blockers || []) {
+      let enter = 0, exit = distance;
+      for (const [pos, velocity, low, high] of [
+        [x, dx, b.x - radius, b.x + b.w + radius],
+        [y, dy, b.y - radius, b.y + b.h + radius]
+      ]) {
+        if (Math.abs(velocity) < 0.000001) {
+          if (pos < low || pos > high) { enter = Infinity; break; }
+        } else {
+          let a = (low - pos) / velocity, z = (high - pos) / velocity;
+          if (a > z) [a, z] = [z, a];
+          enter = Math.max(enter, a); exit = Math.min(exit, z);
+          if (enter > exit) break;
+        }
+      }
+      if (enter > 0.000001 && enter <= exit && enter < distance) {
+        distance = enter; hitBrick = true;
+      }
+    }
+    if (!Number.isFinite(distance) || distance < 0) break;
+    const nextX = x + dx * distance, nextY = y + dy * distance;
+    segments.push({ x1:x, y1:y, x2:nextX, y2:nextY, hit:hitBrick });
+    x = nextX; y = nextY;
+    if (hitBrick || ceilingDistance <= sideDistance) break;
+    dx = -dx;
+  }
+  return segments;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { rallyLandingX, rallyLaunchVelocity, rallyCeilingVelocity };
+  module.exports = { rallyLandingX, rallyLaunchVelocity, rallyCeilingVelocity, rallyBouncePreview };
 }

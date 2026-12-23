@@ -17,6 +17,7 @@
     veryhard: { accent: '#ff5c6c', accent2: '#c72f3f' }
   };
   function applyDifficultyTheme() {
+    syncDifficultySlider();
     const theme = DIFFICULTY_THEME[difficulty] || DIFFICULTY_THEME.medium;
     document.documentElement.style.setProperty('--accent', theme.accent);
     document.documentElement.style.setProperty('--accent2', theme.accent2);

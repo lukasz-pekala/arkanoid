@@ -1,0 +1,57 @@
+  #holidayStory {
+    box-sizing: border-box;
+    width: min(440px, 90vw);
+    padding: 14px 20px;
+    border: 1px solid #b99250;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #193c40, #142634);
+    color: #fff1d2;
+  }
+  #holidayStory .storyChapter {
+    color: #f3cf83;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  #holidayStory .storyTitle {
+    margin: 5px 0;
+    font-size: 20px;
+    color: #ffe2a2;
+  }
+  #overlay #holidayStory .storyText {
+    color: #e6edf0;
+    font-size: 14px;
+    line-height: 1.45;
+    margin: 0;
+  }
+  /* Keep gameplay controls out of modal screens, including before the next HUD refresh. */
+  body:has(#overlay:not(.hidden)) #specialMeterWrap { display: none !important; }
+  #overlay:has(#holidayStory:not(.hidden)) {
+    gap: 20px;
+    justify-content: flex-start;
+    padding: 24px 16px;
+  }
+  #overlay:has(#holidayStory:not(.hidden)) #menuHero { margin-top: auto; }
+  #overlay:has(#holidayStory:not(.hidden)) #menuButtons { margin-bottom: auto; }
+  #overlay:has(#holidayStory:not(.hidden)) #menuHero h1 {
+    font-size: clamp(24px, 4vw, 36px);
+    letter-spacing: .04em;
+  }
+  #holidayStory { padding: 20px 24px; }
+  #holidayStory .storyTitle { margin: 8px 0; }
+  #overlay:has(#holidayStory:not(.hidden)) #levelClearPanel {
+    width: min(440px, 90vw);
+    padding: 4px 8px;
+    box-sizing: border-box;
+  }
+  #overlay:has(#holidayStory:not(.hidden)) .lcRow { padding: 6px 2px; }
+  #overlay:has(#holidayStory:not(.hidden)) #lcTimeRow { margin-bottom: 12px; }
+  @media (max-height: 650px), (max-width: 500px) {
+    #overlay:has(#holidayStory:not(.hidden)) { gap: 12px; padding: 14px 12px; }
+    #holidayStory { padding: 12px 16px; }
+    #overlay:has(#holidayStory:not(.hidden)) .lcRow { padding: 4px 2px; }
+  }
+  #overlay:has(#holidayStory:not(.hidden)) :is(#holidayStory, #levelClearPanel, #menuHero, #menuButtons) {
+    flex-shrink: 0;
+  }

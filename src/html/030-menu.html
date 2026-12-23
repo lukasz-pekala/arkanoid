@@ -9,6 +9,11 @@
   </div>
   <p id="menuStats" class="hidden"><span class="statStar">★</span> <span id="menuStatsText"></span></p>
   <p id="overlayMessage" class="hidden"></p>
+  <section id="holidayStory" class="hidden" aria-live="polite">
+    <div class="storyChapter"></div>
+    <h2 class="storyTitle"></h2>
+    <p class="storyText"></p>
+  </section>
   <div id="levelClearPanel" class="hidden">
     <div id="lcTimeRow">Time: <b id="lcTimeVal">0s</b> <span id="lcTimeBest"></span></div>
     <div class="lcRow"><span>Brick Clears</span><b id="lcBase">0</b></div>
@@ -35,19 +40,20 @@
     <div id="modeSelect" class="selectorRow">
       <span class="selectorLabel">Mode</span>
       <div class="selectorBtns">
-        <button class="modeBtn" data-mode="coop">Co-op</button>
         <button class="modeBtn active" data-mode="single">Single</button>
+        <button class="modeBtn" data-mode="coop">Co-op</button>
       </div>
     </div>
     <p id="coopMobileHint" class="hidden">Co-op needs two players' controls — single player only on mobile.</p>
     <div class="selectorDivider"></div>
     <div id="difficultySelect" class="selectorRow">
-      <span class="selectorLabel">Difficulty</span>
-      <div class="selectorBtns">
-        <button class="diffBtn" data-diff="easy">Easy</button>
-        <button class="diffBtn active" data-diff="medium">Medium</button>
-        <button class="diffBtn" data-diff="hard">Hard</button>
-        <button class="diffBtn" data-diff="veryhard">Very Hard</button>
+      <label class="selectorLabel" for="difficultySlider">Difficulty</label>
+      <input id="difficultySlider" type="range" min="0" max="3" step="1" value="1" />
+      <div class="difficultyLegend">
+        <button type="button" class="diffBtn" data-diff="easy">Easy</button>
+        <button type="button" class="diffBtn active" data-diff="medium">Medium</button>
+        <button type="button" class="diffBtn" data-diff="hard">Hard</button>
+        <button type="button" class="diffBtn" data-diff="veryhard">Very Hard</button>
       </div>
     </div>
   </div>
@@ -74,16 +80,28 @@
     <button id="saveScoreBtn">Save Score</button>
   </div>
   <div id="menuButtons">
-    <button id="startBtn">▶ Start Mission</button>
-    <div id="menuSecondaryRow">
-      <button id="mainMenuBtn" class="hidden">Main Menu</button>
+    <section id="campaignSelect" aria-labelledby="campaignLabel">
+      <h2 id="campaignLabel">Campaign</h2>
+      <div class="campaignActions">
+        <button type="button" class="campaignBtn" data-campaign="classic"><span>Classic</span><small id="classicCampaignHint">Play the classic campaign</small></button>
+        <button type="button" class="campaignBtn" data-campaign="christmas"><span>Christmas</span><small>Explore the Christmas story</small></button>
+      </div>
       <button id="levelSelectBtn" class="hidden">Level Select</button>
-      <button id="highScoresBtn">High Scores</button>
+    </section>
+    <button id="startBtn">▶ Start Mission</button>
+    <section id="quickGame" class="menuSection" aria-labelledby="quickGameLabel">
+      <h2 id="quickGameLabel">Quick game</h2>
       <button id="dailyChallengeBtn" type="button">Daily Challenge</button>
-      <button id="holidayBtn" type="button">🎄 Holiday Mode</button>
-      <button id="helpBtn" type="button">Help</button>
-    </div>
-    <p id="dailyMutatorNote" class="hidden"></p>
+      <p id="dailyMutatorNote" class="hidden"></p>
+    </section>
+    <section id="menuExtras" class="menuSection" aria-labelledby="menuExtrasLabel">
+      <h2 id="menuExtrasLabel">More</h2>
+      <div id="menuSecondaryRow">
+        <button id="highScoresBtn">High Scores</button>
+        <button id="helpBtn" type="button">Help</button>
+      </div>
+    </section>
+    <button id="mainMenuBtn" class="hidden">Main Menu</button>
   </div>
 </div>
 

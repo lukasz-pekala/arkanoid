@@ -10,6 +10,18 @@
       saveSettings();
     });
   });
+  const difficultySteps = ['easy', 'medium', 'hard', 'veryhard'];
+  const difficultyNames = ['Easy', 'Medium', 'Hard', 'Very Hard'];
+  const difficultySlider = document.getElementById('difficultySlider');
+  function syncDifficultySlider() {
+    const index = Math.max(0, difficultySteps.indexOf(difficulty));
+    difficultySlider.value = String(index);
+    difficultySlider.style.setProperty('--progress', (index / 3 * 100) + '%');
+    difficultySlider.setAttribute('aria-valuetext', tr(difficultyNames[index]));
+  }
+  difficultySlider.addEventListener('input', () => {
+    document.querySelector('.diffBtn[data-diff="' + difficultySteps[Number(difficultySlider.value)] + '"]').click();
+  });
   document.querySelectorAll('.diffBtn').forEach(btn => {
     btn.addEventListener('click', () => {
       difficulty = btn.dataset.diff;

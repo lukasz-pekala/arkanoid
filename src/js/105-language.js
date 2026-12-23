@@ -3,6 +3,8 @@
   const PL = {
     'Targets highlighted. Press V or tap the burst panel for vulnerable bricks.':'Cele podświetlone. Naciśnij V lub dotknij impulsu, aby zniszczyć podatne klocki.',
     'Targets highlighted. Aim with your paddle or use a charged burst.':'Cele podświetlone. Celuj paletką lub użyj naładowanego impulsu.',
+    'Targets highlighted. Move under the ball to preview its bounce.':'Cele podświetlone. Ustaw paletkę pod piłką, aby zobaczyć kierunek odbicia.',
+    'Targets highlighted. Move under the ball to preview its bounce, or use your burst.':'Cele podświetlone. Ustaw paletkę pod piłką, aby zobaczyć kierunek odbicia, albo użyj impulsu.',
     'Press Esc anytime to exit fullscreen':'Naciśnij Esc, aby wyjść z pełnego ekranu',
     'Language':'Język', 'Level:':'Poziom:', 'Score:':'Wynik:', 'Cores:':'Rdzenie:', 'Lives:':'Życia:',
     'Mute sound':'Wycisz dźwięk', 'Unmute sound':'Włącz dźwięk', 'Unmute':'Włącz dźwięk',
@@ -12,6 +14,10 @@
     "Co-op needs two players' controls — single player only on mobile.":'Kooperacja wymaga sterowania dla dwóch graczy. Na urządzeniu dotykowym dostępna jest gra solo.',
     'Restart this level? Progress in this attempt (score, cores, bricks) will be rolled back.':'Powtórzyć poziom? Wynik, rdzenie i rozbite klocki z tej próby zostaną cofnięte.',
     'Quit to menu? Your current run (score, lives, and level progress) will be lost.':'Wyjść do menu? Wynik, życia i postęp w obecnej grze zostaną utracone.',
+    'Quick game':'Szybka gra', 'More':'Pozostałe',
+    'Campaign':'Kampania', 'Classic':'Klasyczna', 'Christmas':'Bożonarodzeniowa',
+    'Play the classic campaign':'Zagraj w klasyczną kampanię', 'Explore the Christmas story':'Poznaj świąteczną historię',
+    'Start Christmas campaign':'Rozpocznij kampanię bożonarodzeniową',
     'Mode':'Tryb', 'Single':'Solo', 'Co-op':'Kooperacja', 'Difficulty':'Trudność', 'Easy':'Łatwy', 'Medium':'Średni', 'Hard':'Trudny', 'Very Hard':'Bardzo trudny',
     '▶ Start Mission':'▶ Start misji', '🎄 Holiday Mode':'🎄 Tryb świąteczny', 'High Scores':'Najlepsze wyniki', 'Daily Challenge':'Wyzwanie dnia', 'Help':'Pomoc',
     'Main Menu':'Menu główne', 'Level Select':'Wybór poziomu', 'New here? Tap':'Pierwsza gra? Wybierz', 'below for controls and tips.':'poniżej, aby poznać sterowanie i wskazówki.',
@@ -55,7 +61,7 @@
     'Drag left or right to catch falling gifts.':'Przeciągaj w lewo i w prawo, aby łapać prezenty.',
     'Move left or right to catch falling gifts.':'Poruszaj się w lewo i w prawo, aby łapać prezenty.', 'Christmas saved!':'Święta uratowane!', 'Gift run complete':'Koniec zbierania prezentów',
     'Santa made it through. The elves have promoted you to Chief Present Catcher!':'Mikołaj dotarł na miejsce. Elfy mianowały Cię Naczelnym Łapaczem Prezentów!',
-    'Present warehouse':'Magazyn prezentów', 'Elf bakery':'Piekarnia elfów', 'Frozen sleigh yard':'Zamarznięty plac sań',
+    'Present warehouse':'Magazyn prezentów', 'Gingerbread chimney':'Piernikowy komin', 'Elf bakery':'Piekarnia elfów', 'Frozen sleigh yard':'Zamarznięty plac sań',
     'Grinch headquarters':'Kwatera Grincha', 'North Pole gate':'Brama Bieguna Północnego',
     'Visit workshop':'Odwiedź warsztat', 'Holiday rescue':'Świąteczny ratunek', 'Start holiday rescue':'Rozpocznij świąteczną misję',
     'Break five gates blocking Santa. Watch out for the Grinch, then catch falling presents in the sleigh!':'Rozbij pięć bram blokujących Mikołaja. Uważaj na Grincha, a potem łap prezenty saniami!',
@@ -199,6 +205,12 @@
     language = next === 'pl' ? 'pl' : 'en';
     try { localStorage.setItem('galaxyBreakersLanguage', language); } catch {}
     applyLanguage();
+    syncDifficultySlider();
+    if (state === 'menu' && !menuConfigPanelEl.classList.contains('hidden')) updateMenuStartCta();
+    const story = document.getElementById('holidayStory');
+    if (!story.classList.contains('hidden') && story.dataset.chapter !== undefined) {
+      showHolidayStory(Number(story.dataset.chapter));
+    }
     updateSpecialMeterCopy(specialMeter >= SPECIAL_METER_MAX);
     if (state === 'shop') updateShopIntro();
     if (state === 'paused') updatePauseControls();

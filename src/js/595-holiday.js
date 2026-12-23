@@ -26,19 +26,80 @@
     return Array.from({length: rows}, (_, r) => Array.from({length: cols}, (_, c) =>
       pattern[Math.min(6, Math.floor(r * 7 / rows))][Math.min(9, Math.floor(c * 10 / cols))] === 'X'));
   }
-  document.getElementById('holidayBtn').addEventListener('click', () => {
+  let selectedCampaign = 'classic';
+  document.querySelectorAll('.campaignBtn').forEach(button => {
+    button.addEventListener('click', () => {
+      selectedCampaign = button.dataset.campaign;
+      updateMenuStartCta();
+      startBtn.click();
+    });
+  });
+  function showHolidayIntro() {
     showOverlay('Holiday rescue', 'Break five gates blocking Santa. The comet is scenery. Watch out for the Grinch, then catch falling presents!',
       'Start holiday rescue', () => startGame(1, false, true), false);
+    showHolidayStory(0);
     mainMenuBtn.classList.remove('hidden');
-  });
+  }
+  // Each chapter is revealed after its corresponding level is cleared.
+  const HOLIDAY_STORY = [
+    [
+      ['The missing bells', 'Zaginione dzwonki'],
+      ['The Grinch has locked the North Pole gates. Help Santa recover the Christmas bells and open a path for the sleigh.',
+       'Grinch zamknął bramy Bieguna Północnego. Pomóż Mikołajowi odzyskać świąteczne dzwonki i otworzyć drogę saniom.']
+    ],
+    [
+      ['A ribbon and a clue', 'Wstążka i wskazówka'],
+      ['Inside the warehouse, an elf finds a red ribbon leading toward the gingerbread bakery. Someone carried the bells through the chimney.',
+       'W magazynie elf znajduje czerwoną wstążkę prowadzącą do piernikowej piekarni. Ktoś przeniósł dzwonki przez komin.']
+    ],
+    [
+      ['The silent oven', 'Cichy piec'],
+      ['The bakery is quiet. Beneath the icing lies a map of the frozen sleigh yard. Santa follows the tracks into the snow.',
+       'W piekarni panuje cisza. Pod lukrem leży mapa zamarzniętego placu sań. Mikołaj rusza śladami przez śnieg.']
+    ],
+    [
+      ['Across the frozen yard', 'Przez zamarznięty plac'],
+      ['Rudolph spots the Grinch heading for his headquarters with a sack of bells. The elves clear the way for Santa.',
+       'Rudolf dostrzega Grincha, który niesie worek dzwonków do swojej kwatery. Elfy oczyszczają drogę Mikołajowi.']
+    ],
+    [
+      ['The Grinch surrenders', 'Grinch się poddaje'],
+      ['The Grinch drops the bells and opens his gate. Their ringing wakes the North Pole, but the final gate still blocks the sleigh.',
+       'Grinch upuszcza dzwonki i otwiera swoją bramę. Ich dźwięk budzi Biegun Północny, lecz ostatnia brama wciąż blokuje sanie.']
+    ],
+    [
+      ['The sleigh takes flight', 'Sanie ruszają'],
+      ['The last gate opens. The elves send the presents skyward. Catch them with the sleigh to complete the Christmas delivery!',
+       'Ostatnia brama się otwiera. Elfy wysyłają prezenty w powietrze. Łap je saniami, aby dokończyć świąteczną dostawę!']
+    ]
+  ];
+  function showHolidayStory(chapter) {
+    const scene = HOLIDAY_STORY[chapter];
+    if (!scene) return;
+    const panel = document.getElementById('holidayStory');
+    panel.dataset.chapter = String(chapter);
+    const lang = language === 'pl' ? 1 : 0;
+    panel.querySelector('.storyChapter').textContent =
+      (lang ? 'Kronika świąteczna' : 'Christmas chronicle') + ' · ' + (chapter + 1) + ' / ' + HOLIDAY_STORY.length;
+    panel.querySelector('.storyTitle').textContent = scene[0][lang];
+    panel.querySelector('.storyText').textContent = scene[1][lang];
+    panel.classList.remove('hidden');
+  }
   function holidayName(n) { return HOLIDAY_LEVELS[n - 1] ? HOLIDAY_LEVELS[n - 1][language === 'pl' ? 1 : 0] : ''; }
   function drawGift(x, y, r, color) {
+    const ribbon = GIFT_PALETTE.find(p => p[0] === color)?.[1] || '#ffe39a';
     ctx.fillStyle = color; ctx.fillRect(x-r, y-r, r*2, r*2);
-    ctx.fillStyle = '#ffe39a'; ctx.fillRect(x-r*.2,y-r,r*.4,r*2); ctx.fillRect(x-r,y-r*.35,r*2,r*.3);
-    ctx.strokeStyle = '#ffe39a'; ctx.lineWidth = 2;
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x-r,y+r*.65,r*2,r*.35);
+    ctx.fillStyle = ribbon; ctx.fillRect(x-r*.2,y-r,r*.4,r*2); ctx.fillRect(x-r,y-r*.35,r*2,r*.3);
+    ctx.strokeStyle = ribbon; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.ellipse(x-r*.35,y-r-3,r*.4,r*.22,-.4,0,Math.PI*2);
     ctx.ellipse(x+r*.35,y-r-3,r*.4,r*.22,.4,0,Math.PI*2); ctx.stroke();
   }
+  const GIFT_PALETTE = [
+    ['#e74450','#ffe39a'], ['#37a66a','#d7f5ff'], ['#a35ed5','#ffdf8a'],
+    ['#258acb','#ffb9cf'], ['#ec8b30','#fff0bc'], ['#dc589d','#c5f9e3'],
+    ['#5270d8','#f2d4ff'], ['#16a6a0','#fff0bc']
+  ];
   function drawSantaSleigh(x, y, scale) {
     ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale);
     // Reindeer leads the sleigh, with a bright red nose.
@@ -261,6 +322,72 @@
     ctx.restore();
   }
   let holidayCheer = 0, holidayGiftsCaught = 0;
+  function celebrateHolidayFinish() {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'holidayFireworks';
+    canvas.setAttribute('aria-hidden', 'true');
+    overlay.appendChild(canvas);
+    const paint = canvas.getContext('2d');
+    if (!paint) { canvas.remove(); return; }
+    const colors = ['#ffd477', '#ff7899', '#77e8ee', '#b69bff', '#a8efaa'];
+    let width = 0, height = 0, last = 0, elapsed = 0, nextBurst = 0;
+    const sparks = [];
+    function resize() {
+      const w = overlay.clientWidth, h = overlay.clientHeight;
+      if (w === width && h === height) return;
+      width = w; height = h;
+      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale);
+      paint.setTransform(scale, 0, 0, scale, 0, 0);
+    }
+    function burst(index) {
+      const x = width * ([.18, .82, .33, .68, .12, .88][index % 6]);
+      const y = height * ([.27, .23, .15, .12, .55, .52][index % 6]);
+      const color = colors[index % colors.length];
+      for (let i = 0; i < 48; i++) {
+        const angle = i * Math.PI * 2 / 48;
+        const speed = 55 + Math.random() * 85;
+        sparks.push({x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+          life: 1.5 + Math.random() * .8, color});
+      }
+    }
+    resize();
+    if (reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      for (let i = 0; i < 4; i++) burst(i);
+      for (const s of sparks) {
+        paint.fillStyle = s.color;
+        paint.beginPath(); paint.arc(s.x + s.vx * .55, s.y + s.vy * .55, 2, 0, Math.PI * 2); paint.fill();
+      }
+      return;
+    }
+    let count = 0;
+    function frame(time) {
+      if (!overlay.classList.contains('holidayFinish') || overlay.classList.contains('hidden')) {
+        canvas.remove(); return;
+      }
+      resize();
+      const dt = last ? Math.min((time - last) / 1000, .05) : 0;
+      last = time; elapsed += dt;
+      if (elapsed >= nextBurst && count < 10) { burst(count++); nextBurst += .7; }
+      paint.clearRect(0, 0, width, height);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.life -= dt;
+        if (s.life <= 0) { sparks.splice(i, 1); continue; }
+        const oldX = s.x, oldY = s.y;
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        s.vx *= Math.pow(.72, dt); s.vy += 38 * dt;
+        paint.globalAlpha = Math.min(1, s.life) * (reduceFlash ? .55 : .9);
+        paint.strokeStyle = s.color; paint.lineWidth = 2;
+        paint.beginPath(); paint.moveTo(oldX - s.vx * .045, oldY - s.vy * .045);
+        paint.lineTo(s.x, s.y); paint.stroke();
+      }
+      paint.globalAlpha = 1;
+      if (count < 10 || sparks.length) requestAnimationFrame(frame);
+      else canvas.remove();
+    }
+    requestAnimationFrame(frame);
+  }
   function santaCheer() {
     holidayCheer = 1.1;
     sfx.winterBell();
@@ -276,7 +403,7 @@
     spaceshipSpawnTimer -= dt;
     if (spaceshipSpawnTimer <= 0) {
       asteroids.push({x: 20+Math.random()*(W-60), y:-24,
-        vx:0, vy:65+Math.random()*155, r:14, value:1, color:['#e74450','#37a66a','#a35ed5'][Math.floor(Math.random()*3)]});
+        vx:0, vy:65+Math.random()*155, r:14, value:1, color:GIFT_PALETTE[Math.floor(Math.random()*GIFT_PALETTE.length)][0]});
       spaceshipSpawnTimer = .55;
     }
     for (const gift of asteroids) {
@@ -295,6 +422,8 @@
       const result = `Gifts caught: ${holidayGiftsCaught}. Final score: ${fmtNum(score)}.`;
       const title = holidayGiftsCaught ? 'Christmas saved!' : 'Gift run complete';
       showOverlay(title, result, 'Main Menu', () => returnToMenu(), false);
+      overlay.classList.add('holidayFinish');
+      celebrateHolidayFinish();
       announceSR(tr(title) + ' ' + tr(result));
     }
   }

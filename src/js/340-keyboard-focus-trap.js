@@ -71,8 +71,16 @@
       wasHidden = isHidden;
       if (!isHidden) {
         overlayFocusTriggers.set(overlay, document.activeElement);
-        const focusable = getFocusableIn(overlay.firstElementChild);
-        if (focusable.length) focusable[0].focus();
+        const panel = overlay.firstElementChild;
+        const readingPanel = ['howToPlayOverlay', 'brickLegendOverlay', 'capsuleLegendOverlay', 'collectionOverlay'].includes(overlay.id);
+        if (readingPanel && panel) {
+          panel.scrollTop = 0;
+          panel.tabIndex = -1;
+          panel.focus({ preventScroll: true });
+        } else {
+          const focusable = getFocusableIn(panel);
+          if (focusable.length) focusable[0].focus();
+        }
       } else {
         const trigger = overlayFocusTriggers.get(overlay);
         // isVisible (not offsetParent !== null) — offsetParent is spec'd to always return null
