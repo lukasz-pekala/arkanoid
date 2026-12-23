@@ -1,4 +1,13 @@
   // ---------- Owned-weapon helpers ----------
+  // Holiday cannon tiers add barrels while sharing the normal gun ammunition pool.
+  function holidayCannonCount(type) {
+    return holidayActive && type === 'cannon' ? weaponTiers.cannon : 0;
+  }
+  function weaponDisplayName(type) {
+    if (holidayActive && type === 'cannon') return ['Single Snowball Cannon', 'Double Snowball Cannon', 'Triple Snowball Cannon'][weaponTierIndex(type)];
+    if (holidayActive && type === 'rocket') return 'Snowball Launcher';
+    return WEAPON_DEFS[type].name;
+  }
   function weaponTierIndex(type) { return Math.max(0, weaponTiers[type] - 1); } // clamp for array lookups
   function weaponMaxTier(type) { return WEAPON_DEFS[type].costs.length; }
   // Cost to advance `type` to its next tier (unlock, if not yet owned) — null once maxed.

@@ -340,3 +340,44 @@ test('daily mutators: deterministic, valid, varied, and sane', () => {
   assert.equal(new Set(mut.MUTATORS.map(m => m.id)).size, mut.MUTATORS.length, 'ids unique');
   assert.ok(mut.pickMutatorIndex(0) >= 0 && mut.pickMutatorIndex(-5) >= 0 && mut.pickMutatorIndex(2 ** 40) >= 0);
 });
+
+test('holiday cannon upgrades fire one, two and three snowballs with matching ammo costs', () => {
+  const fs = require('node:fs'), vm = require('node:vm');
+  const read = name => fs.readFileSync(path.join(__dirname, '../src/js', name), 'utf8');
+  const helpers = read('300-owned-weapon-helpers.js').split('  function weaponTierIndex')[0];
+  const firing = read('410-weapons-firing.js');
+  const action = firing.slice(0, firing.indexOf('  function releaseHeldBall'));
+  const defs = { cannon: { ammoPool: 'gun', ammoPerShot: 1, cooldown: [0.3, 0.24, 0.195] } };
+  const ctx = {
+    holidayActive: true, weaponTiers: { cannon: 1 }, WEAPON_DEFS: defs,
+    state: 'playing', ball: {}, paddles: { red: { x: 10, width: 40, equippedWeapon: 'cannon', fireCooldown: 0 } },
+    weaponAmmo: { gun: 10 }, projectiles: [], PADDLE_Y: 500, PROJECTILE_SPEED: 400,
+    spawnSnow() {}, updateHud() {}, flashWeaponDenied() { ctx.denied = true; },
+    sfx: { snowLaunch() {}, fire() {}, weaponDenied() {} }
+  };
+  vm.createContext(ctx);
+  vm.runInContext(helpers + `function weaponTierIndex(type) { return Math.max(0, weaponTiers[type] - 1); }\n` + action, ctx);
+  for (let tier = 1; tier <= 3; tier++) {
+    ctx.weaponTiers.cannon = tier;
+    ctx.paddles.red.fireCooldown = 0;
+    ctx.projectiles.length = 0;
+    ctx.weaponAmmo.gun = 10;
+    ctx.fireAction('red');
+    assert.equal(ctx.projectiles.length, tier);
+    assert.equal(ctx.weaponAmmo.gun, 10 - tier);
+    assert.ok(ctx.projectiles.every(p => p.snowball && p.vx === 0));
+    assert.equal(ctx.projectiles.reduce((sum, p) => sum + p.x, 0) / tier, 30);
+  }
+  ctx.paddles.red.fireCooldown = 0;
+  ctx.projectiles.length = 0;
+  ctx.weaponAmmo.gun = 2;
+  ctx.fireAction('red');
+  assert.equal(ctx.projectiles.length, 0);
+  assert.equal(ctx.weaponAmmo.gun, 2);
+  assert.equal(ctx.denied, true);
+  ctx.holidayActive = false;
+  ctx.fireAction('red');
+  assert.equal(ctx.projectiles.length, 1);
+  assert.equal(ctx.weaponAmmo.gun, 1);
+  assert.equal(ctx.projectiles[0].snowball, undefined);
+});

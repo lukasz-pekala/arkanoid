@@ -457,7 +457,7 @@
           pr.x = previousX + (pr.x - previousX)*hitTime;
           pr.y = previousY + (pr.y - previousY)*hitTime;
           const wdef = WEAPON_DEFS[pr.weapon] || WEAPON_DEFS.cannon;
-          if (pr.snowball && !pr.snowCentre) {
+          if (pr.snowball && wdef.isRocket && !pr.snowCentre) {
             damageBrick(b, 1, {});
             spawnSnow(pr.x, pr.y, 4);
           } else if (wdef.isRocket) {

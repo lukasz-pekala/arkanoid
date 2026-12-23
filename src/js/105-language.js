@@ -9,6 +9,11 @@
     'Targets highlighted. Move under the ball to preview its bounce.':'Cele podświetlone. Ustaw paletkę pod piłką, aby zobaczyć kierunek odbicia.',
     'Targets highlighted. Move under the ball to preview its bounce, or use your burst.':'Cele podświetlone. Ustaw paletkę pod piłką, aby zobaczyć kierunek odbicia, albo użyj impulsu.',
     'Press Esc anytime to exit fullscreen':'Naciśnij Esc, aby wyjść z pełnego ekranu',
+    'Refills snowball cannon ammunition.':'Uzupełnia amunicję działa na śnieżki.',
+    'Santa’s Workshop':'Warsztat Mikołaja',
+    'Single Snowball Cannon':'Pojedyncze działo śnieżne', 'Double Snowball Cannon':'Podwójne działo śnieżne', 'Triple Snowball Cannon':'Potrójne działo śnieżne',
+    'Upgrade from one to two, then three snowballs per shot. Each snowball uses one round of Gun Ammo.':'Ulepsz działo z jednej do dwóch, a potem trzech śnieżek na strzał. Każda śnieżka zużywa jedną sztukę amunicji.',
+    'Gingerbread:':'Pierniki:', 'Gingerbread available:':'Dostępne pierniki:',
     'Language':'Język', 'Level:':'Poziom:', 'Score:':'Wynik:', 'Cores:':'Rdzenie:', 'Lives:':'Życia:',
     'Mute sound':'Wycisz dźwięk', 'Unmute sound':'Włącz dźwięk', 'Unmute':'Włącz dźwięk',
     'Swap weapon':'Zmień broń', 'Gamepad connected — steering RED':'Pad podłączony — steruje CZERWONYM',
@@ -117,6 +122,7 @@
         .replace('Unlocks at: ', 'Po odblokowaniu: ').replace(' hold per catch', ' przytrzymania')
         .replace(' blast radius', ' zasięgu').replace(' between shots', ' między strzałami')
         .replace(' drop chance', ' szansy na bonus').replace(' width', ' szerokości')
+        .replace(/(\d+) snowballs per shot/, (_, count) => count + (count === '1' ? ' śnieżka' : count === '2' || count === '3' ? ' śnieżki' : ' śnieżek') + ' na strzał')
         .replace(/(\d+) snowballs per volley/, (_, count) => `${count} ${count === '3' ? 'śnieżki' : 'śnieżek'} w salwie`)
         .replace(' damage', ' obrażeń').replace(' speed', ' prędkości').replace(' rounds', ' szt.').replace(/ (?:rockets?|volleys)$/, ' szt.').replace(/ volley$/, ' szt.');
     }
@@ -228,7 +234,12 @@
     }
     updateSpecialMeterCopy(specialMeter >= SPECIAL_METER_MAX);
     if (!collectionOverlay.classList.contains('hidden')) openCollection();
-    if (state === 'shop') updateShopIntro();
+    document.getElementById('currencyLabel').textContent = tr(holidayActive ? 'Gingerbread:' : 'Cores:');
+    document.getElementById('shopCurrencyLabel').textContent = tr(holidayActive ? 'Gingerbread available:' : 'Cores available:');
+    if (state === 'shop') {
+      document.getElementById('shopTitle').textContent = tr(holidayActive ? 'Santa’s Workshop' : 'SUPPLY DEPOT');
+      updateShopIntro();
+    }
     if (state === 'paused') updatePauseControls();
     if (!howToPlayOverlay.classList.contains('hidden')) updateHowToPlayControlsText();
     if (!coopSetupPromptEl.classList.contains('hidden')) updateCoopSetup();

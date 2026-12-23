@@ -1,0 +1,76 @@
+/* Santa's workshop */
+#shopPanel.holidayShop {
+  color: #fff4dc;
+  border: 1px solid #d5ab69;
+  background:
+    radial-gradient(ellipse at 95% 0%, #724334 0, transparent 38%),
+    linear-gradient(155deg, #173e39, #102d30 58%, #172b32);
+  box-shadow: 0 0 0 3px #264d46, 0 0 0 4px #a88755, 0 18px 60px #071a20bb;
+}
+.holidayShop .shopHeader {
+  position: relative;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #b68b53;
+}
+.holidayShop .shopHeading {
+  border-left: 4px solid #e4ba76 !important;
+  padding-left: 13px;
+}
+#shopPanel.holidayShop h1 { color: #fff1d2; text-shadow: 0 2px 0 #673d32; }
+.holidayShop #shopCores {
+  border: 1px solid #d5ab69;
+  border-radius: 12px;
+  background: #59382d;
+  color: #ffe4ae;
+}
+.holidayShop #shopCores b { color: #fff2ca; }
+#shopPanel.holidayShop .shopBrief {
+  background: #244b43;
+  border-left: 3px solid #e5ba77;
+  border-radius: 4px 12px 12px 4px;
+}
+.holidayShop .shopSection { border-bottom-color: #936f49; }
+.holidayShop .shopSection h2 { color: #f5d399; }
+.holidayShop .shopItem {
+  position: relative;
+  background: linear-gradient(145deg, #284b42, #193630);
+  border: 1px solid #577767;
+  border-top: 3px solid #b38a54;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px #081c1b66;
+}
+.holidayShop .shopItem:hover { border-color: #e6bd77; }
+.holidayShop .shopItem .icon {
+  background: #633d32;
+  color: #ffe0a2;
+  border: 1px solid #ab7951;
+  border-radius: 9px;
+}
+#shopPanel.holidayShop .shopItem h3 { color: #fff0d4; }
+#shopPanel.holidayShop .shopItem p { color: #d3dfd3; }
+.holidayShop .shopItem .current { color: #a9e3ce; }
+.holidayShop .shopItem .next { color: #f5ce8b; }
+.holidayShop .shopItem .pip { background: #3e584d; }
+.holidayShop .shopItem .pip.filled { background: linear-gradient(90deg, #bb844c, #f7d494); }
+.holidayShop .shopItem button:not(:disabled), .holidayShop #shopContinueBtn {
+  background: #813e35;
+  border: 1px solid #e0aa72;
+  color: #fff1d8;
+}
+.holidayShop .shopItem button:focus-visible, .holidayShop #shopContinueBtn:focus-visible {
+  outline: 3px solid #fff3bf;
+  outline-offset: 2px;
+}
+.holidayShop .shopFooter { border-top-color: #936f49; }
+
+.holidayShop .snowCannonCard {
+  border-color: #dfb674;
+  background: linear-gradient(145deg, #365d50, #203e38);
+}
+.holidayShop .snowCannonCard .icon {
+  width: auto;
+  min-width: 32px;
+  padding: 0 6px;
+  background: #d3edf1;
+  color: #295562;
+}
