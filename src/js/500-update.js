@@ -101,19 +101,21 @@
     if (stageTimerEl.textContent !== localizedTimer) stageTimerEl.textContent = localizedTimer;
 
     // Ship movement
+    // Pointer steering benefits from the sleigh upgrade too.
+    const flightResponse = holidayActive ? 14 * (1 + 0.15 * upgrades.shipSpeed) : 14;
     const rs = ships.red;
     const gamepadAxisX = readGamepadAxis(), gamepadAxisY = readGamepadAxisY(); // Desktop#2
     const redHasKeys = keys[keymap.left] || keys[keymap.altLeft] || keys[keymap.right] || keys[keymap.altRight] ||
       gamepadAxisX !== 0 || (!holidayActive && (keys['arrowup'] || keys['w'] || keys['arrowdown'] || keys['s'] || gamepadAxisY !== 0));
     if (redTouchX !== null) {
-      rs.x += (redTouchX - rs.x) * Math.min(1, dt * 14);
-      rs.y += (redTouchY - rs.y) * Math.min(1, dt * 14);
+      rs.x += (redTouchX - rs.x) * Math.min(1, dt * flightResponse);
+      rs.y += (redTouchY - rs.y) * Math.min(1, dt * flightResponse);
     } else if (gameMode === 'single' && !redHasKeys && !isTouchDevice) {
       // solo mode: mouse also flies the ship when no keys are held (skipped on touch screens,
       // where mouseX/mouseY never leave their startup default and the ship would drift to it
       // every time the finger lifts)
-      rs.x += (mouseX - rs.x) * Math.min(1, dt * 14);
-      rs.y += (mouseY - rs.y) * Math.min(1, dt * 14);
+      rs.x += (mouseX - rs.x) * Math.min(1, dt * flightResponse);
+      rs.y += (mouseY - rs.y) * Math.min(1, dt * flightResponse);
     } else {
       if (keys[keymap.left] || keys[keymap.altLeft]) rs.x -= SHIP_SPEED * dt;
       if (keys[keymap.right] || keys[keymap.altRight]) rs.x += SHIP_SPEED * dt;
@@ -132,9 +134,9 @@
         if (keys[keymap.greenLeft]) gs.x -= SHIP_SPEED * dt;
         if (keys[keymap.greenRight]) gs.x += SHIP_SPEED * dt;
       } else {
-        gs.x += (mouseX - gs.x) * Math.min(1, dt * 14);
+        gs.x += (mouseX - gs.x) * Math.min(1, dt * flightResponse);
       }
-      gs.y += (mouseY - gs.y) * Math.min(1, dt * 14);
+      gs.y += (mouseY - gs.y) * Math.min(1, dt * flightResponse);
       gs.x = holidayActive ? clamp(gs.x, 46, W - 74) : clamp(gs.x, FLIGHT_LEFT, FLIGHT_RIGHT);
       gs.y = clamp(gs.y, FLIGHT_TOP, FLIGHT_BOTTOM);
     }

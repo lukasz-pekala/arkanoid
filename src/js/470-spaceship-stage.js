@@ -85,6 +85,7 @@
   }
   function openShop() {
     state = 'shop';
+    document.getElementById('shopCurrencyLabel').classList.toggle('gingerbreadCurrency', holidayActive);
     document.getElementById('shopPanel').classList.toggle('holidayShop', holidayActive);
     document.querySelector('.shopEyebrow').textContent = holidayActive ? '✦ SANTA’S WORKSHOP' : '✦ MISSION WORKSHOP';
     document.querySelector('.shopBriefIcon').textContent = holidayActive ? '❄' : '✦';
@@ -367,6 +368,8 @@
     row.appendChild(lvlSpan); row.appendChild(btn);
     card.appendChild(head); card.appendChild(p); card.appendChild(current); card.appendChild(row);
     shopItemsEl.appendChild(card);
+    decorateHolidayShop();
+    if (holidayActive) translateTree(shopItemsEl);
     lastBoughtKey = null; // one-shot — only flashes on the render right after a purchase
     lastMaxedKey = null;
     // DESKTOP: keyboard-only shop navigation — restore focus (see focusedBtnIndex above). A
@@ -387,6 +390,12 @@
   // above for why this is deferred rather than fired at purchase time).
   function nudgeWeaponControls() {
     const target = isTouchDevice ? weaponSwapBtn : weaponStripEl;
+    if (holidayActive && pendingWeaponNudge === 'rocket') {
+      const swap = isTouchDevice ? (language === 'pl' ? 'ZMIANA' : 'SWAP') : keyDisplayName('q');
+      const fire = isTouchDevice ? (language === 'pl' ? 'STRZAŁ' : 'FIRE') : keyDisplayName(keymap.fire);
+      showToast(language === 'pl' ? 'Wybierz broń: ' + swap + ' · strzał: ' + fire
+        : 'Switch weapon: ' + swap + ' · fire: ' + fire, false, null, 5000);
+    }
     target.classList.add('nudge');
     setTimeout(() => target.classList.remove('nudge'), 4000);
   }
