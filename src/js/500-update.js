@@ -288,7 +288,7 @@
           // level's typical hazard count (~35 kills x a 3-17% impediment chance depending on
           // difficulty) — on top of an already-demanding fight. Slowed to 5-8s (avg 6.5s) so
           // the boss still visibly "fights back" without burying the player in capsules to dodge.
-          b.bossAttackTimer = 5 + Math.random() * 3;
+          b.bossAttackTimer = holidayActive ? 7 + Math.random() * 3 : 5 + Math.random() * 3;
         }
       }
     }

@@ -402,7 +402,9 @@ test('first Christmas gate funds a useful purchase after two coal pickups', () =
   const grid = vm.runInNewContext(patterns + '\n holidayGrid')(5, 10, 1);
   const bricks = grid.flat().filter(Boolean).length;
   const progress = read('597-holiday-progress.js');
-  const reward = Number(/HOLIDAY_FIRST_CLEAR_GINGERBREAD = (\d+)/.exec(progress)[1]);
+  const rewards = vm.runInNewContext(progress.match(/const HOLIDAY_GATE_GINGERBREAD = \[[^\]]+\]/)[0] + '; HOLIDAY_GATE_GINGERBREAD');
+  const reward = rewards[0];
+  assert.deepEqual(Array.from(rewards), [20, 5, 10, 10, 0]);
   assert.equal(bricks, 34);
   assert.ok(bricks + reward - 2 * 10 >= 30);
 });

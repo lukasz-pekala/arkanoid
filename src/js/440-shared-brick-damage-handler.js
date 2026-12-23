@@ -57,6 +57,14 @@
     }
     if (b.hp <= 0) {
       b.alive = false;
+      if (holidayActive && level === 5 && bricks.filter(cell => cell.alive && cell.type !== 'wall').length < 5) {
+        // Keep one moving target in the final few bricks.
+        const movers = bricks.filter(cell => cell.alive && cell.type === 'mover');
+        for (const mover of movers.slice(1)) {
+          mover.moveOrigin = mover.x;
+          mover.moveRange = 0;
+        }
+      }
       resetSalvageBeacon();
       score += registerBrickKill();
       cores += 1;

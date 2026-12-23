@@ -56,7 +56,9 @@
       preloadSantaCheer();
       holidayGiftsCaught = 0;
       holidayCheer = 0;
-      showToast(tr('Catch falling gifts! Move left and right.'), false, null, 4000);
+      showToast(language === 'pl'
+        ? 'Łap prezenty ruchem w lewo i w prawo. Każdy daje 1 piernik i 10 punktów. Każdy wynik kończy kampanię.'
+        : 'Move left and right to catch gifts. Each gives 1 gingerbread and 10 points. Any score completes the campaign.', false, null, 6000);
       announceSR(tr('Catch falling gifts! Move left and right.'));
       queueMechanicPreview('gifts');
     }

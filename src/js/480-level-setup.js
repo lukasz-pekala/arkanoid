@@ -34,7 +34,7 @@
     const rng = levelRng(n);
     const extraRows = Math.min(2, Math.floor((n - 1) / 2));
     const rows = holidayActive && n === 4 ? 7 : BRICK_ROWS + extraRows;
-    const iceFraction = holidayActive ? [0.35, 0.18, 0.8, 0.3, 0.55][n - 1] : DIFFICULTY_PRESETS[difficulty].impedimentChance * 0.6;
+    const iceFraction = holidayActive ? [0.20, 0.30, 0.50, 0.30, 0.60][n - 1] : DIFFICULTY_PRESETS[difficulty].impedimentChance * 0.6;
     // Every 5th level uses a deliberate pictorial "boss" layout instead of the usual
     // procedural pattern cycle — buildLevel always settles on 7 rows once n >= 5, which is
     // exactly what BOSS_PATTERN_ROWS is authored for.
@@ -112,9 +112,9 @@
         anchor.wasFrozen = false;
         // The holiday campaign has a single boss and no mid-fight shop.
         // Keep the fight distinct without requiring the long endurance of endless sectors.
-        anchor.hp = anchor.maxHp = holidayActive ? 14 : 18 + n;
+        anchor.hp = anchor.maxHp = holidayActive ? 10 : 18 + n;
         anchor.isBoss = true;
-        anchor.bossAttackTimer = 2.5;
+        anchor.bossAttackTimer = holidayActive ? 4 : 2.5;
         // FUN: boss brick nickname — picked off the level's own seeded rng, so replaying the
         // same level seed always surfaces the same name rather than a fresh random one.
         anchor.bossNickname = holidayActive ? 'Grinch' : BOSS_NICKNAMES[Math.floor(rng() * BOSS_NICKNAMES.length)];
@@ -122,6 +122,17 @@
       }
     }
     // A couple of bricks drift back and forth once levels get busy enough to notice them
+    // Ensure the frozen yard offers two gift fountains before the boss.
+    if (holidayActive && n === 3) {
+      let goldCount = bricks.filter(b => b.type === 'gold').length;
+      for (const b of bricks) {
+        if (goldCount >= 2) break;
+        if (b.type !== 'normal' || b.frozen) continue;
+        b.type = 'gold';
+        b.hp = b.maxHp = 1;
+        goldCount++;
+      }
+    }
     if (n >= 5) {
       const candidates = bricks.filter(b => b.type === 'normal' && !b.frozen);
       const moverCount = Math.min(2, candidates.length);
