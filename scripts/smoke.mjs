@@ -141,17 +141,16 @@ async function main() {
     return document.documentElement.lang === 'pl' &&
       document.getElementById('languageCode').textContent === 'PL' &&
       flag.getAttribute('aria-expanded') === 'false' &&
-      document.getElementById('holidayBtn').textContent.includes('świąteczny') &&
+      document.querySelector('[data-campaign="christmas"] span').textContent.includes('Bożonarodzeniowa') &&
       document.getElementById('settingsLanguage').value === 'pl';
   })()`);
   if (!polish) throw new Error('Polish language selection failed');
-  await evalJs(`document.getElementById('holidayBtn').click()`);
+  await evalJs(`document.querySelector('[data-campaign="christmas"]').click()`);
   await waitFor(visible('overlay'), 'holiday briefing');
-  const holidayStarted = await evalJs(`(() => {
-    document.getElementById('startBtn').click();
-    return !document.getElementById('specialMeterWrap').classList.contains('hidden');
-  })()`);
-  if (!holidayStarted) throw new Error('holiday game did not start');
+  await evalJs(`document.getElementById('startBtn').click()`);
+  await waitFor("document.getElementById('mechanicPreview').open", 'holiday mechanic preview');
+  await evalJs("document.getElementById('mechanicPreviewContinue').click()");
+  await waitFor(visible('specialMeterWrap'), 'holiday game started');
   await pressEscape();
   await waitFor(visible('pauseOverlay'), 'holiday pause');
   await waitFor("document.getElementById('pauseControls').textContent.includes('Paletka:') || document.getElementById('pauseControls').textContent.includes('CZERWONY:')", 'Polish pause controls');
@@ -182,12 +181,14 @@ async function main() {
   if (!trackChoice) throw new Error('soundtrack selection was not saved');
   step('start mission');
   const how = await evalJs(`(() => {
-    document.getElementById('startBtn').click();
+    document.querySelector('[data-campaign="classic"]').click();
     return document.getElementById('coopSetupPrompt').classList.contains('hidden') ? 'started' : 'coop-prompt';
   })()`);
   if (how === 'coop-prompt') {
     await evalJs(`document.getElementById('coopSetupContinueBtn').click()`);
   }
+  await waitFor("document.getElementById('mechanicPreview').open", 'classic mechanic preview');
+  await evalJs("document.getElementById('mechanicPreviewContinue').click()");
   await waitFor(hidden('overlay'), 'menu overlay hidden after start');
   await sleep(400);
   const burstGuide = await evalJs(`(() => {
