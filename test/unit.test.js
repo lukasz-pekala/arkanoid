@@ -10,6 +10,15 @@ const bricks = require('../src/pure/bricks.js');
 const economy = require('../src/pure/economy.js');
 const ach = require('../src/pure/achievements.js');
 const streak = require('../src/pure/streak.js');
+
+test('holiday launcher remains affordable before the final two gates after two coal pickups', () => {
+  const { simulate, weapons } = require('../scripts/audit-gingerbread.cjs');
+  const result = simulate({ coal: 2, policy: 'launcher' });
+  assert.equal(weapons.rocket.costs[0], 90);
+  assert.equal(result.rows[1].balance, 65);
+  assert.equal(result.rows[2].balance, 9);
+  assert.match(result.rows[2].buys, /launcher 90/);
+});
 const soundtrack = require('../src/pure/soundtrack.js');
 const rally = require('../src/pure/rally.js');
 const { isChristmasShimmerDate } = require('../src/pure/christmas-season.js');

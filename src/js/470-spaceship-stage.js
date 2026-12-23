@@ -82,7 +82,11 @@
         'The final gate is next. A wider paddle gives you more room to return.'
       ];
       const nextName = holidayName(level + 1);
-      shopIntroEl.textContent = (language === 'pl' ? 'Przed Tobą: ' : 'Up next: ') + nextName + '. ' + recommendations[level - 1] + (language === 'pl' ? ' Zakupy są opcjonalne.' : ' Purchases are optional.');
+      const reward = HOLIDAY_GATE_GINGERBREAD[level] || 0;
+      const rewardText = language === 'pl'
+        ? ` Nagroda za następną bramę: ${reward} pierników.`
+        : ` Next gate reward: ${reward} gingerbread.`;
+      shopIntroEl.textContent = (language === 'pl' ? 'Przed Tobą: ' : 'Up next: ') + nextName + '. ' + recommendations[level - 1] + rewardText + (language === 'pl' ? ' Zakupy są opcjonalne.' : ' Purchases are optional.');
     } else shopIntroEl.textContent = `Asteroid field cleared! Cores banked: ${cores}.`;
   }
   function openShop() {
