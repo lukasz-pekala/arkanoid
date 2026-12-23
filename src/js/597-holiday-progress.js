@@ -69,7 +69,7 @@
     });
     root.appendChild(row);
     const skinTitle = document.createElement('h2'); skinTitle.className = 'collectionSectionTitle';
-    skinTitle.textContent = pl ? 'Skórki sań' : 'Sleigh skins'; root.appendChild(skinTitle);
+    skinTitle.textContent = pl ? 'Wygląd sań' : 'Sleigh skins'; root.appendChild(skinTitle);
     const skins = document.createElement('div'); skins.className = 'holidaySkinChoices';
     SLEIGH_SKINS.forEach(s => {
       const b = document.createElement('button');

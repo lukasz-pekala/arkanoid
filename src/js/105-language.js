@@ -66,6 +66,7 @@
     'Launches a snowball fan. Each upgrade adds two snowballs; unlock and upgrades include one volley.':'Wystrzeliwuje wachlarz śnieżek. Każde ulepszenie dodaje dwie śnieżki. Odblokowanie i ulepszenie zapewniają jedną salwę.',
     'Refills the snowball launcher.':'Uzupełnia amunicję wyrzutni śnieżek.', 'Gifts':'Prezenty', 'Catch gifts':'Łap prezenty',
     'Catch falling gifts! Move left and right.':'Łap spadające prezenty! Poruszaj się w lewo i w prawo.',
+    'Catch the remaining bonuses!':'Złap pozostałe bonusy!',
     'Catch the remaining gifts!':'Złap pozostałe prezenty!',
     'Drag left or right to catch falling gifts.':'Przeciągaj w lewo i w prawo, aby łapać prezenty.',
     'Move left or right to catch falling gifts.':'Poruszaj się w lewo i w prawo, aby łapać prezenty.', 'Christmas saved!':'Święta uratowane!', 'Gift run complete':'Koniec zbierania prezentów',
@@ -90,7 +91,9 @@
   };
   function tr(s) {
     if (language !== 'pl' || typeof s !== 'string') return s;
-    if (PL[s]) return PL[s];
+    if (Object.hasOwn(PL, s)) return PL[s];
+    const normalized = s.replace(/\s+/g, ' ');
+    if (normalized !== s && Object.hasOwn(PL, normalized)) return PL[normalized];
     const dodge = /^Hazard Dodge Bonus \((no hazards appeared|100% avoided|95%\+ avoided|90%\+ avoided|85%\+ avoided)\)$/.exec(s);
     if (dodge) {
       const labels = {'no hazards appeared':'brak zagrożeń', '100% avoided':'uniknięto wszystkich',
@@ -114,12 +117,15 @@
     if (/^Lv \d+\/\d+$/.test(s)) return s.replace('Lv ', 'Poz. ');
     if (s.startsWith('Current: ') || s.startsWith('Next tier: ') || s.startsWith('Unlocks at: ')) {
       return s.replace('Current: ', 'Teraz: ').replace('Next tier: ', 'Następny poziom: ')
-        .replace('Unlocks at: ', 'Po odblokowaniu: ').replace(' hold per catch', ' przytrzymania')
-        .replace(' blast radius', ' zasięgu').replace(' between shots', ' między strzałami')
-        .replace(' drop chance', ' szansy na bonus').replace(' width', ' szerokości')
-        .replace(/(\d+) snowballs per volley/, (_, count) => `${count} ${count === '3' ? 'śnieżki' : 'śnieżek'} w salwie`)
-        .replace(' damage', ' obrażeń').replace(' speed', ' prędkości').replace(' rounds', ' szt.').replace(/ (?:rockets?|volleys)$/, ' szt.').replace(/ volley$/, ' szt.');
+        .replace('Unlocks at: ', 'Po odblokowaniu: ').replace(' hold per catch', ' przytrzymania na odbicie')
+        .replace(' blast radius', ' promienia wybuchu').replace(' between shots', ' między strzałami')
+        .replace(' drop chance', ' szansy na kapsułę').replace(' width', ' szerokości paletki')
+        .replace(/(\d+) snowballs per volley/, (_, count) => `${count} śnieżek w salwie`)
+        .replace(' damage', ' obrażeń').replace(' speed', ' prędkości').replace(' rounds', ' szt. amunicji')
+        .replace(/ (rockets?|volleys?)$/, (_, unit) => unit.startsWith('rocket') ? ' szt. rakiet' : ' salw');
     }
+    if (s.startsWith('Asteroid field cleared! Cores banked: ')) return s.replace('Asteroid field cleared! Cores banked: ', 'Pole asteroid oczyszczone! Zdobyte rdzenie: ');
+    if (s.startsWith('SALVAGE BURST · ')) return s.replace('SALVAGE BURST', 'IMPULS RATUNKOWY');
     if (s.includes(' · ') && /^(best combo |\d+ levels? cleared)/.test(s)) return s.split(' · ').map(tr).join(' · ');
     let stat = /^best combo (\d+)x$/.exec(s);
     if (stat) return 'Najlepsze combo ' + stat[1] + 'x';
@@ -173,12 +179,12 @@
     let m = /^SALVAGE BURST · (\d+)%$/.exec(s);
     if (m) return 'IMPULS RATUNKOWY · ' + m[1] + '%';
     m = /^(Easy|Medium|Hard|Very Hard) · (Single|Co-op)(.*)$/.exec(s);
-    if (m) return PL[m[1]] + ' · ' + PL[m[2]] + m[3];
+    if (m) return PL[m[1]] + ' · ' + PL[m[2]] + (m[3] ? m[3].split(' · ').map(part => tr(part)).join(' · ') : '');
     return s;
   }
   const translatedNodes = new WeakMap();
   function translateTree(root) {
-    if (!root || root.nodeType === 1 && /^(SCRIPT|STYLE|OPTION|TEXTAREA)$/.test(root.tagName)) return;
+    if (!root || root.nodeType === 1 && /^(SCRIPT|STYLE|TEXTAREA)$/.test(root.tagName)) return;
     if (root.nodeType === 3) {
       const current = root.nodeValue;
       let entry = translatedNodes.get(root);
