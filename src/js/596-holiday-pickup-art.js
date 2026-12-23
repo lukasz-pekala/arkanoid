@@ -1,8 +1,8 @@
   // Shared illustrations for falling pickups and the capsule guide. Coordinates are centered.
   function updateHolidayIntroGoal() {
     document.getElementById('overlayMessage').textContent = language === 'pl'
-      ? 'Rozbijaj klocki, zdobywaj pierniki i wydawaj je w warsztacie Mikołaja. Pierniki służą do zakupów, a gwiazdy dają punkty. Otwórz pięć bram, odzyskaj dzwonki i złap prezenty.'
-      : 'Break bricks to earn gingerbread and spend it in Santa’s workshop. Gingerbread buys upgrades and stars award points. Open five gates, recover the bells and catch the presents.';
+      ? 'Klocki tworzą bramy zamknięte przez Grincha. Rozbij je piłką, otwórz pięć bram i odzyskaj dzwonki. Pierniki wydawaj na ulepszenia w warsztacie Mikołaja. Gwiazdy dają punkty. Na końcu złap prezenty.'
+      : 'Bricks form the gates locked by the Grinch. Break them with the ball to open five gates and recover the bells. Spend gingerbread on upgrades in Santa’s workshop. Stars award points. Catch the presents at the end.';
   }
   function drawHolidayPickupArt(ctx, type) {
     const supported = ['extralife','ammoRocket','naughtyCoal','christmasStar','widepaddle'];

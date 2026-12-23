@@ -88,6 +88,15 @@
         paddleSliderThumbEl.style.left = pct + '%';
       }
     }
+    const launchHint = document.getElementById('holidayLaunchHint');
+    const showLaunchHint = holidayActive && state === 'playing' && level === 1 && !ball.launched;
+    launchHint.classList.toggle('hidden', !showLaunchHint);
+    if (showLaunchHint) {
+      const hint = isTouchDevice
+        ? (language === 'pl' ? 'Przesuń suwak i dotknij STRZAŁ, aby odbić piłkę.' : 'Drag the slider and tap FIRE to launch the ball.')
+        : (language === 'pl' ? `Ustaw paletkę i naciśnij ${keyDisplayName(keymap.fire)}, aby odbić piłkę.` : `Aim with the paddle and press ${keyDisplayName(keymap.fire)} to launch the ball.`);
+      if (launchHint.textContent !== hint) launchHint.textContent = hint;
+    }
     if (onscreenPauseBtn) {
       onscreenPauseBtn.classList.toggle('hidden', !(state === 'playing' || state === 'spaceship'));
     }

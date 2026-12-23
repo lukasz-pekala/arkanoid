@@ -25,3 +25,15 @@
 @keyframes mechanicPulse { 50% { box-shadow: inset 0 3px #ffffff35, 0 0 12px #fff8; } }
 body.reduceMotion .mechanicIcon { animation: none; }
 @media (prefers-reduced-motion: reduce) { .mechanicIcon { animation: none; } }
+#holidayLaunchHint {
+  margin: 0.4rem auto;
+  padding: 0.4rem 0.8rem;
+  width: fit-content;
+  max-width: 100%;
+  color: #ffe3a2;
+  background: #211a35;
+  border: 1px solid #80643d;
+  border-radius: 0.5rem;
+  text-align: center;
+  font-size: 0.9rem;
+}

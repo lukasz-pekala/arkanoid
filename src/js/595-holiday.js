@@ -72,14 +72,14 @@
        'Rudolf dostrzega Grincha, który niesie worek dzwonków do swojej kwatery. Elfy oczyszczają drogę Mikołajowi.']
     ],
     [
-      ['The Grinch surrenders', 'Grinch się poddaje'],
-      ['The Grinch drops the bells and opens his gate. Their ringing wakes the North Pole, but the final gate still blocks the sleigh.',
-       'Grinch upuszcza dzwonki i otwiera swoją bramę. Ich dźwięk budzi Biegun Północny, lecz ostatnia brama wciąż blokuje sanie.']
+      ['At the final gate', 'Przy ostatniej bramie'],
+      ['The Grinch retreats to the North Pole gate with the bells. Break through and face him to recover them.',
+       'Grinch wycofuje się z dzwonkami do bramy Bieguna Północnego. Przebij się przez bramę i zmierz się z nim, aby odzyskać dzwonki.']
     ],
     [
       ['The sleigh takes flight', 'Sanie ruszają'],
-      ['The last gate opens. The elves send the presents skyward. Catch them with the sleigh to complete the Christmas delivery!',
-       'Ostatnia brama się otwiera. Elfy wysyłają prezenty w powietrze. Łap je saniami, aby dokończyć świąteczną dostawę!']
+      ['The Grinch surrenders and returns the bells. With the gate open, the elves send the presents skyward. Catch them with the sleigh to complete the Christmas delivery!',
+       'Grinch poddaje się i oddaje dzwonki. Brama jest otwarta, a elfy wysyłają prezenty w powietrze. Łap je saniami, aby dokończyć świąteczną dostawę!']
     ]
   ];
   function showHolidayStory(chapter) {
