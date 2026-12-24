@@ -169,6 +169,7 @@
         if (b.isBoss) drawHolidayBossFace(b); else { drawHolidayBrickTrim(b); drawHolidayIceCracks(b); }
         if (b.snowContents) drawSnowContentBrick(b);
       }
+      if (b.isBoss) drawBossFeedback(ctx, b);
     }
 
     // A fixed, labelled boss meter stays legible when bricks sit above the boss.
