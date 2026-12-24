@@ -23,7 +23,7 @@
       // FUN: escalating combo-tier titles — the popup earns a bit of a callout at each
       // tier instead of always reading as a flat "Nx COMBO", giving a bigger streak a
       // stronger sense of "this is getting good" beyond just the growing scale/color ramp.
-      const tierTitle = combo >= 20 ? ' — ON FIRE!' : combo >= 15 ? ' — AWESOME!' : combo >= 10 ? ' — GREAT!' : combo >= 5 ? ' — NICE!' : '';
+      const tierTitle = combo >= 20 ? tr(' — ON FIRE!') : combo >= 15 ? tr(' — AWESOME!') : combo >= 10 ? tr(' — GREAT!') : combo >= 5 ? tr(' — NICE!') : '';
       comboPopupEl.textContent = `${combo}x COMBO${tierTitle}`;
       // Bigger word for a bigger combo — makes sustaining a streak feel more exciting instead
       // of every "Nx COMBO" popup reading identically regardless of how big N actually is.
@@ -40,6 +40,7 @@
       comboPopupEl.style.color = `rgb(${cr},${cg},${cb})`;
       comboPopupEl.style.textShadow = `0 0 16px rgba(${cr},${cg},${cb},0.9)`;
       comboPopupTimer = 0.7;
+      playComboMilestoneFeedback(combo, cr, cg, cb);
       // PLAY: combo-window countdown bar — shown alongside the popup, sharing its color ramp,
       // reset to full width immediately since a fresh kill just reset comboTimer to COMBO_WINDOW.
       comboTimerBarEl.style.background = `rgb(${cr},${cg},${cb})`;
