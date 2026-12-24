@@ -9,12 +9,12 @@
   let memoryDailyStreak = null;
   function loadDailyStreak() {
     try {
-      const raw = localStorage.getItem(DAILY_STREAK_KEY);
+      const raw = readStoredValue(DAILY_STREAK_KEY);
       return raw ? JSON.parse(raw) : {};
     } catch (e) { return memoryDailyStreak || {}; }
   }
   function saveDailyStreak(s) {
-    try { localStorage.setItem(DAILY_STREAK_KEY, JSON.stringify(s)); } catch (e) { memoryDailyStreak = s; markStorageUnavailable(); }
+    try { writeStoredValue(DAILY_STREAK_KEY, JSON.stringify(s)); } catch (e) { memoryDailyStreak = s; markStorageUnavailable(); }
   }
   function refreshDailyStreakLabel() {
     if (!dailyChallengeBtn) return;

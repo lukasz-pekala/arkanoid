@@ -15,7 +15,7 @@
   function holidayProgress() {
     if (holidayProgressCache) return holidayProgressCache;
     let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(HOLIDAY_SAVE_KEY) || '{}') || {}; } catch (_) {}
+    try { saved = JSON.parse(readStoredValue(HOLIDAY_SAVE_KEY) || '{}') || {}; } catch (_) {}
     holidayProgressCache = {
       ornaments: Array.isArray(saved.ornaments) ? [...new Set(saved.ornaments.filter(n => Number.isInteger(n) && n >= 1 && n <= 5))] : [],
       skin: SLEIGH_SKINS.some(s => s[0] === saved.skin) ? saved.skin : 'classic',
@@ -26,7 +26,7 @@
     return holidayProgressCache;
   }
   function saveHolidayProgress() {
-    try { localStorage.setItem(HOLIDAY_SAVE_KEY, JSON.stringify(holidayProgress())); }
+    try { writeStoredValue(HOLIDAY_SAVE_KEY, JSON.stringify(holidayProgress())); }
     catch (_) { markStorageUnavailable(); }
   }
   function collectHolidayOrnament(n) {

@@ -3,12 +3,12 @@
   let memoryScores = [];
   function loadScores() {
     try {
-      const raw = localStorage.getItem(LEADERBOARD_KEY);
+      const raw = readStoredValue(LEADERBOARD_KEY);
       return raw ? JSON.parse(raw) : [];
     } catch (e) { return memoryScores; }
   }
   function saveScoresList(list) {
-    try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list)); } catch (e) { memoryScores = list; markStorageUnavailable(); }
+    try { writeStoredValue(LEADERBOARD_KEY, JSON.stringify(list)); } catch (e) { memoryScores = list; markStorageUnavailable(); }
   }
   function qualifiesForLeaderboard(s) {
     if (s <= 0) return false;
@@ -44,7 +44,7 @@
   function loadDailyScores() {
     const key = DAILY_LEADERBOARD_PREFIX + dailyDateKey();
     try {
-      const raw = localStorage.getItem(key);
+      const raw = readStoredValue(key);
       return raw ? JSON.parse(raw) : [];
     } catch (e) { return memoryDailyScores[key] || []; }
   }
@@ -54,7 +54,7 @@
     list.push({ name: (name || '').trim().slice(0, 16) || 'Player', score: s, level: lvl, combo: combo || 0 });
     list.sort((a, b) => b.score - a.score);
     list.length = Math.min(list.length, 10);
-    try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) { memoryDailyScores[key] = list; markStorageUnavailable(); }
+    try { writeStoredValue(key, JSON.stringify(list)); } catch (e) { memoryDailyScores[key] = list; markStorageUnavailable(); }
     return list;
   }
   function renderDailyLeaderboard() {

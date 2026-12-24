@@ -3,7 +3,7 @@
   let memoryStats = null;
   function loadStats() {
     try {
-      const raw = localStorage.getItem(STATS_KEY);
+      const raw = readStoredValue(STATS_KEY);
       return raw ? JSON.parse(raw) : { bestCombo: 0 };
     } catch (e) { return memoryStats || { bestCombo: 0 }; }
   }
@@ -11,7 +11,7 @@
     const stats = loadStats();
     if (n > (stats.bestCombo || 0)) {
       stats.bestCombo = n;
-      try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) { memoryStats = stats; markStorageUnavailable(); }
+      try { writeStoredValue(STATS_KEY, JSON.stringify(stats)); } catch (e) { memoryStats = stats; markStorageUnavailable(); }
     }
   }
   // Total levels cleared across every mode+difficulty combo the player has ever played —
