@@ -175,7 +175,8 @@
     holidayRunClean = true;
     level = startLevel || 1; score = 0; cores = 0;
     dailyChallengeActive = !!isDaily;
-    activeMutator = dailyChallengeActive ? todaysMutator() : null;
+    setDailyRunDate(dailyChallengeActive ? new Date() : null);
+    activeMutator = dailyChallengeActive ? pickMutator(dailyRunSeed) : null;
     lives = mutatorLives();
     if (dailyChallengeActive) {
       // Pin to a fixed difficulty for a fair, identical-for-everyone Daily Challenge —

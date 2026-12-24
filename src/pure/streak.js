@@ -10,8 +10,11 @@ function streakDayNumber(key) {
   if (typeof key !== 'string') return null;
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
   if (!m) return null;
-  const t = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  return isFinite(t) ? t / 86400000 : null;
+  const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return date.getTime() / 86400000;
 }
 
 // Whole days from aKey to bKey (b - a): 1 = consecutive days, 0 = same day, negative = earlier.

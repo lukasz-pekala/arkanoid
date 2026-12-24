@@ -41,24 +41,25 @@
   // fine to call them here even though their definition appears later in the file. ----------
   const DAILY_LEADERBOARD_PREFIX = 'galaxyBreakersDailyScores_';
   let memoryDailyScores = {};
-  function loadDailyScores() {
-    const key = DAILY_LEADERBOARD_PREFIX + dailyDateKey();
+  function loadDailyScores(dateKey = dailyDateKey()) {
+    const key = DAILY_LEADERBOARD_PREFIX + dateKey;
     try {
       const raw = readStoredValue(key);
       return raw ? JSON.parse(raw) : [];
     } catch (e) { return memoryDailyScores[key] || []; }
   }
   function addScoreToDailyLeaderboard(name, s, lvl, combo) {
-    const key = DAILY_LEADERBOARD_PREFIX + dailyDateKey();
-    const list = loadDailyScores();
+    const dateKey = dailyRunDateKey || dailyDateKey();
+    const key = DAILY_LEADERBOARD_PREFIX + dateKey;
+    const list = loadDailyScores(dateKey);
     list.push({ name: (name || '').trim().slice(0, 16) || 'Player', score: s, level: lvl, combo: combo || 0 });
     list.sort((a, b) => b.score - a.score);
     list.length = Math.min(list.length, 10);
     try { writeStoredValue(key, JSON.stringify(list)); } catch (e) { memoryDailyScores[key] = list; markStorageUnavailable(); }
     return list;
   }
-  function renderDailyLeaderboard() {
-    const list = loadDailyScores();
+  function renderDailyLeaderboard(dateKey = dailyDateKey()) {
+    const list = loadDailyScores(dateKey);
     leaderboardListEl.innerHTML = '';
     if (list.length === 0) {
       const li = document.createElement('li');
@@ -116,8 +117,8 @@
   saveScoreBtn.addEventListener('click', () => {
     if (dailyChallengeActive) {
       addScoreToDailyLeaderboard(initialsInput.value, score, level, runStats.peakCombo);
-      leaderboardTitleEl.textContent = `DAILY CHALLENGE — ${dailyDateKey()}`;
-      renderDailyLeaderboard();
+      leaderboardTitleEl.textContent = `DAILY CHALLENGE — ${dailyRunDateKey || dailyDateKey()}`;
+      renderDailyLeaderboard(dailyRunDateKey || dailyDateKey());
       leaderboardOverlay.classList.remove('hidden');
     } else {
       addScoreToLeaderboard(initialsInput.value, score, level, runStats.peakCombo);
