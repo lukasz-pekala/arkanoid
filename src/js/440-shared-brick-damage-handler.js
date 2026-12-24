@@ -30,6 +30,10 @@
       return; // metal shrugs off splash — needs a direct hit
     }
     b.hp -= dmg;
+    if (holidayActive && b.isBoss) {
+      b.hitAt = levelTime;
+      if (b.hp <= 0) b.victoryLife = 1.6;
+    }
     score += 10;
     if (b.frozen && holidayActive) b.holidayCrackAt = performance.now();
     if (b.frozen) {

@@ -11,7 +11,7 @@
     else if (state === 'spaceship') updateSpaceship(dt);
 
 
-    updateTransientEffects(dt);
+    updateTransientEffects(dt, holidayActive && bricks.find(b => b.victoryLife > 0));
 
     // Low-life tension pulse (SFX-1) — a soft heartbeat thump, only while actually at 1 life
     // and mid-run (this one IS persistent for as long as the danger persists, unlike the VFX).

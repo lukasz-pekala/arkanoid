@@ -173,8 +173,10 @@
     }
 
     // A fixed, labelled boss meter stays legible when bricks sit above the boss.
-    const activeBoss = bricks.find(b => b.alive && b.isBoss);
-    if (activeBoss) {
+    const activeBoss = bricks.find(b => b.isBoss && (b.alive || b.victoryLife > 0));
+    if (activeBoss && holidayActive) {
+      drawWinterBossMeter(activeBoss);
+    } else if (activeBoss) {
       const meterWidth = 180, meterX = (W-meterWidth)/2, meterY = 37;
       const ratio = clamp(activeBoss.hp / activeBoss.maxHp, 0, 1);
       ctx.save();
@@ -215,6 +217,7 @@
 
     // Capsules — a gentle pulse as they fall so they read as "alive" pickups, not debris
     for (const c of capsules) {
+      if (c.frostOrigin && !reduceMotion) drawFrostTrail(c);
       if (c.delay > 0) continue;
       const info = CAPSULE_INFO[c.type];
       let pulse;

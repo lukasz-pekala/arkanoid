@@ -1,5 +1,7 @@
   // Transient visuals advance in every game state, except for the paused sector card.
-  function updateTransientEffects(dt) {
+  function updateTransientEffects(dt, defeatedBoss) {
+    if (defeatedBoss && state !== 'paused' && state !== 'mechanicPreview')
+      defeatedBoss.victoryLife = Math.max(0, defeatedBoss.victoryLife - dt);
     // Particles fade regardless of state so effects finish playing out
     for (const p of particles) {
       if (p.gravity) p.vy += p.gravity * dt;

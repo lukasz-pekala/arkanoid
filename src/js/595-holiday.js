@@ -255,10 +255,14 @@
   }
   function drawHolidayBossFace(b) {
     ctx.save();
+    const {damage, warning, recoil, blink, gaze} = winterBossPose(b, levelTime, ball.x, reduceMotion);
     // Fill the brick with the character rather than placing a tiny emoji on it.
     // All details stay inside the hitbox, including during dense brick layouts.
     ctx.translate(b.x,b.y); ctx.scale(b.w/80,b.h/24);
     ctx.fillStyle='#183d2d'; ctx.fillRect(2,2,76,20);
+    ctx.translate(0,12);
+    ctx.scale(1,1-recoil*.25);
+    ctx.translate(0,-12);
     ctx.fillStyle='#548f32';
     ctx.beginPath(); ctx.moveTo(6,7); ctx.lineTo(13,9); ctx.lineTo(10,4);
     ctx.lineTo(21,7); ctx.quadraticCurveTo(40,-1,59,7);
@@ -266,16 +270,17 @@
     ctx.lineTo(69,14); ctx.lineTo(74,16); ctx.lineTo(61,17);
     ctx.quadraticCurveTo(40,26,19,17); ctx.lineTo(6,16); ctx.lineTo(11,14);
     ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#9bd44c';
+    ctx.fillStyle=['#9bd44c','#bfd64a','#edb540'][damage];
     ctx.beginPath(); ctx.ellipse(40,13,24,8,0,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#f8dd66';
-    ctx.beginPath(); ctx.ellipse(29,10,7,2.4,.15,0,Math.PI*2);
-    ctx.ellipse(51,10,7,2.4,-.15,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#263a20'; ctx.fillRect(30,9,2,3); ctx.fillRect(48,9,2,3);
+    for (const eye of [29,51]) {
+      holidayOval(eye,10,7,blink ? .6 : 2.7,blink ? '#263a20' : warning ? '#bffaff' : '#ffe981');
+      if (!blink) holidayOval(eye+gaze,10,1.6,2.3,'#263a20');
+    }
     ctx.strokeStyle='#274921'; ctx.lineWidth=2; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(21,6); ctx.lineTo(35,9);
-    ctx.moveTo(59,6); ctx.lineTo(45,9);
-    ctx.moveTo(27,15); ctx.quadraticCurveTo(40,23,54,14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(21,7-damage); ctx.lineTo(35,8+damage);
+    ctx.moveTo(59,7-damage); ctx.lineTo(45,8+damage);
+    ctx.moveTo(28,16); ctx.quadraticCurveTo(40,22-4*damage,52,15+damage); ctx.stroke();
+    if (warning===2 || recoil>.25) holidayOval(40,16,6,3,'#27342c');
     ctx.fillStyle='#d94942';
     ctx.beginPath(); ctx.moveTo(17,5); ctx.quadraticCurveTo(25,-3,34,4);
     ctx.lineTo(30,6); ctx.closePath(); ctx.fill();

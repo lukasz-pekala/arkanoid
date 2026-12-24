@@ -183,6 +183,8 @@
     vibrate([30, 60, 30, 60, 50]);
   }
   function spawnGuaranteedImpediment(x, y) {
-    capsules.push({ x: findClearCapsuleX(x, y), y, vy: CAPSULE_FALL_SPEED * 1.2, type: pickImpedimentType(false) });
+    const hazard = { x: findClearCapsuleX(x, y), y, vy: CAPSULE_FALL_SPEED * 1.2, type: pickImpedimentType(false) };
+    if (holidayActive) hazard.frostOrigin = { x, y };
+    capsules.push(hazard);
     levelStats.impedimentsSpawned++;
   }
