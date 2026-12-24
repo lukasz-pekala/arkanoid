@@ -43,3 +43,12 @@ test('sector card stays frozen during pause and previews', () => {
     assert.equal(ctx.particles[0].life, .5);
   }
 });
+test('victory bell freezes with the board and expires during level clear', () => {
+  const boss = {victoryLife: 1.6};
+  for (const state of ['paused','mechanicPreview']) {
+    fixture(state).ctx.updateTransientEffects(.5, boss);
+    assert.equal(boss.victoryLife, 1.6);
+  }
+  fixture('levelclear').ctx.updateTransientEffects(2, boss);
+  assert.equal(boss.victoryLife, 0);
+});

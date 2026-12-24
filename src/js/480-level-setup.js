@@ -20,6 +20,7 @@
   ];
   function buildLevel(n) {
     grinchDarts.length = 0;
+    clearSnowRain();
     bankEffects.length = 0;
     hullRipples.length = 0;
     resetSalvageBeacon();
@@ -208,6 +209,7 @@
     meterChainFlashTime = 0;
     paddleAssistCalloutCount = 0;
     lowLifePulseTimer = 0;
+    clearSnowRain();
     specialMeter = 0;
     weaponsOwned = { cannon: true, doublecannon: false, rocket: false, field: false };
     weaponTiers = { cannon: 1, doublecannon: 0, rocket: 0, field: 0 };
@@ -333,7 +335,9 @@
     const specialReady = specialMeter >= SPECIAL_METER_MAX;
     specialMeterWrapEl.classList.toggle('ready', specialReady);
     const percent = Math.floor(specialMeter / SPECIAL_METER_MAX * 100);
-    specialMeterLabelEl.textContent = specialReady ? 'SALVAGE BURST READY' : 'SALVAGE BURST · ' + percent + '%';
+    if (holidayActive) {
+      specialMeterLabelEl.textContent = (language === 'pl' ? 'DESZCZ ŚNIEŻEK' : 'SNOWBALL RAIN') + (specialReady ? (language === 'pl' ? ' GOTOWY' : ' READY') : ' · ' + percent + '%');
+    } else specialMeterLabelEl.textContent = specialReady ? 'SALVAGE BURST READY' : 'SALVAGE BURST · ' + percent + '%';
     updateSpecialMeterCopy(specialReady);
     if (specialReady && !specialMeterWasReady && !showSpecialMeterTipOnce()) {
       announceSR(tr('Salvage Burst ready. Press V or activate the burst panel to clear vulnerable bricks.'));
@@ -364,5 +368,8 @@
     document.getElementById('specialMeterEffect').textContent = tr(ready
       ? 'Clears vulnerable bricks; walls, metal and bosses resist'
       : 'Bank: paddle → side wall → brick · +50 pts / +4 charge');
-    specialMeterWrapEl.title = tr('Break bricks and build combos to charge. Bank shots add 4. A full burst clears vulnerable bricks; walls, metal and bosses resist.');
+    if (holidayActive) {
+      document.getElementById('specialMeterEffect').textContent = language === 'pl' ? 'Śnieżki rozbijają podatne klocki' : 'Snowballs hit vulnerable bricks';
+      specialMeterWrapEl.title = language === 'pl' ? 'Ładuj deszcz śnieżek, rozbijając klocki i tworząc combo.' : 'Break bricks and build combos to charge snowball rain.';
+    } else specialMeterWrapEl.title = tr('Break bricks and build combos to charge. Bank shots add 4. A full burst clears vulnerable bricks; walls, metal and bosses resist.');
   }

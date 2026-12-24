@@ -69,7 +69,3 @@ try {
   execFileSync('ffmpeg',['-y','-loglevel','error','-framerate',String(n/duration),'-i',path.join(frames,'%05d.jpg'),'-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2','-c:v','libx264','-pix_fmt','yuv420p','-movflags','+faststart',out],{stdio:'inherit'});
   console.log(out);
 } finally { await browser.close(); fs.rmSync(frames,{recursive:true,force:true}); }
-
-
-
-

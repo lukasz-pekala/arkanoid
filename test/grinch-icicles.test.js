@@ -24,4 +24,3 @@ test('moving out of the way avoids the freeze', () => {
   assert.equal(c.paddles.red.status.freeze, 0);
   assert.equal(vm.runInContext('grinchDarts.length', c), 0);
 });
-

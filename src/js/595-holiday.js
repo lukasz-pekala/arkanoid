@@ -173,10 +173,14 @@
   function drawHolidayDecor() {
     ctx.save();
     const t = reduceMotion ? 0 : performance.now()/1000;
-    ctx.globalAlpha = .7;
-    for (let i=0;i<36;i++) {
-      const x = (i*137.5 + t*(5+i%4))%W, y = (i*83 + t*(9+i%5))%H;
-      ctx.fillStyle = '#e2f5ff'; ctx.beginPath(); ctx.arc(x,y,1+i%3*.45,0,Math.PI*2); ctx.fill();
+    const wind = [6, -3, 54, -19, 1][clamp(level-1,0,4)];
+    ctx.fillStyle = level===5 ? '#ffe4ae' : '#e2f5ff';
+    for (let i=0;i<(level===3 ? 64 : 38);i++) {
+      const depth=.55+i%5*.19;
+      const x = ((i*137.5 + t*wind*depth + 6*Math.sin(t+i))%W+W)%W;
+      const y = (i*83 + t*depth*(level===3 ? 26 : 13))%H;
+      ctx.globalAlpha = depth*.51;
+      ctx.beginPath(); ctx.ellipse(x,y,depth*(level===3 ? 3.2 : 1.6),depth*1.35,.45,0,Math.PI*2); ctx.fill();
     }
     ctx.globalAlpha = .9;
     drawHolidayComet(t);

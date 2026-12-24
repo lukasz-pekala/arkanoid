@@ -83,19 +83,28 @@
       }
     } else {
       paint('M-36 0 Q-31 -26 0 -25 Q33 -26 38 0Z','#bf1632');
-      ctx.translate(pose.dx,pose.dy+(b.glintFlash>0?-3:0));
+      const {damage,warning,recoil,blink,gaze}=winterBossPose(b,levelTime,ball.x,reduceMotion);
+      ctx.translate(pose.dx,pose.dy-4*recoil);
+      ctx.scale(1,1-.13*recoil);
       ctx.rotate(pose.tilt);
       paint('M-26 -45 Q-22 -62 5 -56 Q26 -54 27 -36 L36 -40 L33 -32 L42 -34 Q37 -21 24 -17 Q-4 5 -28 -17 L-40 -25 L-34 -25 L-42 -35 L-30 -32 L-35 -40 L-25 -36Z',dark);
-      paint('M-23 -46 Q2 -58 23 -43 L26 -30 L35 -32 Q26 -14 0 -9 Q-18 -9 -34 -29 L-23 -27Z',fur,null);
+      paint('M-23 -46 Q2 -58 23 -43 L26 -30 L35 -32 Q26 -14 0 -9 Q-18 -9 -34 -29 L-23 -27Z',[fur,'#bfd64a','#edb540'][damage],null);
       for(const side of [-1,1]) {
         ctx.save(); ctx.scale(side,1);
-        paint('M3 -32 L20 -40 Q18 -24 3 -32Z','#ffe153');
-        dot(9,-33,2.7,'#b82f16'); dot(9,-33,1.5,ink);
+        if (blink) {
+          paint('M3 -32 Q12 -29 20 -36',null,ink,2);
+        } else {
+          paint('M3 -32 L20 -40 Q18 -24 3 -32Z',warning?'#bffaff':'#ffe153');
+          const pupil=10+side*gaze*.65;
+          dot(pupil,-33,2.7,'#b82f16'); dot(pupil,-33,1.5,ink);
+        }
         paint('M1 -32 Q6 -40 26 -43 L21 -40 L27 -41 Q15 -36 2 -30Z',ink);
         ctx.restore();
       }
       paint('M-6 -28 Q0 -31 5 -28 Q0 -22 -6 -28Z','#315217');
-      paint('M-26 -26 Q-3 -5 26 -29 Q2 -1 -26 -26Z','#fff8be');
+      if (warning===2 || recoil>.25) holidayOval(0,-18,6,3,ink);
+      else if (damage===2) paint('M-18 -17 Q0 -24 18 -17',null,ink,2);
+      else paint('M-26 -26 Q-3 -5 26 -29 Q2 -1 -26 -26Z','#fff8be');
       paint('M-29 -24 Q-26 -29 -20 -25 M21 -28 Q26 -32 29 -26',null,ink);
       paint('M-28 -50 Q-3 -94 35 -77 Q49 -70 51 -48 L36 -60 Q25 -64 23 -50Z','#e41b33');
       paint('M-16 -57 Q3 -81 30 -75 Q10 -74 -6 -59Z','#ff5142',null);
@@ -104,4 +113,3 @@
     }
     ctx.restore();
   }
-
