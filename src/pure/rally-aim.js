@@ -7,6 +7,7 @@
    const targets = (blockers || []).filter(b => b.alive !== false && b.w > 0 && b.h > 0);
    let best = null;
    for (const target of targets) {
+     if (target.type === 'wall') continue;
      const ty = target.y + target.h / 2;
      const dy = paddleY - radius - ty;
      if (dy <= 0) continue;
