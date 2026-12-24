@@ -34,6 +34,7 @@ vm.runInContext([
   rng, slice(holiday, '  const HOLIDAY_PATTERNS', '  let selectedCampaign'),
   slice(mechanics, '  function pickBrickType', '\n  }'), '\n  }',
   read('260-brick-layout-repair-pass.js'), read('597-snow-contents.js'),
+  read('195-coop-stats.js'),
   'function levelRng(n) { return mulberry32(levelSeed(n, {difficulty, gameMode})); }',
   slice(level, '  function buildLevel', '  function resetBall'),
 ].join('\n'), context);

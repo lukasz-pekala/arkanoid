@@ -554,6 +554,8 @@
             ball.y = PADDLE_Y - br - 1;
             spawnParticles(ball.x, ball.y, p.color);
             sfx.paddleHit(combo);
+            recordCoopReturn(key, ball.lastCoopPaddle, gameMode);
+            ball.lastCoopPaddle = key;
             // A quiet "assist" cue when the ball crosses from one co-op paddle to the other
             // without being lost in between — a little "nice save, your turn" between teammates.
             if (gameMode !== 'single' && lastPaddleHitKey && lastPaddleHitKey !== key) {

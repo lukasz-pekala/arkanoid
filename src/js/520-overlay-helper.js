@@ -39,6 +39,11 @@
     rsLevelsEl.textContent = String(runStats.levelsCleared);
     rsComboEl.textContent = `${runStats.peakCombo}x`;
     rsBricksEl.textContent = String(runStats.bricksBroken);
+    document.getElementById('rsCoopStats').classList.toggle('hidden', gameMode === 'single');
+    for (const [player, id] of [['red', 'rsCoopRed'], ['green', 'rsCoopGreen']]) {
+      const stats = coopStats[player];
+      document.getElementById(id).textContent = `${stats.returns} / ${stats.assists}`;
+    }
     runSummaryEl.classList.remove('hidden');
     if (dailyChallengeActive) {
       // The Daily Challenge leaderboard is small and resets every day, so every run's score
