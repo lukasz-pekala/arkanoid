@@ -1,12 +1,19 @@
   // Add accessible purchase feedback after the shop cards have been built.
-  function enhanceShopCards(root, balance) {
+  function enhanceShopCards(root, balance, locale = 'en') {
     for (const card of root.querySelectorAll('.shopItem')) {
       const title = card.querySelector('h3')?.textContent || '';
       const buttons = [...card.querySelectorAll('button')];
       const costs = [];
       for (const button of buttons) {
         const match = button.textContent.match(/—\s*(\d+)/);
-        if (match) costs.push(Number(match[1]));
+        if (match) {
+          const cost = Number(match[1]);
+          costs.push(cost);
+          const price = holidayActive
+            ? (locale === 'pl' ? cost + ' ' + (cost === 1 ? 'piernik' : cost % 10 >= 2 && cost % 10 <= 4 && !(cost % 100 >= 12 && cost % 100 <= 14) ? 'pierniki' : 'pierników') : cost + ' gingerbread')
+            : cost + (locale === 'pl' ? ' ' + (cost === 1 ? 'rdzeń' : cost % 10 >= 2 && cost % 10 <= 4 && !(cost % 100 >= 12 && cost % 100 <= 14) ? 'rdzenie' : 'rdzeni') : ' cores');
+          button.textContent = button.textContent.replace(match[0], '— ' + price);
+        }
         button.setAttribute('aria-label', tr(title) + ': ' + tr(button.textContent));
       }
       const note = document.createElement('div');

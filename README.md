@@ -9,11 +9,17 @@ Co-op galaxy Arkanoid. Developed as many small files in `src/`, shipped as **one
 |---|---|
 | `npm run dev` | rebuild on save + serve http://localhost:8080 (reload the tab after saving) |
 | `npm run build` | write `dist/index.html` |
-| `npm test` | unit tests + a build sanity check (syntax, duplicate element ids) |
+| `npm test` | all `test/*.test.js` tests, including integration and build checks |
+| `npm run e2e` | build and run Playwright Chromium end-to-end tests |
 | `npm run smoke` | headless Edge/Chrome playthrough: menu → play → pause → resume → quit (no deps; `SMOKE_BROWSER` overrides the browser path; skipped locally if none is installed, required in CI) |
 | `npm run audit:playwright` | browser interaction and screenshot audit across desktop and mobile layouts; requires the development dependencies and Chrome |
 
 Needs Node 22+. The game build and unit tests need no packages; run `npm ci` to install the Playwright development dependency for the screenshot audit. `dist/` is not committed.
+
+For E2E, run `npx playwright install chromium` after `npm ci`. On Linux CI use
+`npx playwright install --with-deps chromium`. Set `PLAYWRIGHT_CHROME_PATH` to use an
+existing Chromium-compatible executable. The CI E2E job is informational and does not
+block deployment. Failed tests retain traces as a CI artifact.
 
 ## Layout — pick the file for your change
 

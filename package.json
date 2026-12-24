@@ -7,7 +7,8 @@
     "build": "node scripts/build.js",
     "dev": "node scripts/dev.js",
     "check": "node scripts/build.js --check",
-    "test": "node --test test/unit.test.js",
+    "test": "node --test \"test/*.test.js\"",
+    "e2e": "npm run build && playwright test",
     "smoke": "node scripts/smoke.mjs",
     "audit:responsive": "node scripts/audit-responsive.mjs",
     "audit:playwright": "node scripts/audit-playwright.mjs"

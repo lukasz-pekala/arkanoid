@@ -1,0 +1,32 @@
+/* Give the catalogue more room on wide screens while keeping actions visible. */
+#shopPanel {
+  box-sizing: border-box;
+  width: min(1120px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc((100dvh - 24px) / var(--panel-zoom, 1));
+  padding: clamp(12px, 2vw, 24px);
+}
+#shopPanel .shopHeader { padding-bottom: 8px; }
+#shopPanel .shopBrief { margin: 8px 0 10px; padding: 8px 12px; }
+#shopPanel #shopItems { gap: 8px; }
+#shopPanel .shopSection { margin: 8px 0 0; padding-bottom: 5px; }
+#shopPanel .shopItem { padding: clamp(10px, 1.3vw, 16px); min-width: 0; }
+#shopPanel .shopItem p { font-size: 15px; line-height: 1.4; }
+#shopPanel .shopItem h3 { font-size: 17px; }
+#shopPanel .shopItem :is(.current, .next, .level, .shopAvailability) { font-size: 13px; }
+#shopPanel .shopItem button { font-size: 14px; min-height: 42px; }
+#shopPanel .shopFooter { padding-top: 8px; }
+#shopPanel :is(.current, .next):empty { display: none; }
+@media (min-width: 1000px) and (min-height: 600px) {
+  #shopPanel #shopItems { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  #shopPanel { padding: 12px; }
+  #shopPanel #shopItems { grid-template-columns: minmax(0, 1fr); }
+  #shopPanel .shopItem p { font-size: 14px; }
+}
+@media (max-height: 500px) {
+  #shopPanel { padding: 8px 12px; }
+  #shopPanel .shopItem { padding: 8px; }
+  #shopPanel .shopItem p { font-size: 13px; }
+}

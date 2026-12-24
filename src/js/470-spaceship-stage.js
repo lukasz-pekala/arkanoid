@@ -70,24 +70,13 @@
 
   function updateShopIntro() {
     if (holidayActive) {
-      const recommendations = language === 'pl' ? [
-        'Szersza paletka ułatwi odbijanie piłki.',
-        'Przed lodowym placem warto rozważyć szerszą paletkę lub dodatkowe życie.',
-        'Przed Grinchem dodatkowe życie pomaga przetrwać dłuższą walkę.',
-        'Przed ostatnią bramą szersza paletka daje więcej miejsca na odbicia.'
-      ] : [
-        'A wider paddle makes returns easier.',
-        'The frozen yard is next. Consider a wider paddle or an extra life.',
-        'Grinch is next. An extra life helps during the longer fight.',
-        'The final gate is next. A wider paddle gives you more room to return.'
-      ];
       const nextName = holidayName(level + 1);
       const reward = currentCampaignRules(level + 1).reward || 0;
       const rewardText = language === 'pl'
         ? ` Nagroda za następną bramę: ${reward} pierników.`
         : ` Next gate reward: ${reward} gingerbread.`;
-      shopIntroEl.textContent = (language === 'pl' ? 'Przed Tobą: ' : 'Up next: ') + nextName + '. ' + recommendations[level - 1] + rewardText + (language === 'pl' ? ' Zakupy są opcjonalne.' : ' Purchases are optional.');
-    } else shopIntroEl.textContent = `Asteroid field cleared! Cores banked: ${cores}.`;
+      shopIntroEl.textContent = (language === 'pl' ? 'Przed Tobą: ' : 'Up next: ') + nextName + '.' + rewardText;
+    } else shopIntroEl.textContent = language === 'pl' ? 'Następny sektor jest gotowy.' : 'Next sector ready.';
   }
   function openShop() {
     state = 'shop';
@@ -222,11 +211,10 @@
       focusedBtnIndex = Array.from(shopItemsEl.querySelectorAll('button')).indexOf(document.activeElement);
     }
     shopItemsEl.innerHTML = '';
-    function section(title, note) {
+    function section(title) {
       const heading = document.createElement('div'); heading.className = 'shopSection';
       const name = document.createElement('h2'); name.textContent = title;
-      const caption = document.createElement('span'); caption.textContent = note;
-      heading.append(name, caption); shopItemsEl.appendChild(heading);
+      heading.append(name); shopItemsEl.appendChild(heading);
     }
     section('Weapons', 'Choose your loadout');
     // Weapon cards (unlock, then up to 2 fire-rate/utility tiers) — rendered first since
@@ -375,7 +363,7 @@
     card.appendChild(head); card.appendChild(p); card.appendChild(current); card.appendChild(row);
     shopItemsEl.appendChild(card);
     decorateHolidayShop();
-    enhanceShopCards(shopItemsEl, cores);
+    enhanceShopCards(shopItemsEl, cores, language);
     translateTree(shopItemsEl);
     lastBoughtKey = null; // one-shot — only flashes on the render right after a purchase
     lastMaxedKey = null;
