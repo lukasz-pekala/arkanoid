@@ -158,6 +158,7 @@
   }
 
   function resetBall() {
+    ball.lastCoopPaddle = null;
     ball.bankArmed = false;
     ball.bankSide = 0;
     ball.launched = false;

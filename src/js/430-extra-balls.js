@@ -39,6 +39,7 @@
           const spd = Math.hypot(eb.vx, eb.vy);
           eb.vx = Math.sin(angle) * spd;
           eb.vy = -Math.cos(angle) * spd;
+          handleCoopPaddleReturn(eb, key);
           armBankReturn(eb);
           eb.y = PADDLE_Y - br - 1;
         }
