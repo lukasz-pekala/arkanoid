@@ -1,0 +1,11 @@
+  #shopPanel .shopAvailability {
+    margin-top: 6px;
+    color: #ffd99c;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  #shopPanel .shopItem.maxed .shopAvailability { color: #a7e8c7; }
+  #shopPanel .shopItem button:focus-visible {
+    outline: 2px solid #fff1bd;
+    outline-offset: 3px;
+  }

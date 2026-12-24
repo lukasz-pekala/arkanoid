@@ -375,6 +375,7 @@
     card.appendChild(head); card.appendChild(p); card.appendChild(current); card.appendChild(row);
     shopItemsEl.appendChild(card);
     decorateHolidayShop();
+    enhanceShopCards(shopItemsEl, cores);
     translateTree(shopItemsEl);
     lastBoughtKey = null; // one-shot — only flashes on the render right after a purchase
     lastMaxedKey = null;
