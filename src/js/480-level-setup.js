@@ -183,6 +183,7 @@
     resetMechanicPreviews();
     holidayGiftsCaught = 0;
     holidayActive = holiday;
+    if (holiday) preloadWinterSounds();
     holidayRunClean = true;
     level = startLevel || 1; score = 0; cores = 0;
     dailyChallengeActive = !!isDaily;

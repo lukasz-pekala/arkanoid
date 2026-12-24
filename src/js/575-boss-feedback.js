@@ -90,10 +90,14 @@
 
   function drawVictoryBell(b) {
     if (reduceMotion) return;
-    const t=1-b.victoryLife/1.6;
+    // Leave the ledge clear until the character has slipped out of view.
+    if (b.victoryLife > .78) return;
+    const t=1-b.victoryLife/.78;
     ctx.save();
-    ctx.translate(b.x+b.w/2,b.y+b.h/2-50*t);
-    ctx.globalAlpha=Math.min(1,b.victoryLife*3);
+    ctx.translate(b.x+b.w/2,b.y+b.h/2-36*t);
+    ctx.globalAlpha=Math.min(1,b.victoryLife*5);
+    const scale=Math.min(1,t*7)+.18*Math.sin(t*16)*(1-t);
+    ctx.scale(scale,scale);
     ctx.strokeStyle='#ffd977'; ctx.lineWidth=2;
     for(let i=0;i<16;i++) {
       ctx.rotate(Math.PI/8);

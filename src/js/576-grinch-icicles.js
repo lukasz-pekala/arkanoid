@@ -4,6 +4,7 @@
     const key = ACTIVE_KEYS.reduce((best, k) =>
       Math.abs(paddles[k].x + paddles[k].width / 2 - (b.x + b.w / 2)) <
       Math.abs(paddles[best].x + paddles[best].width / 2 - (b.x + b.w / 2)) ? k : best);
+    playWinterSound('cast');
     b.recovery = .62;
     const hand = grinchHand(0,b.recovery,0,typeof reduceMotion !== "undefined" && reduceMotion);
     const x = b.x + b.w / 2 + hand.x, y = b.y + b.h + hand.y;
@@ -23,6 +24,7 @@
         for (const key of ACTIVE_KEYS) {
           const p = paddles[key];
           if (hitX >= p.x - 4 && hitX <= p.x + p.width + 4) {
+            playWinterSound('freeze');
             p.status.freeze = Math.max(p.status.freeze, 0.8);
             spawnParticles(hitX, PADDLE_Y, '#83dfff');
             break;

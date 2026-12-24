@@ -139,7 +139,8 @@
         spawnParticles(b.x + b.w / 2, b.y + b.h / 2, '#ffd76a', { kind: 'shard', count: 16, life: 0.6, size: 3, speedMin: 80, speedMax: 240, spin: 10 });
         unlockAchievement('bossDefeated', 'Boss Brick defeated!', true, { silent: true });
         showToast(holidayActive ? (language === 'pl' ? 'Grinch pokonany!' : 'Grinch defeated!') : 'Boss Brick defeated!', true, ACHIEVEMENT_BADGES.bossDefeated);
-        sfx.achievementMajor();
+        if (holidayActive) playWinterSound('fall');
+        else sfx.achievementMajor();
       }
     }
     updateHud();

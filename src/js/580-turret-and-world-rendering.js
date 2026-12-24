@@ -162,6 +162,8 @@
 
 
     const ledgeBoss = holidayActive && bricks.find(b => b.alive && b.isBoss);
+    const fallenBoss = holidayActive && !reduceMotion && bricks.find(b => b.isBoss && !b.alive && b.victoryLife > 0);
+    if (fallenBoss) drawGrinchDefeat(fallenBoss);
     if (ledgeBoss) drawLedgeGrinch(ledgeBoss, false);
     // Bricks
     for (const b of bricks) {

@@ -40,7 +40,9 @@ function includePure(jsText, file) {
 
 const santaCheer = fs.readFileSync(path.join(SRC, 'audio', 'santa-cheer.mp3')).toString('base64');
 const js = listDir('js', '.js').map(f => includePure(read(`js/${f}`), f)).join('')
-  .replace('__SANTA_CHEER_MP3__', santaCheer);
+  .replace('__SANTA_CHEER_MP3__', santaCheer)
+  .replace(/__ICE_(CAST|FREEZE|FALL)__/g, (_, key) =>
+    fs.readFileSync(path.join(SRC, 'audio', 'ice-' + key.toLowerCase() + '.mp3')).toString('base64'));
 // Inline the original orbital illustration so file:// builds remain self-contained.
 const orbitalArt = read('art/orbital-drydock.svg');
 if (!orbitalArt.includes('<svg')) throw new Error('Invalid orbital illustration');
