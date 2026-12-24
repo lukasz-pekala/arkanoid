@@ -80,7 +80,8 @@
         : b.type === 'metal' ? '#c7cede'
         : BRICK_COLORS[Math.min(b.maxHp - 1, BRICK_COLORS.length - 1)];
       spawnHullRipple(b.x + b.w / 2, b.y + b.h / 2, breakColor, true);
-      spawnParticles(b.x + b.w / 2, b.y + b.h / 2, breakColor);
+      if (holidayActive && !b.isBoss && !reduceMotion) spawnHolidayFragments(b, breakColor);
+      else spawnParticles(b.x + b.w / 2, b.y + b.h / 2, breakColor);
       spawnScoreFlyers(b.x + b.w / 2, b.y + b.h / 2, breakColor);
       if (b.type === 'gold') {
         spawnParticles(b.x + b.w / 2, b.y + b.h / 2, '#fff8d0', { kind: 'shard', count: 10, life: 0.55, size: 2.5, speedMin: 60, speedMax: 200, spin: 8 });

@@ -109,26 +109,114 @@
     ['#258acb','#ffb9cf'], ['#ec8b30','#fff0bc'], ['#dc589d','#c5f9e3'],
     ['#5270d8','#f2d4ff'], ['#16a6a0','#fff0bc']
   ];
-  function drawSantaSleigh(x, y, scale) {
-    ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale);
-    // Reindeer leads the sleigh, with a bright red nose.
-    ctx.strokeStyle = '#d6a25f'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(-26,12); ctx.quadraticCurveTo(22,28,47,0); ctx.stroke();
-    ctx.fillStyle = '#ad7249'; ctx.beginPath(); ctx.ellipse(52,0,13,8,-.2,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(62,-10,8,7,0,0,Math.PI*2); ctx.fill();
-    ctx.strokeStyle = '#d8ad75'; ctx.beginPath(); ctx.moveTo(60,-15); ctx.lineTo(55,-27); ctx.lineTo(51,-29);
-    ctx.moveTo(56,-23); ctx.lineTo(60,-28); ctx.moveTo(65,-16); ctx.lineTo(68,-27); ctx.stroke();
-    ctx.fillStyle = '#ff4e55'; ctx.beginPath(); ctx.arc(69,-9,4,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = (SLEIGH_SKINS.find(s => s[0] === holidayProgress().skin) || SLEIGH_SKINS[0])[1]; ctx.beginPath(); ctx.moveTo(-42,2); ctx.quadraticCurveTo(-38,23,11,14);
-    ctx.lineTo(22,0); ctx.quadraticCurveTo(8,9,-42,2); ctx.fill();
-    ctx.strokeStyle = '#ffd36e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-44,22); ctx.lineTo(12,22);
-    ctx.quadraticCurveTo(25,21,26,13); ctx.stroke();
-    ctx.fillStyle = '#d32c40'; ctx.beginPath(); ctx.ellipse(-13,-3,11,13,0,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#fff4df'; ctx.beginPath(); ctx.arc(-13,-14,9,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#f2b68b'; ctx.beginPath(); ctx.arc(-10,-17,6,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#d32c40'; ctx.beginPath(); ctx.moveTo(-20,-20); ctx.lineTo(-8,-33); ctx.lineTo(-2,-20); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-8,-32,3,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#27202a'; ctx.beginPath(); ctx.arc(-7,-18,1.4,0,Math.PI*2); ctx.fill();
+  function updateSleighMotion(s, startX, dt) {
+    const velocity = dt > 0 ? (s.x - startX) / dt : 0;
+    const target = clamp(-velocity / 620 * 0.22, -0.24, 0.24);
+    const lean = s.holidayLean || 0;
+    s.holidayLean = reduceMotion ? 0 : lean + (target - lean) * Math.min(1, dt * 9);
+    s.holidayTime = reduceMotion ? 0 : (s.holidayTime || 0) + dt;
+  }
+  // Shared seated figure. The coat is anchored at the seat while the loose
+  // ends of the scarf, beard and cap follow the sleigh's movement.
+  function drawSeatedSanta(lean, t, armLift) {
+    ctx.save();
+    ctx.rotate(lean);
+    ctx.lineCap='round';
+    const wind=lean*21 + Math.sin(t*7)*1.5;
+    const fur='#fff9eb', red='#e52d44', ink='#351c35';
+    ctx.strokeStyle='#ad1539'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(-6,-15);
+    ctx.bezierCurveTo(-15,-18,-16,-10+wind,-22,-15+wind); ctx.stroke();
+    holidayOval(-2,-9,11,12,'#911b39');
+    holidayOval(0,-10,9,11,red);
+    ctx.fillStyle=ink; ctx.fillRect(-12,-7,20,4);
+    ctx.fillStyle='#ffcb53'; ctx.fillRect(-1,-8,5,6);
+    holidayOval(9,0,7,3.5,ink);
+    holidayOval(-2,-23,10,10,'#c6daed');
+    holidayOval(1,-24,8,7,'#ffb17e');
+    holidayOval(4,-25,1.35,t%4 > 3.86 ? .4 : 1.75,ink);
+    holidayOval(0,-23,2,1.5,'#ff8065');
+    ctx.fillStyle=fur; ctx.beginPath(); ctx.moveTo(-8,-23);
+    ctx.quadraticCurveTo(-1,-18,9,-22);
+    ctx.quadraticCurveTo(13,-11,wind-3,-9);
+    ctx.quadraticCurveTo(-10,-13,-8,-23); ctx.fill();
+    holidayOval(5,-19,2.2,1.7,'#802038');
+    holidayOval(2,-21,4,1.8,fur); holidayOval(8,-21,3,1.8,fur);
+    holidayOval(7,-23,3,2.3,'#ff896c');
+    ctx.fillStyle=red; ctx.beginPath(); ctx.moveTo(-11,-29);
+    ctx.lineTo(-16+wind,-31); ctx.quadraticCurveTo(-5,-48,8,-29); ctx.fill();
+    holidayOval(-16+wind,-31,3.5,3.5,fur);
+    ctx.strokeStyle=fur; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(-10,-29); ctx.quadraticCurveTo(-3,-31,8,-29); ctx.stroke();
+    ctx.strokeStyle=red; ctx.lineWidth=7;
+    ctx.beginPath(); ctx.moveTo(-7,-12); ctx.quadraticCurveTo(-2,-6,6,-9-armLift); ctx.stroke();
+    holidayOval(6,-9-armLift,3,4,fur);
+    holidayOval(10,-9-armLift,4,3.6,'#147061');
+    holidayOval(10,-11-armLift,2,1,'#6ed8aa');
+    ctx.restore();
+  }
+
+  function drawRunner(x,y,width,lean,t,trim,drop=6) {
+    ctx.save(); ctx.translate(x,y);
+    ctx.strokeStyle=trim; ctx.lineCap='round'; ctx.lineWidth=2.5;
+    ctx.beginPath();
+    for (const dx of [width*.18,width*.8]) {
+      ctx.moveTo(dx,-drop); ctx.lineTo(dx-3,0);
+    }
+    ctx.moveTo(0,0); ctx.lineTo(width-9,0);
+    ctx.quadraticCurveTo(width,0,width,-drop); ctx.stroke();
+    if (!reduceMotion && Math.abs(lean)>.015) {
+      const dir=Math.sign(lean), speed=Math.abs(lean)*4;
+      ctx.translate(dir<0 ? 0 : width,0); ctx.scale(dir,1);
+      const trail=ctx.createLinearGradient(0,0,70*speed,0);
+      trail.addColorStop(0,trim); trail.addColorStop(1,'transparent');
+      ctx.strokeStyle=trail; ctx.beginPath(); ctx.moveTo(0,0);
+      ctx.quadraticCurveTo(32*speed,4,70*speed,1); ctx.stroke();
+      ctx.fillStyle='#ffefb5';
+      for (let i=0;i<9;i++) {
+        const f=(t*2+i/9)%1, size=2.6*(1-f);
+        ctx.globalAlpha=speed*(1-f);
+        const dx=f*75*speed, dy=3+Math.sin(i*17)*f*10;
+        ctx.fillRect(dx-size,dy-0.6,size*2,1.2); ctx.fillRect(dx-.6,dy-size,1.2,size*2);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawSantaSleigh(s) {
+    const t=reduceMotion ? 0 : s.holidayTime || 0;
+    const lean=reduceMotion ? 0 : s.holidayLean || 0;
+    const gold='#ffda78';
+    ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(lean*.24);
+    drawRunner(-42,21,68,lean,t,gold);
+    ctx.lineCap='round'; ctx.strokeStyle='#cf9150'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(-6,-8); ctx.quadraticCurveTo(24,16,58,-4); ctx.stroke();
+    ctx.save(); ctx.translate(51,Math.sin(t*8)*2);
+    for (const side of [-1,1]) {
+      for (const leg of [-1,1]) {
+        const x=side*8, stride=leg*(4+Math.sin(t*8)*4);
+        ctx.strokeStyle=leg<0?'#693643':'#c47c44'; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.moveTo(x,2); ctx.lineTo(x+stride,11); ctx.stroke();
+        holidayOval(x+stride,12,2,1.6,'#462638');
+      }
+    }
+    holidayOval(-13,-3,4,3,'#fff0cc');
+    holidayOval(0,0,14,8,'#b86a3c'); holidayOval(2,4,9,3,'#f3c790');
+    ctx.strokeStyle=gold; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(9,-15); ctx.lineTo(4,-26); ctx.lineTo(0,-28);
+    ctx.moveTo(5,-23); ctx.lineTo(8,-27); ctx.moveTo(14,-16); ctx.lineTo(17,-26); ctx.stroke();
+    holidayOval(9,-3,5,3,'#e42b44'); holidayOval(11,0,2,2,gold);
+    holidayOval(4,-14,5,3,'#ba764a'); holidayOval(11,-10,8,7,'#ce8850');
+    holidayOval(15,-7,5,3,'#ffe2a8'); holidayOval(12,-12,1.5,2,'#241730');
+    ctx.shadowColor='#ff243c'; ctx.shadowBlur=7;
+    holidayOval(18,-9,3.5,3.5,'#ff3547'); ctx.restore();
+    ctx.save(); ctx.translate(-12,5); drawSeatedSanta(lean,t,0); ctx.restore();
+    drawGift(-32,-2,8,'#1ea987');
+    ctx.fillStyle=(SLEIGH_SKINS.find(skin=>skin[0]===holidayProgress().skin)||SLEIGH_SKINS[0])[1];
+    ctx.strokeStyle=gold; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(-42,-5); ctx.quadraticCurveTo(-39,19,10,14);
+    ctx.lineTo(22,-4); ctx.quadraticCurveTo(-6,9,-42,-5); ctx.fill(); ctx.stroke();
+    for (const x of [-21,-10,1]) holidayOval(x,8,2,2,gold);
     ctx.restore();
   }
   // The rider sits on the paddle itself. Keep the central play area clear.
@@ -158,28 +246,15 @@
     }
     drawSnowCap(p.x+2,PADDLE_Y+1,p.width-4,5,3);
     const scale = Math.min(.85, p.width / 145);
+    const lean=reduceMotion ? 0 : p.holidayLean || 0;
+    const t=reduceMotion ? 0 : p.holidayTime || 0;
+    // Leave room for the ammunition counter below the paddle.
+    drawRunner(p.x+5,PADDLE_Y+PADDLE_H+15,p.width-10,lean,t,aurora?'#86ffda':'#ffda78',15);
     ctx.translate(p.x+p.width*.19,PADDLE_Y+2);
-    ctx.rotate(p.holidayLean || 0);
     ctx.scale(scale,scale);
-    // Seat, coat, boots, beard and hat all sit on the same deck.
-    ctx.fillStyle = aurora ? '#207b68' : '#9d3542';
-    roundRect(ctx,-15,-13,7,17,3); ctx.fill();
-    ctx.fillStyle = '#d93646';
-    ctx.beginPath(); ctx.ellipse(-2,-9,10,12,0,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#fff2dd'; ctx.fillRect(-10,-5,18,3);
     const loading = p.equippedWeapon === 'rocket' && weaponAmmo[weaponAmmoPool('rocket')] > 0 && p.fireCooldown > 0;
     const armLift = loading && !reduceMotion ? Math.sin((1-p.fireCooldown/WEAPON_DEFS.rocket.cooldown[weaponTierIndex('rocket')])*Math.PI)*6 : 0;
-    ctx.strokeStyle = '#d93646'; ctx.lineWidth = 6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(1,-13); ctx.lineTo(9,-7-armLift); ctx.stroke();
-    ctx.strokeStyle = '#4c2731'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(2,1); ctx.lineTo(11,2); ctx.lineTo(15,1); ctx.stroke();
-    ctx.fillStyle = '#fff4df'; ctx.beginPath(); ctx.arc(-2,-22,9,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#efb18d'; ctx.beginPath(); ctx.arc(1,-25,6,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#30212c'; ctx.beginPath(); ctx.arc(4,-26,1.3,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#dc3445'; ctx.beginPath(); ctx.moveTo(-11,-28); ctx.lineTo(-4,-39);
-    ctx.lineTo(8,-29); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.fillRect(-10,-30,18,3);
-    ctx.beginPath(); ctx.arc(-4,-39,3,0,Math.PI*2); ctx.fill();
+    drawSeatedSanta(lean,t,armLift);
     ctx.restore();
     // A snowball travels toward the loader during the reload interval.
     if (loading && !reduceMotion) {
@@ -474,7 +549,7 @@
   function drawHolidayFlight() {
     for (const g of asteroids) drawGift(g.x,g.y,g.r,g.color);
     for (const key of ACTIVE_KEYS) {
-      const s=ships[key]; drawSantaSleigh(s.x,s.y,1);
+      const s=ships[key]; drawSantaSleigh(s);
       if (holidayCheer>0) {
         ctx.fillStyle='#ffe39a'; ctx.font='bold 19px sans-serif'; ctx.textAlign='center';
         ctx.fillText('HO HO HO!',s.x,s.y-38);

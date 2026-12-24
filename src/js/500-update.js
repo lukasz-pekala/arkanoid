@@ -64,6 +64,7 @@
     // Pointer steering benefits from the sleigh upgrade too.
     const flightResponse = holidayActive ? 14 * (1 + 0.15 * upgrades.shipSpeed) : 14;
     const rs = ships.red;
+    const redStart = rs.x, greenStart = ships.green?.x;
     const gamepadAxisX = readGamepadAxis(), gamepadAxisY = readGamepadAxisY(); // Desktop#2
     const redHasKeys = keys[keymap.left] || keys[keymap.altLeft] || keys[keymap.right] || keys[keymap.altRight] ||
       gamepadAxisX !== 0 || (!holidayActive && (keys['arrowup'] || keys['w'] || keys['arrowdown'] || keys['s'] || gamepadAxisY !== 0));
@@ -102,7 +103,10 @@
     }
 
     if (holidayActive) {
-      for (const key of ACTIVE_KEYS) ships[key].y = H * .75;
+      for (const key of ACTIVE_KEYS) {
+        ships[key].y = H * .75;
+        updateSleighMotion(ships[key], key === 'red' ? redStart : greenStart, dt);
+      }
       updateHolidayFlight(dt); return;
     }
 
@@ -286,10 +290,7 @@
     }
     if (holidayActive) {
       for (const key of ACTIVE_KEYS) {
-        const p = paddles[key];
-        const velocity = dt > 0 ? (p.x - previousPaddleX[key]) / dt : 0;
-        const target = reduceMotion ? 0 : clamp(-velocity / 620 * 0.22, -0.24, 0.24);
-        p.holidayLean = (p.holidayLean || 0) + (target - (p.holidayLean || 0)) * Math.min(1, dt * 9);
+        updateSleighMotion(paddles[key], previousPaddleX[key], dt);
       }
     }
 
