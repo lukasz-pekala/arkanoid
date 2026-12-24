@@ -96,6 +96,12 @@
   };
   function tr(s) {
     if (language !== 'pl' || typeof s !== 'string') return s;
+    if (s === 'Gamepad connected, steering RED') return 'Pad podłączony, steruje CZERWONYM';
+    if (s === 'Holiday campaign') return 'Kampania świąteczna';
+    const livesLabel = /^Lives: (\d+)$/.exec(s);
+    if (livesLabel) return 'Życia: ' + livesLabel[1];
+    const comboLabel = /^(\d+x\+?) Combo$/.exec(s);
+    if (comboLabel) return 'Combo ' + comboLabel[1];
     if (Object.hasOwn(PL, s)) return PL[s];
     const normalized = s.replace(/\s+/g, ' ');
     if (normalized !== s && Object.hasOwn(PL, normalized)) return PL[normalized];
@@ -189,6 +195,22 @@
     return s;
   }
   const translatedNodes = new WeakMap();
+  const translatedAttributes = new WeakMap();
+  function translateAttributes() {
+    for (const el of document.querySelectorAll('[title], [aria-label], [placeholder]')) {
+      let entries = translatedAttributes.get(el);
+      if (!entries) translatedAttributes.set(el, entries = new Map());
+      for (const attr of ['title', 'aria-label', 'placeholder']) {
+        const current = el.getAttribute(attr);
+        if (current === null) continue;
+        let entry = entries.get(attr);
+        if (!entry || current !== entry.output) entry = { original: current };
+        entry.output = tr(entry.original);
+        entries.set(attr, entry);
+        if (current !== entry.output) el.setAttribute(attr, entry.output);
+      }
+    }
+  }
   function translateTree(root) {
     if (!root || root.nodeType === 1 && /^(SCRIPT|STYLE|TEXTAREA)$/.test(root.tagName)) return;
     if (root.nodeType === 3) {
@@ -227,6 +249,7 @@
     refreshCosmeticOptions();
     updateTextScaleButtons();
     translateTree(document.body);
+    translateAttributes();
   }
   function setLanguage(next) {
     language = next === 'pl' ? 'pl' : 'en';

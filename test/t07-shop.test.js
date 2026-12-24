@@ -9,7 +9,7 @@ function run({maxed = false, disabled = false, balance = 10} = {}) {
   const card = { querySelector: () => ({textContent:'Upgrade'}), querySelectorAll: () => [button],
     classList: {contains: () => maxed}, appendChild: n => notes.push(n) };
   const enhance = vm.runInNewContext(source + '\n enhanceShopCards', {
-    document: {createElement: () => ({})}, tr: s => s
+    document: {createElement: () => ({})}, tr: s => s, holidayActive: false
   });
   enhance({querySelectorAll: () => [card]}, balance);
   return {button, notes};
