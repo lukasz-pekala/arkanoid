@@ -6,7 +6,7 @@
   function loadAchievements() {
     if (achievementsCache) return achievementsCache;
     try {
-      const raw = localStorage.getItem(ACHIEVEMENTS_KEY);
+      const raw = readStoredValue(ACHIEVEMENTS_KEY);
       achievementsCache = raw ? JSON.parse(raw) : {};
     } catch (e) { achievementsCache = memoryAchievements || {}; }
     return achievementsCache;
@@ -16,7 +16,7 @@
     const all = loadAchievements();
     if (all[key]) return;
     all[key] = true;
-    try { localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify(all)); } catch (e) { memoryAchievements = all; markStorageUnavailable(); }
+    try { writeStoredValue(ACHIEVEMENTS_KEY, JSON.stringify(all)); } catch (e) { memoryAchievements = all; markStorageUnavailable(); }
     // silent: true skips the toast/sfx here because the call site is already firing its own
     // (e.g. the boss-kill fanfare below, which celebrates every kill, not just the first) —
     // the achievement bookkeeping (badge/cosmetic unlock) still always happens either way.

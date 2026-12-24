@@ -3,12 +3,12 @@
   let memoryProgress = null;
   function loadAllProgress() {
     try {
-      const raw = localStorage.getItem(PROGRESS_KEY);
+      const raw = readStoredValue(PROGRESS_KEY);
       return raw ? JSON.parse(raw) : {};
     } catch (e) { return memoryProgress || {}; }
   }
   function saveAllProgress(all) {
-    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(all)); } catch (e) { memoryProgress = all; markStorageUnavailable(); }
+    try { writeStoredValue(PROGRESS_KEY, JSON.stringify(all)); } catch (e) { memoryProgress = all; markStorageUnavailable(); }
   }
   function progressKey() { return gameMode + ':' + difficulty; }
   function getProgress() {

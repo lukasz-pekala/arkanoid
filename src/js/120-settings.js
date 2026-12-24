@@ -35,7 +35,7 @@
   let dragSensitivity = 1; // Mobile#6 — 0.5 to 1.5, scales incremental touch-drag movement on the paddle slider / spaceship steering
   function loadSettings() {
     try {
-      const raw = localStorage.getItem(SETTINGS_KEY);
+      const raw = readStoredValue(SETTINGS_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch (e) { return memorySettings; }
   }
@@ -48,7 +48,7 @@
       seenCoopSetup, uiTextScale, seenRotateHint, aspectLock, hudCompact, seenFullscreenEscHint,
       oneHandedMode, dragSensitivity, soundscapeEnabled, soundtrackChoice
     };
-    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(data)); } catch (e) { memorySettings = data; markStorageUnavailable(); }
+    try { writeStoredValue(SETTINGS_KEY, JSON.stringify(data)); } catch (e) { memorySettings = data; markStorageUnavailable(); }
   }
   function applySettings(s) {
     if (!s) {

@@ -17,7 +17,7 @@
   };
   function loadSeenBrickTips() {
     try {
-      const raw = localStorage.getItem(BRICK_TIPS_KEY);
+      const raw = readStoredValue(BRICK_TIPS_KEY);
       return raw ? JSON.parse(raw) : {};
     } catch (e) { return memorySeenBrickTips || {}; }
   }
@@ -27,7 +27,7 @@
     const seen = loadSeenBrickTips();
     if (seen[type]) return;
     seen[type] = true;
-    try { localStorage.setItem(BRICK_TIPS_KEY, JSON.stringify(seen)); } catch (e) { memorySeenBrickTips = seen; markStorageUnavailable(); }
+    try { writeStoredValue(BRICK_TIPS_KEY, JSON.stringify(seen)); } catch (e) { memorySeenBrickTips = seen; markStorageUnavailable(); }
     showToast(tip, false);
   }
 

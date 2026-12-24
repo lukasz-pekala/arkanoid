@@ -5,17 +5,9 @@
   // future settings-schema change ever misbehaves — and it must stay stricter than the game
   // itself: a hand-edited or hostile file can only ever write galaxyBreakers* string values.
   function collectSaveData() {
-    const data = {};
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.indexOf('galaxyBreakers') === 0) data[k] = localStorage.getItem(k);
-      }
-    } catch (e) { /* storage unavailable: caller sees an empty object and warns */ }
-    return data;
+    return collectStoredValues('galaxyBreakers');
   }
   function exportSaves() {
-    if (!storageAvailable) { showToast('Storage is unavailable in this browser — nothing to export', false); return; }
     const data = collectSaveData();
     if (!Object.keys(data).length) { showToast('No saved data found yet — play a little first', false); return; }
     const payload = { app: 'galaxy-breakers', schemaVersion: SETTINGS_SCHEMA_VERSION, exportedAt: new Date().toISOString(), data };
@@ -38,11 +30,10 @@
     const entries = Object.keys(data).filter(k => /^galaxyBreakers[A-Za-z0-9_]*$/.test(k) && typeof data[k] === 'string');
     if (!entries.length) { showToast('Import failed — no galaxy-breakers save keys in that file', false); return; }
     if (!confirm(`Import ${entries.length} saved item(s)? This replaces your current progress, settings and high scores.`)) return;
-    try {
-      for (const k of entries) localStorage.setItem(k, data[k]);
-    } catch (e) {
-      markStorageUnavailable();
-      showToast('Import failed — browser storage is unavailable', false);
+    let persisted = true;
+    for (const k of entries) if (!writeStoredValue(k, data[k])) persisted = false;
+    if (!persisted) {
+      showToast('Imported for this session only — browser storage is unavailable', false);
       return;
     }
     showToast('Save imported — reloading…', true);

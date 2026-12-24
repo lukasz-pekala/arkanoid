@@ -1,6 +1,6 @@
   let language = /^pl(?:-|$)/i.test(navigator.language || '') ? 'pl' : 'en';
   try {
-    const savedLanguage = localStorage.getItem('galaxyBreakersLanguage');
+    const savedLanguage = readStoredValue('galaxyBreakersLanguage');
     if (savedLanguage === 'pl' || savedLanguage === 'en') language = savedLanguage;
   } catch {}
   const PL = {
@@ -230,7 +230,7 @@
   }
   function setLanguage(next) {
     language = next === 'pl' ? 'pl' : 'en';
-    try { localStorage.setItem('galaxyBreakersLanguage', language); } catch {}
+    try { writeStoredValue('galaxyBreakersLanguage', language); } catch {}
     applyLanguage();
     syncDifficultySlider();
     if (state === 'menu' && !menuConfigPanelEl.classList.contains('hidden')) updateMenuStartCta();
