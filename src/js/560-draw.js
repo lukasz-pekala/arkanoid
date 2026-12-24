@@ -49,7 +49,7 @@
   function draw() {
     ctx.clearRect(0, 0, W, H);
     ctx.save();
-    if (holidayActive && sceneMode === 'breakout') drawHolidayLandscape();
+    if (holidayActive) drawHolidayLandscape();
     else { drawOrbitalBackdrop(); drawStars(reduceMotion ? 0 : 16); }
     if (state === 'menu') drawMenuBackground(0.016);
 
