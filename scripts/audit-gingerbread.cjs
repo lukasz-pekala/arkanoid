@@ -15,13 +15,15 @@ const weaponSource = slice(read('290-owned-weapons.js'), '  const WEAPON_DEFS ='
 const weapons = vm.runInNewContext(weaponSource + '; WEAPON_DEFS');
 const price = key => computeUpgradeCost(upgrades.find(u => u.key === key), 0);
 const coalCost = Number(/case 'naughtyCoal': cores = Math.max\(0, cores - (\d+)\)/.exec(read('420-capsule-effects.js'))[1]);
-const rewards = JSON.parse(/HOLIDAY_GATE_GINGERBREAD = (\[[\d, ]+\])/.exec(read('597-holiday-progress.js'))[1]);
+const { campaignStrategy } = require('../src/pure/campaign-strategies.js');
+const rewards = Array.from({ length: 5 }, (_, i) => campaignStrategy(true).levelRules(i + 1).reward);
 const context = vm.createContext({
   holidayActive: true, BRICK_ROWS: 5, BRICK_COLS: 10, BRICK_W: 78, BRICK_H: 24,
   BRICK_GAP: 6, BRICK_LEFT: 0, BRICK_TOP: 70, BRICK_COLORS: Array(5).fill(''),
   CHAIN_MIN_ZAPPED: 4, BALL_SPEED_BASE: 400, BALL_SPEED_INCREMENT: 15,
   difficulty: 'medium', gameMode: 'single', dailyChallengeActive: false,
-  DIFFICULTY_PRESETS: {medium: {ballSpeedMult: 1}}, performance,
+  DIFFICULTY_PRESETS: {medium: {ballSpeedMult: 1, impedimentChance: 0.08}}, performance,
+  currentCampaignRules(n) { return campaignStrategy(true).levelRules(n); },
   score: 0, lives: 3, cores: 0, specialMeter: 0, weaponAmmo: {}, holidayRunClean: true,
   paddles: {red: {status: {}}, green: {status: {}}},
   bankEffects: [], hullRipples: [], ball: {}, runStats: {peakCombo: 0, bricksBroken: 0},

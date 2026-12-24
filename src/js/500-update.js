@@ -288,7 +288,7 @@
           // level's typical hazard count (~35 kills x a 3-17% impediment chance depending on
           // difficulty) — on top of an already-demanding fight. Slowed to 5-8s (avg 6.5s) so
           // the boss still visibly "fights back" without burying the player in capsules to dodge.
-          b.bossAttackTimer = holidayActive ? 7 + Math.random() * 3 : 5 + Math.random() * 3;
+          b.bossAttackTimer = b.hazardMin + Math.random() * b.hazardSpread;
         }
       }
     }
@@ -678,11 +678,12 @@
         refreshLevelSelectButton();
         const comboInfo = { base: levelStats.basePoints, bank: levelStats.bankPoints, tiers: levelStats.comboTiers };
 
-        if (holidayActive && clearedLevel === 5) {
+        const nextStep = currentCampaignRules(clearedLevel).next;
+        if (nextStep === 'gifts') {
           showLevelClear(elapsedSec, baseScoreGained, comboInfo, dodgeBonus, dodgeLabel, lifeBonus, best, tr('Catch gifts'), () => startSpaceshipStage());
-        } else if (holidayActive) {
+        } else if (nextStep === 'shop') {
           showLevelClear(elapsedSec, baseScoreGained, comboInfo, dodgeBonus, dodgeLabel, lifeBonus, best, 'Visit workshop', () => openShop());
-        } else if (clearedLevel % LEVELS_PER_CYCLE === 0) {
+        } else if (nextStep === 'flight') {
           showLevelClear(elapsedSec, baseScoreGained, comboInfo, dodgeBonus, dodgeLabel, lifeBonus, best, 'Scramble Ships', () => {
             startSpaceshipStage();
           });

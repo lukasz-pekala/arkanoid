@@ -410,12 +410,33 @@ test('first Christmas gate funds a useful purchase after two coal pickups', () =
   const patterns = holiday.slice(holiday.indexOf('  const HOLIDAY_PATTERNS'), holiday.indexOf('  let selectedCampaign'));
   const grid = vm.runInNewContext(patterns + '\n holidayGrid')(5, 10, 1);
   const bricks = grid.flat().filter(Boolean).length;
-  const progress = read('597-holiday-progress.js');
-  const rewards = vm.runInNewContext(progress.match(/const HOLIDAY_GATE_GINGERBREAD = \[[^\]]+\]/)[0] + '; HOLIDAY_GATE_GINGERBREAD');
+  const { campaignStrategy } = require('../src/pure/campaign-strategies');
+  const rewards = Array.from({ length: 5 }, (_, i) => campaignStrategy(true).levelRules(i + 1).reward);
   const reward = rewards[0];
   assert.deepEqual(Array.from(rewards), [20, 5, 10, 10, 0]);
   assert.equal(bricks, 34);
   assert.ok(bricks + reward - 2 * 10 >= 30);
+});
+
+test('campaign strategies preserve classic cycles and holiday progression', () => {
+  const { campaignStrategy } = require('../src/pure/campaign-strategies');
+  const classic = campaignStrategy(false);
+  const holiday = campaignStrategy(true);
+  const difficulty = { impedimentChance: 0.08 };
+  assert.equal(classic.levelRules(3, difficulty, 3).next, 'flight');
+  assert.equal(classic.levelRules(5, difficulty, 3).boss, true);
+  assert.equal(classic.levelRules(2, difficulty, 3).next, 'continue');
+  assert.equal(classic.levelRules(1, difficulty, 3).ice, 0.048);
+  const levels = Array.from({ length: 5 }, (_, i) => holiday.levelRules(i + 1));
+  assert.deepEqual(levels.map(r => r.next), ['shop', 'shop', 'shop', 'shop', 'gifts']);
+  assert.deepEqual(levels.map(r => r.ice), [0.2, 0.3, 0.5, 0.3, 0.6]);
+  assert.equal(levels[2].minGold, 2);
+  assert.equal(levels[3].bossHp, 10);
+  assert.equal(levels[3].firstHazard, 4);
+  assert.equal(levels[4].softenEndgame, true);
+  assert.throws(() => holiday.levelRules(6), RangeError);
+  levels[0].ice = 1;
+  assert.equal(holiday.levelRules(1).ice, 0.2);
 });
 
 test('holiday pickup illustrations support the key symbols and feedback is localized', () => {

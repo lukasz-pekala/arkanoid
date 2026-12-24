@@ -29,10 +29,9 @@
     try { localStorage.setItem(HOLIDAY_SAVE_KEY, JSON.stringify(holidayProgress())); }
     catch (_) { markStorageUnavailable(); }
   }
-  const HOLIDAY_GATE_GINGERBREAD = [20, 5, 10, 10, 0];
   function collectHolidayOrnament(n) {
     // Gate rewards are paid on each run, even if the ornament was collected earlier.
-    const reward = HOLIDAY_GATE_GINGERBREAD[n - 1] || 0;
+    const reward = currentCampaignRules(n).reward;
     if (reward) {
       cores += reward;
       showToast(language === 'pl' ? `+${reward} pierników za otwarcie bramy` : `+${reward} gingerbread for opening the gate`, true);

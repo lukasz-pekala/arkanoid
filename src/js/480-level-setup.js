@@ -33,19 +33,12 @@
       holidayRunClean, peakCombo: runStats.peakCombo, bricksBroken: runStats.bricksBroken
     };
     const rng = levelRng(n);
-    const extraRows = Math.min(2, Math.floor((n - 1) / 2));
-    const rows = holidayActive && n === 4 ? 7 : BRICK_ROWS + extraRows;
-    const iceFraction = holidayActive ? [0.20, 0.30, 0.50, 0.30, 0.60][n - 1] : DIFFICULTY_PRESETS[difficulty].impedimentChance * 0.6;
-    // Every 5th level uses a deliberate pictorial "boss" layout instead of the usual
-    // procedural pattern cycle — buildLevel always settles on 7 rows once n >= 5, which is
-    // exactly what BOSS_PATTERN_ROWS is authored for.
-    const isBossLevel = holidayActive ? n === 4 : n % 5 === 0 && rows === 7;
-    // sectorCard.boss reuses isBossLevel directly rather than re-deriving `n % 5 === 0` a
-    // second time — the two conditions happen to always agree in practice (n % 5 === 0
-    // implies n >= 5, which always makes rows === 7 too), but there's no reason to keep two
-    // separately-written expressions for the same fact.
+    const rules = currentCampaignRules(n);
+    const rows = rules.rows;
+    const iceFraction = rules.ice;
+    const isBossLevel = rules.boss;
     sectorCard = { level: n, life: 3, maxLife: 3, boss: isBossLevel };
-    const grid = holidayActive ? holidayGrid(rows, BRICK_COLS, n) : isBossLevel ? bossBrickGrid() : brickGrid(rows, BRICK_COLS, n);
+    const grid = rules.grid === 'holiday' ? holidayGrid(rows, BRICK_COLS, n) : rules.grid === 'boss' ? bossBrickGrid() : brickGrid(rows, BRICK_COLS, n);
     // grid2d mirrors `bricks` by row/col (rather than pixel x/y) purely so repairBrickLayout
     // below can walk grid adjacency — it's discarded once repair finishes.
     const grid2d = Array.from({ length: rows }, () => new Array(BRICK_COLS).fill(null));
@@ -111,29 +104,29 @@
         anchor.type = 'metal'; // reuses metal's tankiness, splash-immunity and rendering wholesale
         anchor.frozen = false;
         anchor.wasFrozen = false;
-        // The holiday campaign has a single boss and no mid-fight shop.
-        // Keep the fight distinct without requiring the long endurance of endless sectors.
-        anchor.hp = anchor.maxHp = holidayActive ? 10 : 18 + n;
+        anchor.hp = anchor.maxHp = rules.bossHp;
         anchor.isBoss = true;
-        anchor.bossAttackTimer = holidayActive ? 4 : 2.5;
+        anchor.bossAttackTimer = rules.firstHazard;
+        anchor.hazardMin = rules.hazardMin;
+        anchor.hazardSpread = rules.hazardSpread;
         // FUN: boss brick nickname — picked off the level's own seeded rng, so replaying the
         // same level seed always surfaces the same name rather than a fresh random one.
         anchor.bossNickname = holidayActive ? 'Grinch' : BOSS_NICKNAMES[Math.floor(rng() * BOSS_NICKNAMES.length)];
         sectorCard.bossNickname = anchor.bossNickname;
       }
     }
-    // A couple of bricks drift back and forth once levels get busy enough to notice them
     // Ensure the frozen yard offers two gift fountains before the boss.
-    if (holidayActive && n === 3) {
+    if (rules.minGold) {
       let goldCount = bricks.filter(b => b.type === 'gold').length;
       for (const b of bricks) {
-        if (goldCount >= 2) break;
+        if (goldCount >= rules.minGold) break;
         if (b.type !== 'normal' || b.frozen) continue;
         b.type = 'gold';
         b.hp = b.maxHp = 1;
         goldCount++;
       }
     }
+    // A couple of bricks drift back and forth once levels get busy enough to notice them
     if (n >= 5) {
       const candidates = bricks.filter(b => b.type === 'normal' && !b.frozen);
       const moverCount = Math.min(2, candidates.length);
@@ -148,7 +141,7 @@
         b.movePhase = rng() * Math.PI * 2;
       }
     }
-    if (holidayActive && n === 1) assignSnowContents(bricks);
+    if (rules.snowContents) assignSnowContents(bricks);
     ball.speed = (BALL_SPEED_BASE + (n - 1) * BALL_SPEED_INCREMENT) * DIFFICULTY_PRESETS[difficulty].ballSpeedMult * mutatorMult('ball');
     capsules = [];
     // A rocket can still be mid-flight (engine-whoosh loop and all) when a level clears and
