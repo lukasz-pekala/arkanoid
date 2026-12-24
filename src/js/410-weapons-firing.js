@@ -156,6 +156,14 @@
   // brick, and (consistent with every other splash-style effect) Metal bricks all resist it.
   function triggerSpecialBurst() {
     if (specialMeter < SPECIAL_METER_MAX) return;
+    if (holidayActive && snowRain.length) return;
+    if (holidayActive && state === 'playing') {
+      specialMeter = 0;
+      startSnowRain();
+      sfx.iceCrack();
+      updateHud();
+      return;
+    }
     triggerShake(16, 0.5);
     sfx.explosionBig();
     for (const b of bricks) {

@@ -6,6 +6,10 @@
     try { seen = readStoredValue(SPECIAL_TIP_KEY) === '1'; } catch (e) { seen = !!memorySeenSpecialTip; }
     if (seen) return false;
     try { writeStoredValue(SPECIAL_TIP_KEY, '1'); } catch (e) { memorySeenSpecialTip = true; markStorageUnavailable(); }
+    if (holidayActive) {
+      showToast(language === 'pl' ? 'Deszcz śnieżek gotowy! Naciśnij V lub dotknij panelu.' : 'Snowball rain ready! Press V or tap the panel.', false, null, 4200);
+      return true;
+    }
     showToast(isTouchDevice ? 'Salvage Burst ready — tap the charge panel to clear vulnerable bricks!' :
       'Salvage Burst ready — press V or click the charge panel to clear vulnerable bricks!', false, null, 4200);
     return true;

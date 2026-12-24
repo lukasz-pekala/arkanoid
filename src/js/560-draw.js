@@ -65,6 +65,8 @@
     if (sceneMode === 'spaceship') drawSpaceship(); else drawBreakout();
     if (sceneMode === 'breakout') { drawSalvageBeacon(); drawHullRipples(); drawBankEffects(); }
 
+    if (holidayActive && sceneMode === 'breakout') drawSnowRain();
+
     // Particles (shared across scenes)
     for (const p of particles) {
       ctx.globalAlpha = Math.max(0, p.life / (p.maxLife || 0.8));

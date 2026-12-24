@@ -7,7 +7,7 @@
     for (const ripple of hullRipples) ripple.life -= dt;
     for (let i = hullRipples.length - 1; i >= 0; i--) if (hullRipples[i].life <= 0) hullRipples.splice(i, 1);
     pollGamepadFire(); // Desktop#2 — checked every frame regardless of state, same as it's a no-op when nothing's connected
-    if (state === 'playing') updateBreakout(dt);
+    if (state === 'playing') { updateSnowRain(dt); updateBreakout(dt); }
     else if (state === 'spaceship') updateSpaceship(dt);
 
 

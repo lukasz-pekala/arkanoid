@@ -27,7 +27,7 @@ const context = vm.createContext({
   score: 0, lives: 3, cores: 0, specialMeter: 0, weaponAmmo: {}, holidayRunClean: true,
   paddles: {red: {status: {}}, green: {status: {}}},
   bankEffects: [], hullRipples: [], ball: {}, runStats: {peakCombo: 0, bricksBroken: 0},
-  resetSalvageBeacon() {}, stopAllRocketFlightSfx() {}, resetBall() {}, queueMechanicPreview() {},
+  clearSnowRain() {}, resetSalvageBeacon() {}, stopAllRocketFlightSfx() {}, resetBall() {}, queueMechanicPreview() {},
   mutatorMult() { return 1; }, freshLevelStats() { return {}; },
 });
 vm.runInContext([
