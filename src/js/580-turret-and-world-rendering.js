@@ -600,7 +600,6 @@
     }
 
     // Sector transition card — a brief "SECTOR n" banner as a level begins
-    if (holidayActive && sectorCard && sectorCard.boss) drawHolidayBossArrival();
     if (sectorCard) {
       const p = 1 - sectorCard.life / sectorCard.maxLife;
       const slide = p < 0.12 ? p / 0.12 : (p > 0.65 ? (1 - p) / 0.35 : 1);

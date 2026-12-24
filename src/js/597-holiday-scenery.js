@@ -350,15 +350,3 @@
         speedMin:55,speedMax:165,angleMin:Math.PI*1.1,angleMax:Math.PI*1.9,gravity:110});
     }
   }
-  function drawHolidayBossArrival() {
-    if (reduceMotion || !sectorCard || !sectorCard.boss) return;
-    const p=1-sectorCard.life/sectorCard.maxLife;
-    const scale=Math.min(1,p*5,(1-p)*4);
-    if (scale<=0) return;
-    ctx.save(); ctx.globalAlpha=scale;
-    const w=150*scale, h=45*scale, y=H/2-42-h;
-    ctx.strokeStyle='#a5ed79'; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.ellipse(W/2,y+h*.55,w*.65,h*.7,0,0,Math.PI*2); ctx.stroke();
-    drawHolidayBossFace({x:W/2-w/2,y,w,h});
-    ctx.restore();
-  }

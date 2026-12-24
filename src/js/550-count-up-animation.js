@@ -14,7 +14,14 @@
   // A dedicated level-clear screen: animated score breakdown (bricks, per-tier combo bonus,
   // hazard-dodge bonus, no-life-lost bonus), a summing progress bar, and this level's best
   // time/score so there's something to beat.
-  function showLevelClear(elapsedSec, baseScore, comboInfo, dodgeBonus, dodgeLabel, lifeBonus, bestInfo, btnLabel, onContinue) {
+  // Scoring and gameplay already stopped. Only defer the panel and its count-up
+  // while the bell is visible. The callback belongs to this board only.
+  function showLevelClear(...args) {
+    const boss = holidayActive && !reduceMotion && bricks.find(b => b.isBoss && b.victoryLife > 0);
+    if (boss) boss.showResults = () => renderLevelClear(...args);
+    else renderLevelClear(...args);
+  }
+  function renderLevelClear(elapsedSec, baseScore, comboInfo, dodgeBonus, dodgeLabel, lifeBonus, bestInfo, btnLabel, onContinue) {
     overlay.querySelector('h1').textContent = holidayActive
       ? (language === 'pl' ? 'ROZDZIAŁ UKOŃCZONY' : 'CHAPTER COMPLETE') : 'SECTOR CLEARED';
     if (holidayActive) showHolidayStory(level);

@@ -201,6 +201,11 @@
     returnToMenu();
   });
   function returnToMenu() {
+    for (const b of bricks) {
+      if (!b.isBoss) continue;
+      b.victoryLife = 0;
+      b.showResults = null;
+    }
     pauseStartedAt = null;
     clearTouchControls();
     document.getElementById('holidayStory').classList.add('hidden');
