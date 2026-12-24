@@ -74,7 +74,6 @@
         }
       }
     }
-    drawHolidayElves(t,warm);
     drawHolidayLights(t,warm,aurora);
     ctx.restore();
   }

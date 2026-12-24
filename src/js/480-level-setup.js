@@ -257,6 +257,7 @@
   }
 
   function updateHud() {
+    document.body.classList.toggle('playStatusLayout', state === 'playing' || state === 'spaceship' || state === 'paused');
     updateCampaignProgress();
     document.body.classList.toggle('holidayFlight',
       holidayActive && (state === 'spaceship' || (state === 'paused' && pausedFromState === 'spaceship')));

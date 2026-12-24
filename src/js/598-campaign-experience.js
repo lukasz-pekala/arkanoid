@@ -102,7 +102,7 @@
     root.setAttribute('aria-label', pl ? 'Kampania świąteczna' : 'Holiday campaign');
     root.setAttribute('aria-valuenow', String(cleared));
     document.getElementById('campaignProgressLabel').textContent =
-      (pl ? 'Kampania' : 'Campaign') + ' · ' + cleared + '/5';
+      (pl ? 'Postęp kampanii' : 'Campaign progress') + ' · ' + cleared + '/5';
     const track = document.getElementById('campaignProgressTrack');
     if (!track.children.length) for (let i = 0; i < 5; i++) track.appendChild(document.createElement('i'));
     [...track.children].forEach((el, i) => {

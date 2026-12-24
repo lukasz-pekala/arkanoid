@@ -1,0 +1,101 @@
+/* Keep game information beside the board, with a reserved space for notices. */
+body.playStatusLayout #wrap:is(:has(#specialMeterWrap:not(.hidden)), .pausedPlayfield, :has(#stageTimer:not(.hidden))) {
+  box-sizing: border-box;
+  height: 100dvh;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  gap: 5px;
+}
+body.playStatusLayout #wrap #hud {
+  position: static;
+  box-sizing: border-box;
+  flex: none;
+  order: -5;
+  width: min(900px, 96vw);
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid #345461;
+  border-radius: 8px;
+}
+body.playStatusLayout #wrap #hud > div { padding: 0; justify-content: center; }
+body.playStatusLayout #campaignProgress {
+  order: -4;
+  margin-bottom: 8px;
+  padding: 5px 10px;
+}
+body.playStatusLayout #wrap #specialMeterWrap { order: -3; }
+body.playStatusLayout #wrap #stageTimer:not(.hidden) {
+  position: relative;
+  inset: auto;
+  transform: none;
+  order: -3;
+  margin: 0;
+}
+body.playStatusLayout #wrap #toastContainer {
+  position: relative;
+  inset: auto;
+  transform: none;
+  order: -2;
+  flex: none;
+  width: min(900px, 96vw);
+  height: 34px;
+  overflow: hidden;
+  justify-content: flex-end;
+  text-align: center;
+}
+body.playStatusLayout #wrap #toastContainer .toast { flex: none; max-width: 90%; box-sizing: border-box; }
+body.playStatusLayout #wrap #toastContainer .toast:not(:last-child) { display: none; }
+body.playStatusLayout #wrap:is(:has(#specialMeterWrap:not(.hidden)), .pausedPlayfield) #game {
+  width: min(96vw, 1400px, calc((100dvh - 220px) * 1.4516));
+}
+body.stretchCanvas.playStatusLayout #wrap:is(:has(#specialMeterWrap:not(.hidden)), .pausedPlayfield) #game {
+  width: min(96vw, 1400px);
+  height: calc(100dvh - 220px);
+}
+body.holidayFlight.playStatusLayout #wrap #game {
+  width: min(96vw, 1400px, calc((100dvh - 155px) * 1.4516));
+}
+@media (min-width: 641px) and (min-height: 501px) {
+  body.playStatusLayout #wrap:is(:has(#specialMeterWrap:not(.hidden)), .pausedPlayfield) #specialMeterWrap {
+    order: 1;
+  }
+  body.playStatusLayout #wrap #weaponStrip { order: 2; }
+}
+@media (max-width: 640px), (max-height: 500px) {
+  body.playStatusLayout #wrap:is(:has(#specialMeterWrap:not(.hidden)), .pausedPlayfield) #specialMeterWrap {
+    order: -3;
+  }
+}
+@media (max-width: 640px), (max-height: 500px) {
+  body.playStatusLayout #wrap:is(:has(#specialMeterWrap:not(.hidden)), .pausedPlayfield, :has(#stageTimer:not(.hidden))) {
+    padding-top: 48px;
+  }
+  body.playStatusLayout #wrap #hud { font-size: 11px; }
+  body.playStatusLayout #wrap #toastContainer { height: 28px; }
+  body.playStatusLayout #wrap #toastContainer .toast { font-size: 11px; padding: 5px 10px; }
+}
+@media (pointer: coarse) and (orientation: portrait) {
+  body.touchPlayDevice.playStatusLayout #wrap:is(:has(#specialMeterWrap:not(.hidden)), .pausedPlayfield) { padding-bottom: 175px; }
+  body.touchPlayDevice.playStatusLayout #wrap:is(:has(#specialMeterWrap:not(.hidden)), .pausedPlayfield) #game {
+    width: min(96vw, calc((100dvh - 365px) * 1.4516));
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  body.touchPlayDevice.playStatusLayout #wrap:is(:has(#specialMeterWrap:not(.hidden)), .pausedPlayfield) { padding-bottom: 4px; }
+  body.touchPlayDevice.playStatusLayout #wrap:is(:has(#specialMeterWrap:not(.hidden)), .pausedPlayfield) #game {
+    width: min(calc((100dvh - 150px) * 1.4516), calc(100vw - 2 * min(23vw, 200px)));
+  }
+  body.touchPlayDevice.playStatusLayout #wrap #campaignProgress,
+  body.touchPlayDevice.playStatusLayout #wrap #toastContainer {
+    width: calc(100vw - 2 * min(23vw, 200px));
+  }
+  body.touchPlayDevice.playStatusLayout #wrap #holidayLaunchHint {
+    position: absolute;
+    top: 48px;
+    right: 8px;
+    width: min(21vw, 180px);
+    box-sizing: border-box;
+    font-size: 11px;
+    margin: 0;
+  }
+}

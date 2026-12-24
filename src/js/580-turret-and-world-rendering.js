@@ -558,7 +558,7 @@
       ctx.fillStyle = 'rgba(255,255,255,0.85)';
       ctx.font = scaledCanvasFont(14, '');
       ctx.textBaseline = 'middle';
-      const hintY = PADDLE_Y - 30;
+      const hintY = PADDLE_Y - 46;
       if (collectingFinalBonuses() || isTouchDevice) {
         ctx.textAlign = 'center';
         ctx.fillText(tr(collectingFinalBonuses() ? 'Catch the remaining bonuses!' : 'Move to aim · FIRE to launch'), W / 2, hintY);
@@ -601,14 +601,14 @@
       ctx.globalAlpha = Math.max(0, Math.min(1, slide));
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(4,1,10,0.55)';
-      ctx.fillRect(0, H / 2 - 34, W, 68);
+      ctx.fillRect(0, H / 2 - (holidayActive ? 36 : 34), W, holidayActive ? 76 : 68);
       ctx.fillStyle = sectorCard.boss ? '#ff8c5c' : '#cba8ff';
       ctx.shadowColor = sectorCard.boss ? '#ff6a3c' : '#7a4bff';
       ctx.shadowBlur = 16;
       ctx.font = 'bold 30px Segoe UI, Arial';
       const cardTitle = holidayActive ? holidayName(sectorCard.level) :
         (sectorCard.boss ? `⚠ SECTOR ${sectorCard.level} — BOSS ⚠` : `SECTOR ${sectorCard.level}`);
-      ctx.fillText(holidayActive ? cardTitle : tr(cardTitle), W / 2, H / 2 + (sectorCard.boss && sectorCard.bossNickname ? 4 : 10));
+      ctx.fillText(holidayActive ? cardTitle : tr(cardTitle), W / 2, H / 2 + (holidayActive || sectorCard.boss && sectorCard.bossNickname ? 3 : 10));
       // FUN: boss brick nickname — a small subtitle naming this level's boss brick, giving
       // the recurring encounter a bit of character/memorability beyond just "the tanky one."
       if (holidayActive || sectorCard.boss && sectorCard.bossNickname) {

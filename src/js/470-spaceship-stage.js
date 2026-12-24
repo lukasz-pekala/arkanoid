@@ -82,7 +82,7 @@
         'The final gate is next. A wider paddle gives you more room to return.'
       ];
       const nextName = holidayName(level + 1);
-      const reward = HOLIDAY_GATE_GINGERBREAD[level] || 0;
+      const reward = currentCampaignRules(level + 1).reward || 0;
       const rewardText = language === 'pl'
         ? ` Nagroda za następną bramę: ${reward} pierników.`
         : ` Next gate reward: ${reward} gingerbread.`;

@@ -62,6 +62,22 @@ const rally = require('../src/pure/rally.js');
 const { isChristmasShimmerDate } = require('../src/pure/christmas-season.js');
 const { hasPendingFinalBonuses } = require('../src/pure/final-bonuses.js');
 
+test('holiday workshop shows the next gate reward after each clear', () => {
+  const fs = require('node:fs'), vm = require('node:vm');
+  const { campaignStrategy } = require('../src/pure/campaign-strategies.js');
+  const source = fs.readFileSync(path.join(__dirname, '../src/js/470-spaceship-stage.js'), 'utf8');
+  const intro = source.slice(source.indexOf('  function updateShopIntro()'), source.indexOf('  function openShop()'));
+  const context = vm.createContext({ holidayActive: true, language: 'pl', level: 1,
+    holidayName: n => `Gate ${n}`, currentCampaignRules: n => campaignStrategy(true).levelRules(n),
+    shopIntroEl: { textContent: '' } });
+  vm.runInContext(intro, context);
+  for (const [level, reward] of [[1, 5], [2, 10], [3, 10], [4, 0]]) {
+    context.level = level;
+    context.updateShopIntro();
+    assert.match(context.shopIntroEl.textContent, new RegExp(`Nagroda za następną bramę: ${reward} pierników`));
+  }
+});
+
 test('final bonuses delay level completion until collected or gone', () => {
   const info = { life: { kind: 'bonus' }, freeze: { kind: 'impediment' } };
   const cleared = [{ alive: false }, { alive: true, type: 'wall' }];
