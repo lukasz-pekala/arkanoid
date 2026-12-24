@@ -167,7 +167,7 @@
     ctx.fillStyle = '#d93646';
     ctx.beginPath(); ctx.ellipse(-2,-9,10,12,0,0,Math.PI*2); ctx.fill();
     ctx.fillStyle = '#fff2dd'; ctx.fillRect(-10,-5,18,3);
-    const loading = p.equippedWeapon === 'rocket' && weaponAmmo.rocket > 0 && p.fireCooldown > 0;
+    const loading = p.equippedWeapon === 'rocket' && weaponAmmo[weaponAmmoPool('rocket')] > 0 && p.fireCooldown > 0;
     const armLift = loading && !reduceMotion ? Math.sin((1-p.fireCooldown/WEAPON_DEFS.rocket.cooldown[weaponTierIndex('rocket')])*Math.PI)*6 : 0;
     ctx.strokeStyle = '#d93646'; ctx.lineWidth = 6; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(1,-13); ctx.lineTo(9,-7-armLift); ctx.stroke();

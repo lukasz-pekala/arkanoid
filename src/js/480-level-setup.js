@@ -311,7 +311,7 @@
         if (def.ammoPool) {
           const ammoSpan = document.createElement('span');
           ammoSpan.className = 'wAmmo';
-          ammoSpan.textContent = ' ' + weaponAmmo[def.ammoPool];
+          ammoSpan.textContent = ' ' + weaponAmmo[weaponAmmoPool(type)];
           chip.appendChild(ammoSpan);
         }
         chip.title = tr(weaponDisplayName(type));

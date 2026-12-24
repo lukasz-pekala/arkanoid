@@ -187,7 +187,7 @@ test('snowball tiers add symmetric projectiles without widening the fan', () => 
   }
 });
 
-test('snowball ammo is an occasional bonus only after unlocking the launcher', () => {
+test('only non-holiday rocket ammo drops after unlocking the launcher', () => {
   const fs = require('node:fs'), vm = require('node:vm');
   const source = fs.readFileSync(path.join(__dirname, '../src/js/410-weapons-firing.js'), 'utf8');
   const start = source.indexOf('  const EXTRA_LIFE_CHANCE');
@@ -200,9 +200,11 @@ test('snowball ammo is an occasional bonus only after unlocking the launcher', (
   const pick = vm.runInNewContext(source.slice(start,end) + '\npickBonusType', ctx);
   for (let i=0;i<10000;i++) assert.notEqual(pick(), 'ammoRocket');
   ctx.weaponsOwned.rocket = true;
+  for (let i=0;i<10000;i++) assert.notEqual(pick(), 'ammoRocket');
+  ctx.holidayActive = false;
   let ammo = 0;
   for (let i=0;i<20000;i++) if (pick() === 'ammoRocket') ammo++;
-  assert.ok(ammo > 1300 && ammo < 1900, `unexpected count: ${ammo}`);
+  assert.ok(ammo > 1800 && ammo < 2200, `unexpected count: ${ammo}`);
 });
 
 test('fast projectile paths still hit crossed bricks', () => {

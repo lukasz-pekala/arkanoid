@@ -232,7 +232,7 @@
       const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = holidayCannonCount(type) ? '❄'.repeat(holidayCannonCount(type)) : holidayActive && type === 'rocket' ? '❄' : def.icon;
       const h3 = document.createElement('h3'); h3.textContent = weaponDisplayName(type);
       head.appendChild(icon); head.appendChild(h3);
-      const p = document.createElement('p'); p.textContent = holidayActive && type === 'cannon' ? 'Upgrade from one to two, then three snowballs per shot. Each snowball uses one round of Gun Ammo.' : holidayActive && type === 'rocket' ? 'Launches a snowball fan. Each upgrade adds two snowballs; unlock and upgrades include one volley.' : WEAPON_SHOP_DESC[type];
+      const p = document.createElement('p'); p.textContent = holidayActive && type === 'cannon' ? 'Upgrade from one to two, then three snowballs per shot. Each snowball uses one round of Gun Ammo.' : holidayActive && type === 'rocket' ? 'Launches a snowball fan using shared snowball ammo. Each snowball costs one round. Unlock and upgrades include enough ammo for one volley.' : WEAPON_SHOP_DESC[type];
       const current = document.createElement('div'); current.className = 'current';
       current.textContent = weaponCurrentText(type);
       const next = document.createElement('div'); next.className = 'next';
@@ -246,7 +246,7 @@
       const row = document.createElement('div'); row.className = 'row';
       const lvlSpan = document.createElement('span'); lvlSpan.className = 'level'; lvlSpan.textContent = `Lv ${tier}/${maxTier}`;
       const btn = document.createElement('button');
-      const bonusRocketNote = type === 'rocket' ? (holidayActive ? ' (+1 volley)' : ' (+1 rocket)') : '';
+      const bonusRocketNote = type === 'rocket' ? (holidayActive ? ` (+${3 + 2 * tier} snowballs)` : ' (+1 rocket)') : '';
       btn.textContent = maxed ? 'MAXED' : `${tier === 0 ? 'Unlock' : 'Buy'} — ${cost}${bonusRocketNote}`;
       btn.disabled = maxed || cores < cost;
       btn.addEventListener('click', () => buyWeaponTier(type));
@@ -263,7 +263,7 @@
       const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = '▤';
       const h3 = document.createElement('h3'); h3.textContent = 'Gun Ammo';
       head.appendChild(icon); head.appendChild(h3);
-      const p = document.createElement('p'); p.textContent = holidayActive ? 'Refills snowball cannon ammunition.' : 'Refills the shared Single/Double Cannon pool.';
+      const p = document.createElement('p'); p.textContent = holidayActive ? 'Refills the shared snowball ammunition for the cannon and fan launcher. Each snowball costs one round.' : 'Refills the shared Single/Double Cannon pool.';
       const current = document.createElement('div'); current.className = 'current';
       current.textContent = `Current: ${weaponAmmo.gun} rounds`;
       const row = document.createElement('div'); row.className = 'row';
@@ -282,7 +282,7 @@
     }
     // Rocket Ammo card — only shown once the Rocket Launcher is owned (nothing to burn it on
     // otherwise). Single rocket, plus a pack-of-5 priced the same as 4 singles.
-    if (weaponsOwned.rocket) {
+    if (weaponsOwned.rocket && !holidayActive) {
       const card = document.createElement('div');
       card.className = 'shopItem' + (lastBoughtKey && lastBoughtKey.indexOf('ammo:rocket:') === 0 ? ' justBought' : '');
       const head = document.createElement('div'); head.className = 'head';

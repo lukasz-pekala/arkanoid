@@ -14,7 +14,7 @@
     const pool = [...GIFT_POWERS];
     if (holidayActive) pool.push('christmasStar');
     // A snowball/rocket refill is only helpful once the team has the launcher.
-    if (weaponsOwned.rocket) pool.push('ammoRocket');
+    if (!holidayActive && weaponsOwned.rocket) pool.push('ammoRocket');
     for (let i=0;i<count;i++) {
       const spread = count === 1 ? 0 : (i/(count-1)*2-1);
       capsules.push({

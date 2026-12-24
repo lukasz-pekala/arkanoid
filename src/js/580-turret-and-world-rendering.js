@@ -134,7 +134,7 @@
       ctx.textBaseline = 'top';
       ctx.shadowColor = 'rgba(0,0,0,0.8)';
       ctx.shadowBlur = 3;
-      ctx.fillText(String(weaponAmmo[def.ammoPool]), cx, PADDLE_Y + PADDLE_H + 3);
+      ctx.fillText(String(weaponAmmo[weaponAmmoPool(p.equippedWeapon)]), cx, PADDLE_Y + PADDLE_H + 3);
       ctx.restore();
     }
   }
