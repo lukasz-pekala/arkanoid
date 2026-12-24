@@ -16,7 +16,7 @@ function run({maxed = false, disabled = false, balance = 10, holiday = false, lo
 }
 test('disabled purchase explains missing cores', () => {
   const {button, notes} = run({disabled:true});
-  assert.equal(notes[0].textContent, 'Missing cores: 20');
+  assert.equal(notes[0].textContent, 'Need 20 more cores');
   assert.equal(button['aria-label'], 'Upgrade: Buy — 30 cores');
 });
 test('holiday prices use Polish currency forms', () => {

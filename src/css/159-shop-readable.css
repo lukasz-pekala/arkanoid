@@ -16,6 +16,8 @@
 #shopPanel .shopItem :is(.current, .next, .level, .shopAvailability) { font-size: 13px; }
 #shopPanel .shopItem button { font-size: 14px; min-height: 42px; }
 #shopPanel .shopFooter { padding-top: 8px; }
+#shopPanel.holidayShop .shopEyebrow { display: none; }
+#shopPanel .shopAvailability { color: #ffe0a2; font-weight: 600; margin-top: 4px; }
 #shopPanel :is(.current, .next):empty { display: none; }
 @media (min-width: 1000px) and (min-height: 600px) {
   #shopPanel #shopItems { grid-template-columns: repeat(3, minmax(0, 1fr)); }

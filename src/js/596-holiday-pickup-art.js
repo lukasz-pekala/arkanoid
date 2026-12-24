@@ -89,31 +89,11 @@
     for (const card of cards) {
       const title = card.querySelector('h3')?.textContent || '';
       const buttons = [...card.querySelectorAll('button')];
-      for (const button of buttons) {
-        if (!button.disabled) continue;
-        const price = Number(button.textContent.match(/—\s*(\d+)/)?.[1]);
-        const reason = button.textContent === 'MAXED'
-          ? (pl ? 'Osiągnięto maksymalny poziom.' : 'Maximum level reached.')
-          : price > cores
-            ? (pl ? 'Brakuje ' + (price - cores) + ' pierników.' : 'Need ' + (price - cores) + ' more gingerbread.')
-            : (pl ? 'Osiągnięto limit amunicji.' : 'Ammo capacity reached.');
-        const hint = document.createElement('small');
-        hint.className = 'holidayPurchaseReason';
-        hint.textContent = button.textContent + ' · ' + reason;
-        button.parentElement.appendChild(hint);
-        button.title = reason;
-        button.setAttribute('aria-label', button.textContent + ' · ' + reason);
-      }
       const icon = card.querySelector('.icon');
       if (icon && title === 'Snowball Launcher') icon.textContent = '❄⁺';
       if (icon && title === 'Gun Ammo') icon.textContent = '❄▤';
-      const note = document.createElement('small'); note.className = 'holidayShopNote';
       const life = title === 'Reinforced Hull';
       const ammo = title === 'Gun Ammo' || title === 'Snowball volleys';
-      note.textContent = life ? (pl ? 'Działa od razu' : 'Applies immediately')
-        : ammo ? (pl ? 'Amunicja do wykorzystania w tej kampanii' : 'Ammo for this campaign')
-        : (pl ? 'Ulepszenie do końca kampanii' : 'Upgrade lasts for this campaign');
-      card.appendChild(note);
       if (pl) {
         const labels = {
           'Paddle Plating': ['Szersza paletka', '+8% szerokości paletki na poziom.'],

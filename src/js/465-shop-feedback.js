@@ -22,9 +22,12 @@
         note.textContent = 'Fully upgraded';
       } else if (buttons.length && buttons.every(button => button.disabled)) {
         const cheapest = Math.min(...costs);
+        const missing = cheapest - balance;
         note.textContent = Number.isFinite(cheapest) && cheapest > balance
-          ? tr(holidayActive ? 'Missing gingerbread' : 'Missing cores') + ': ' + (cheapest - balance)
-          : 'Ammo capacity reached';
+          ? locale === 'pl'
+            ? 'Brakuje ' + missing + ' ' + (holidayActive ? (missing === 1 ? 'piernika' : 'pierników') : (missing === 1 ? 'rdzenia' : 'rdzeni'))
+            : 'Need ' + missing + (holidayActive ? ' more gingerbread' : ' more cores')
+          : tr('Ammo capacity reached');
       } else {
         continue;
       }
