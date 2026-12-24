@@ -83,6 +83,7 @@
     if (state === 'paused' && !wasCounting) return; // already paused — guards against blur + visibilitychange both firing
     if (!wasCounting) pausedFromState = state;
     shake.time = 0;
+    clearTouchControls();
     state = 'paused';
     updateHud();
     // Drop held-key state: a keyup that lands while paused/blurred may never reach us, which
@@ -156,6 +157,7 @@
     pauseRestartConfirmEl.classList.add('hidden');
     pauseMainViewEl.classList.remove('hidden');
     // Roll back anything earned in this attempt so restarting can't be used to farm cores/score.
+    clearTouchControls();
     if (levelStartSnapshot) {
       lives = levelStartSnapshot.lives;
       for (const key of ['red', 'green']) paddles[key].status = { ...levelStartSnapshot.paddleStatus[key] };
@@ -187,6 +189,7 @@
     returnToMenu();
   });
   function returnToMenu() {
+    clearTouchControls();
     document.getElementById('holidayStory').classList.add('hidden');
     restoreHolidayFinishCard();
     overlay.classList.remove('holidayFinish');
