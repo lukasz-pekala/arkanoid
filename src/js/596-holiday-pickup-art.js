@@ -130,7 +130,8 @@
         }
       } else {
         const names = {'Paddle Plating':'Wider paddle','Cannon Rounds':'Cannon damage',
-          'Salvage Scanner':'Bonus chance','Thruster Boost':'Faster sleigh','Reinforced Hull':'Extra life'};
+          'Salvage Scanner':'Bonus chance','Thruster Boost':'Faster sleigh','Reinforced Hull':'Extra life',
+          'Gun Ammo':'Snowball ammo'};
         if (names[title]) card.querySelector('h3').textContent = names[title];
       }
       const available = buttons.some(button => !button.disabled);

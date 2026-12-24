@@ -61,7 +61,6 @@
     'Salvage Burst ready. Press V or activate the burst panel to clear vulnerable bricks.':'Impuls ratunkowy jest gotowy. Naciśnij V lub aktywuj panel impulsu, aby rozbić podatne klocki.',
     'Break bricks and build combos to charge. Bank shots add 4. A full burst clears vulnerable bricks; walls, metal and bosses resist.':'Rozbijaj klocki i twórz combo, aby ładować impuls. Odbicie od ściany dodaje 4 energii. Pełny impuls niszczy podatne klocki; ściany, metal i bossowie są odporni.',
     'Drag slider to steer · FIRE to launch':'Przesuwaj suwak · STRZAŁ uruchamia piłkę',
-    'HOLIDAY RESCUE ENDED':'KONIEC ŚWIĄTECZNEJ MISJI',
     'MISSION FAILED':'MISJA NIE POWIODŁA SIĘ', 'FLEET LOST':'FLOTA UTRACONA',
     'Gift catch':'Łapanie prezentów',
     'Break five gates blocking Santa. The comet is scenery. Watch out for the Grinch, then catch falling presents!':'Rozbij pięć bram blokujących Mikołaja. Kometa jest elementem tła. Uważaj na Grincha, a potem łap spadające prezenty!',
@@ -84,9 +83,6 @@
     'Break five gates blocking Santa. The comet is scenery. Watch out for the Grinch, then catch falling presents!':'Rozbij pięć bram blokujących Mikołaja. Kometa jest elementem tła. Uważaj na Grincha, a potem łap spadające prezenty!',
     'HOLIDAY RESCUE ENDED':'ŚWIĄTECZNA MISJA ZAKOŃCZONA',
     '✦ SANTA’S WORKSHOP':'✦ WARSZTAT MIKOŁAJA',
-    'Snowball Launcher':'Wyrzutnia śnieżek', 'Snowball volleys':'Salwy śnieżek',
-    'Launches a snowball fan. Each upgrade adds two snowballs; unlock and upgrades include one volley.':'Wystrzeliwuje wachlarz śnieżek. Każde ulepszenie dodaje dwie śnieżki. Odblokowanie i ulepszenie zapewniają jedną salwę.',
-    'Refills the snowball launcher.':'Uzupełnia amunicję wyrzutni śnieżek.',
     'RED':'CZERWONY', 'GREEN':'ZIELONY', 'FIRE':'STRZAŁ', 'SWAP':'ZMIANA',
     'Two Players, One Fleet':'Dwóch graczy, jedna flota', "Got it — Let's Go":'Jasne, gramy',
     'Player 1 — RED':'Gracz 1 — CZERWONY', 'Player 2 — GREEN':'Gracz 2 — ZIELONY',
@@ -123,7 +119,7 @@
     if (duplicateKey) return 'Klawisz „' + tr(duplicateKey[1]) + '” jest już zajęty — wybierz inny';
     const connectedPad = /^(.*) connected — left stick\/D-pad to steer, A to fire$/.exec(s);
     if (connectedPad) return connectedPad[1] + ' podłączono — steruj lewą gałką lub krzyżakiem, strzelaj przyciskiem A';
-    if (/^\+\d+ — \d+ \(20% off\)$/.test(s)) return s.replace('(20% off)', '(20% taniej)');
+    if (/^\+\d+ — \d+(?: (?:piernik|pierniki|pierników|rdzeń|rdzenie|rdzeni|cores|gingerbread))? \(20% off\)$/.test(s)) return s.replace('(20% off)', '(20% taniej)');
     if (/^(Buy|Unlock) — /.test(s)) return s.replace(/^Buy/, 'Kup').replace(/^Unlock/, 'Odblokuj').replace(' (+1 rocket)', ' (+1 rakieta)').replace(' (+1 volley)', ' (+1 salwa)');
     if (/^Lv \d+\/\d+$/.test(s)) return s.replace('Lv ', 'Poz. ');
     if (s.startsWith('Current: ') || s.startsWith('Next tier: ') || s.startsWith('Unlocks at: ')) {
@@ -132,7 +128,7 @@
         .replace(' blast radius', ' promienia wybuchu').replace(' between shots', ' między strzałami')
         .replace(' drop chance', ' szansy na kapsułę').replace(' width', ' szerokości paletki')
         .replace(/(\d+) snowballs per shot/, (_, count) => count + (count === '1' ? ' śnieżka' : count === '2' || count === '3' ? ' śnieżki' : ' śnieżek') + ' na strzał')
-        .replace(/(\d+) snowballs per volley/, (_, count) => count + (count === '3' ? ' śnieżki' : ' śnieżek') + ' w salwie')
+        .replace(/(\d+) snowballs per volley/, (_, count) => count + (Number(count) % 10 >= 2 && Number(count) % 10 <= 4 && !(Number(count) % 100 >= 12 && Number(count) % 100 <= 14) ? ' śnieżki' : ' śnieżek') + ' w salwie')
         .replace(' damage', ' obrażeń').replace(' speed', ' prędkości').replace(' rounds', ' szt. amunicji')
         .replace(/ (rockets?|volleys?)$/, (_, unit) => unit.startsWith('rocket') ? ' szt. rakiet' : ' salw');
     }

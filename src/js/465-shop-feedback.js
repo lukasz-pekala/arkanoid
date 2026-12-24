@@ -16,7 +16,7 @@
       } else if (buttons.length && buttons.every(button => button.disabled)) {
         const cheapest = Math.min(...costs);
         note.textContent = Number.isFinite(cheapest) && cheapest > balance
-          ? tr('Missing cores') + ': ' + (cheapest - balance)
+          ? tr(holidayActive ? 'Missing gingerbread' : 'Missing cores') + ': ' + (cheapest - balance)
           : 'Ammo capacity reached';
       } else {
         continue;

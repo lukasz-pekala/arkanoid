@@ -40,7 +40,7 @@
     const greenRightDisp = keyDisplayName(keymap.greenRight);
     const greenFireDisp = keyDisplayName(keymap.greenFire);
     pauseControlsEl.textContent = isTouchDevice
-      ? 'Drag the slider to steer, tap FIRE to shoot or launch, tap SWAP to switch weapon'
+      ? tr('Drag the slider to steer, tap FIRE to shoot or launch, tap SWAP to switch weapon')
       : gameMode === 'single'
         ? `Paddle: ${redLeftDisp} / ${redRightDisp} or mouse\n${redFireDisp} or click to fire/launch · Q swap weapon, 1-4 select`
         : `RED: ${redLeftDisp} / ${redRightDisp}, ${redFireDisp} fire, Q swap weapon, 1-4 select\nGREEN: mouse or ${greenLeftDisp}/${greenRightDisp}, ${greenFireDisp}/click fire, I swap weapon, 6-9 select`;
@@ -50,7 +50,7 @@
         : 'Move left or right to catch falling gifts.');
     }
     if (isTouchDevice) {
-      pauseHintEl.textContent = 'Tap Resume to continue';
+      pauseHintEl.textContent = tr('Tap Resume to continue');
     } else {
       pauseHintEl.replaceChildren();
       const addText = text => pauseHintEl.appendChild(document.createTextNode(text));
