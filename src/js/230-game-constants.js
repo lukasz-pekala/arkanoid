@@ -22,6 +22,6 @@
   // Daily Challenge ignores mode/difficulty in its seed — same brick layout for every
   // player on a given calendar day, which is the whole point of a shared daily leaderboard.
   function levelRng(n) {
-    return mulberry32(levelSeed(n, { dailyChallengeActive, difficulty, gameMode, dailySeedNum: dailySeedNumber() }));
+    return mulberry32(levelSeed(n, { dailyChallengeActive, difficulty, gameMode, dailySeedNum: dailyRunSeed ?? dailySeedNumber() }));
   }
 

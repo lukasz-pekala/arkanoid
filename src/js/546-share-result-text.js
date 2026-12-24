@@ -6,12 +6,12 @@
   function buildResultText() {
     const diffLabel = (DIFFICULTY_PRESETS[difficulty] || DIFFICULTY_PRESETS.medium).label;
     const kind = dailyChallengeActive
-      ? `Daily Challenge ${dailyDateKey()}${activeMutator ? ' (' + activeMutator.label + ')' : ''}`
+      ? `Daily Challenge ${dailyRunDateKey || dailyDateKey()}${activeMutator ? ' (' + activeMutator.label + ')' : ''}`
       : `${gameMode === 'single' ? 'Single' : 'Co-op'} · ${diffLabel}`;
     let streakNote = '';
     if (dailyChallengeActive && typeof loadDailyStreak === 'function') {
       const ds = loadDailyStreak();
-      if (ds && ds.last === dailyDateKey() && ds.streak >= 2) streakNote = ` · ${ds.streak} day streak`;
+      if (ds && ds.last === (dailyRunDateKey || dailyDateKey()) && ds.streak >= 2) streakNote = ` · ${ds.streak} day streak`;
     }
     return `Galaxy Breakers — ${kind}${streakNote} · Sector ${level} · Score ${fmtNum(score)} · Peak combo ${runStats.peakCombo || 0}x · ${runStats.bricksBroken || 0} bricks broken`;
   }

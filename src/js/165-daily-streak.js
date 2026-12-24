@@ -29,7 +29,7 @@
     }
   }
   function touchDailyStreak() {
-    const next = nextDailyStreak(loadDailyStreak(), dailyDateKey());
+    const next = nextDailyStreak(loadDailyStreak(), dailyRunDateKey || dailyDateKey());
     saveDailyStreak(next);
     refreshDailyStreakLabel();
     return next;
