@@ -7,6 +7,7 @@ const c = vm.createContext({...els, window:{addEventListener(t,f){listeners.set(
  launchBall(){c.ball.launched=true;calls.push('launch')},fireAction(k){calls.push('fire:'+k)},shipFire(k){calls.push('ship:'+k)},cycleWeapon(k){calls.push('cycle:'+k);return true},selectWeaponByIndex(k,i){calls.push('select:'+k+i)},vibrate(){},pauseGame(){c.state='paused';calls.push('pause')},resumeGame(){c.state='playing';calls.push('resume')},triggerSpecialBurst(){},trapFocusTab(){},closeTopOverlay(){},resumeCountdownTimer:null});
 c.window.ontouchstart=null;
 const run=s=>vm.runInContext(s,c);
+run(read('195-coop-stats.js'));
 run(read('330-input.js').split('  // Full keyboard navigation')[0]);
 const touch=read('400-touch-controls.js').split('  function launchBall()')[0];
 run(touch);
