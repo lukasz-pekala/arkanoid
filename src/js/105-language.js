@@ -9,6 +9,8 @@
     'Targets highlighted. Move under the ball to preview its bounce.':'Cele podświetlone. Ustaw paletkę pod piłką, aby zobaczyć kierunek odbicia.',
     'Targets highlighted. Move under the ball to preview its bounce, or use your burst.':'Cele podświetlone. Ustaw paletkę pod piłką, aby zobaczyć kierunek odbicia, albo użyj impulsu.',
     'Press Esc anytime to exit fullscreen':'Naciśnij Esc, aby wyjść z pełnego ekranu',
+    'Refills the shared snowball ammunition for the cannon and fan launcher. Each snowball costs one round.':'Uzupełnia wspólną amunicję działa i wyrzutni. Każda śnieżka kosztuje jedną sztukę amunicji.',
+    'Launches a snowball fan using shared snowball ammo. Each snowball costs one round. Unlock and upgrades include enough ammo for one volley.':'Wystrzeliwuje wachlarz śnieżek ze wspólnej amunicji. Każda śnieżka kosztuje jedną sztukę amunicji. Odblokowanie i ulepszenia zapewniają amunicję na jedną salwę.',
     'Refills snowball cannon ammunition.':'Uzupełnia amunicję działa na śnieżki.',
     'Santa’s Workshop':'Warsztat Mikołaja',
     'Single Snowball Cannon':'Pojedyncze działo śnieżne', 'Double Snowball Cannon':'Podwójne działo śnieżne', 'Triple Snowball Cannon':'Potrójne działo śnieżne',

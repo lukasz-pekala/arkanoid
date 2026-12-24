@@ -19,6 +19,7 @@
     'Warlord', 'The Bulwark', 'Ironclad', 'The Juggernaut', 'Steel Baron'
   ];
   function buildLevel(n) {
+    grinchDarts.length = 0;
     bankEffects.length = 0;
     hullRipples.length = 0;
     resetSalvageBeacon();
@@ -107,6 +108,13 @@
         anchor.wasFrozen = false;
         anchor.hp = anchor.maxHp = rules.bossHp;
         anchor.isBoss = true;
+        if (holidayActive) {
+          // Reuse the damage and victory checks, with the target above column nine.
+          anchor.x = BRICK_LEFT + 8 * (BRICK_W + BRICK_GAP);
+          anchor.h = 56;
+          anchor.y = BRICK_TOP + BRICK_H + BRICK_GAP - anchor.h;
+          anchor.recovery = 0;
+        }
         anchor.bossAttackTimer = rules.firstHazard;
         anchor.hazardMin = rules.hazardMin;
         anchor.hazardSpread = rules.hazardSpread;
@@ -311,7 +319,7 @@
         if (def.ammoPool) {
           const ammoSpan = document.createElement('span');
           ammoSpan.className = 'wAmmo';
-          ammoSpan.textContent = ' ' + weaponAmmo[def.ammoPool];
+          ammoSpan.textContent = ' ' + weaponAmmo[weaponAmmoPool(type)];
           chip.appendChild(ammoSpan);
         }
         chip.title = tr(weaponDisplayName(type));

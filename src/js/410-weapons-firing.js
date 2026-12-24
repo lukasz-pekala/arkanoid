@@ -22,8 +22,9 @@
     const tierIdx = weaponTierIndex(type);
     const cx = p.x + p.width / 2;
     const snowCount = holidayCannonCount(type);
-    const ammoCost = snowCount || def.ammoPerShot;
-    if (weaponAmmo[def.ammoPool] < ammoCost) { sfx.weaponDenied(); flashWeaponDenied(playerKey); return; }
+    const ammoCost = snowCount || (holidayActive && def.isRocket ? snowballFanCount() : def.ammoPerShot);
+    const ammoPool = weaponAmmoPool(type);
+    if (weaponAmmo[ammoPool] < ammoCost) { sfx.weaponDenied(); flashWeaponDenied(playerKey); return; }
     if (snowCount) {
       for (let i = 0; i < snowCount; i++) {
         const offset = (i - (snowCount - 1) / 2) * 14;
@@ -60,7 +61,7 @@
     // Drives the turret's recoil kick + muzzle flash (drawTurret) — bigger/longer for the
     // Rocket Launcher so it reads as heavier than a cannon bolt.
     p.recoilTimer = def.isRocket ? 0.16 : 0.12;
-    weaponAmmo[def.ammoPool] -= ammoCost;
+    weaponAmmo[ammoPool] -= ammoCost;
     updateHud();
     if (holidayActive && (def.isRocket || snowCount)) sfx.snowLaunch();
     else sfx[def.isRocket ? 'rocketLaunch' : 'fire']();
@@ -100,7 +101,7 @@
   // Rocket ammo only makes sense once the Rocket Launcher itself has been bought.
   function eligibleBonusTypes() {
     return BONUS_TYPES.filter(t => {
-      if (t === 'ammoRocket') return weaponsOwned.rocket;
+      if (t === 'ammoRocket') return !holidayActive && weaponsOwned.rocket;
       return true;
     });
   }

@@ -18,7 +18,7 @@ const coalCost = Number(/case 'naughtyCoal': cores = Math.max\(0, cores - (\d+)\
 const { campaignStrategy } = require('../src/pure/campaign-strategies.js');
 const rewards = Array.from({ length: 5 }, (_, i) => campaignStrategy(true).levelRules(i + 1).reward);
 const context = vm.createContext({
-  holidayActive: true, BRICK_ROWS: 5, BRICK_COLS: 10, BRICK_W: 78, BRICK_H: 24,
+  grinchDarts: [], holidayActive: true, BRICK_ROWS: 5, BRICK_COLS: 10, BRICK_W: 78, BRICK_H: 24,
   BRICK_GAP: 6, BRICK_LEFT: 0, BRICK_TOP: 70, BRICK_COLORS: Array(5).fill(''),
   CHAIN_MIN_ZAPPED: 4, BALL_SPEED_BASE: 400, BALL_SPEED_INCREMENT: 15,
   difficulty: 'medium', gameMode: 'single', dailyChallengeActive: false,

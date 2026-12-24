@@ -3,6 +3,10 @@
   function holidayCannonCount(type) {
     return holidayActive && type === 'cannon' ? weaponTiers.cannon : 0;
   }
+  function weaponAmmoPool(type) {
+    return holidayActive && type === 'rocket' ? 'gun' : WEAPON_DEFS[type].ammoPool;
+  }
+  function snowballFanCount() { return 3 + 2 * weaponTierIndex('rocket'); }
   function weaponDisplayName(type) {
     if (holidayActive && type === 'cannon') return ['Single Snowball Cannon', 'Double Snowball Cannon', 'Triple Snowball Cannon'][weaponTierIndex(type)];
     if (holidayActive && type === 'rocket') return 'Snowball Launcher';
@@ -32,8 +36,11 @@
     cores -= cost;
     weaponTiers[type] += 1;
     weaponsOwned[type] = true;
-    // Include one unit with each purchase so an unlock is immediately usable.
-    if (type === 'rocket') weaponAmmo.rocket = Math.min(999, weaponAmmo.rocket + 1);
+    // Include a shot or a full snowball volley with each purchase.
+    if (type === 'rocket') {
+      const pool = weaponAmmoPool(type);
+      weaponAmmo[pool] = Math.min(999, weaponAmmo[pool] + (holidayActive ? snowballFanCount() : 1));
+    }
     recomputeUpgradeEffects();
     sfx.purchase();
     updateHud();

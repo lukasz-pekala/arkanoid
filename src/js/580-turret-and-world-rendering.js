@@ -134,7 +134,7 @@
       ctx.textBaseline = 'top';
       ctx.shadowColor = 'rgba(0,0,0,0.8)';
       ctx.shadowBlur = 3;
-      ctx.fillText(String(weaponAmmo[def.ammoPool]), cx, PADDLE_Y + PADDLE_H + 3);
+      ctx.fillText(String(weaponAmmo[weaponAmmoPool(p.equippedWeapon)]), cx, PADDLE_Y + PADDLE_H + 3);
       ctx.restore();
     }
   }
@@ -161,17 +161,21 @@
     }
 
 
+    const ledgeBoss = holidayActive && bricks.find(b => b.alive && b.isBoss);
+    if (ledgeBoss) drawLedgeGrinch(ledgeBoss, false);
     // Bricks
     for (const b of bricks) {
       if (!b.alive) continue;
+      if (b === ledgeBoss) continue;
       drawBrickVisual(ctx, b, levelTime);
       if (holidayActive && b.type !== 'wall' && (b.spawnProgress == null || b.spawnProgress >= 1)) {
-        if (b.isBoss) drawHolidayBossFace(b); else { drawHolidayBrickTrim(b); drawHolidayIceCracks(b); }
+        drawHolidayBrickTrim(b); drawHolidayIceCracks(b);
         if (b.snowContents) drawSnowContentBrick(b);
       }
       if (b.isBoss) drawBossFeedback(ctx, b);
     }
 
+    if (ledgeBoss) drawLedgeGrinch(ledgeBoss, true);
     // A fixed, labelled boss meter stays legible when bricks sit above the boss.
     const activeBoss = bricks.find(b => b.alive && b.isBoss);
     if (activeBoss) {
@@ -364,7 +368,7 @@
       // A soft pulsing aura around the paddle whenever any buff/hazard is active, so you
       // can tell "something's up" at a glance without reading the badge row above it.
       const hasBonus = p.status.wide > 0 || p.status.quick > 0;
-      const hasHazard = p.status.freeze > 0 || p.status.shrink > 0 || p.status.slow > 0;
+      const hasHazard = (!holidayActive && p.status.freeze > 0) || p.status.shrink > 0 || p.status.slow > 0;
       if (hasBonus || hasHazard) {
         // Solid ring = bonus, dashed ring = hazard — a shape cue (matching the capsule
         // convention) so this reads correctly for red/green colorblind players too, not just

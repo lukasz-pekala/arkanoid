@@ -228,9 +228,11 @@
         b.spawnProgress = Math.min(1, b.spawnProgress + dt * 3.5);
       }
       if (b.isBoss && b.alive) {
+        if (holidayActive) b.recovery = Math.max(0,b.recovery-dt);
         b.bossAttackTimer -= dt;
         if (b.bossAttackTimer <= 0) {
-          spawnGuaranteedImpediment(b.x + b.w / 2, b.y + b.h / 2);
+          if (holidayActive) throwGrinchIcicle(b);
+          else spawnGuaranteedImpediment(b.x + b.w / 2, b.y + b.h / 2);
           triggerShake(5, 0.15);
           // Balance audit finding: a boss fight typically runs 30-50s+ (the boss brick alone
           // has 18+n HP), and this guaranteed hazard drop stacks on top of the normal
@@ -244,6 +246,7 @@
       }
     }
 
+    if (holidayActive) updateGrinchIcicles(dt);
     // Paddle movement
     const previousPaddleX = holidayActive ? Object.fromEntries(ACTIVE_KEYS.map(key => [key, paddles[key].x])) : null;
     const redSpeedMult = paddles.red.status.quick > 0 ? 1.5 : (paddles.red.status.slow > 0 ? 0.5 : 1);

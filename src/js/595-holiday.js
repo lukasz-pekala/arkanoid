@@ -135,27 +135,7 @@
   function drawHolidayPaddleRider(p, key) {
     const aurora = key === 'green';
     ctx.save();
-    const rail = ctx.createLinearGradient(p.x,0,p.x+p.width,0);
-    rail.addColorStop(0, aurora ? '#39c8a4' : '#f1b85e');
-    rail.addColorStop(.5, aurora ? '#b5f7c7' : '#ffe3a2');
-    rail.addColorStop(1, aurora ? '#478bc1' : '#d27a3c');
-    ctx.fillStyle = rail;
-    ctx.fillRect(p.x+5,PADDLE_Y+PADDLE_H-4,p.width-10,2);
-    if (aurora) {
-      ctx.strokeStyle = '#81f4d0'; ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      for (let i=0;i<=24;i++) {
-        const x=p.x+6+(p.width-12)*i/24;
-        const y=PADDLE_Y+PADDLE_H-6+Math.sin(i*.65)*2;
-        if (!i) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-      }
-      ctx.stroke();
-    } else {
-      for (const x of [p.x+7,p.x+p.width-15]) {
-        ctx.fillStyle = '#f2b467'; ctx.fillRect(x,PADDLE_Y+5,8,7);
-        ctx.fillStyle = '#b42c44'; ctx.fillRect(x+3,PADDLE_Y+5,2,7);
-      }
-    }
+    drawSleighHull(p, key);
     drawSnowCap(p.x+2,PADDLE_Y+1,p.width-4,5,3);
     const scale = Math.min(.85, p.width / 145);
     ctx.translate(p.x+p.width*.19,PADDLE_Y+2);
@@ -167,7 +147,7 @@
     ctx.fillStyle = '#d93646';
     ctx.beginPath(); ctx.ellipse(-2,-9,10,12,0,0,Math.PI*2); ctx.fill();
     ctx.fillStyle = '#fff2dd'; ctx.fillRect(-10,-5,18,3);
-    const loading = p.equippedWeapon === 'rocket' && weaponAmmo.rocket > 0 && p.fireCooldown > 0;
+    const loading = p.equippedWeapon === 'rocket' && weaponAmmo[weaponAmmoPool('rocket')] > 0 && p.fireCooldown > 0;
     const armLift = loading && !reduceMotion ? Math.sin((1-p.fireCooldown/WEAPON_DEFS.rocket.cooldown[weaponTierIndex('rocket')])*Math.PI)*6 : 0;
     ctx.strokeStyle = '#d93646'; ctx.lineWidth = 6; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(1,-13); ctx.lineTo(9,-7-armLift); ctx.stroke();
@@ -247,36 +227,6 @@
     const shade=ctx.createLinearGradient(x,y-depth,x,y+depth*1.3);
     shade.addColorStop(0,'#ffffff'); shade.addColorStop(.48,'#eaf6ff');
     shade.addColorStop(1,'#93b7d0'); ctx.fillStyle=shade; ctx.fill();
-    ctx.restore();
-  }
-  function drawHolidayBossFace(b) {
-    ctx.save();
-    // Fill the brick with the character rather than placing a tiny emoji on it.
-    // All details stay inside the hitbox, including during dense brick layouts.
-    ctx.translate(b.x,b.y); ctx.scale(b.w/80,b.h/24);
-    ctx.fillStyle='#183d2d'; ctx.fillRect(2,2,76,20);
-    ctx.fillStyle='#548f32';
-    ctx.beginPath(); ctx.moveTo(6,7); ctx.lineTo(13,9); ctx.lineTo(10,4);
-    ctx.lineTo(21,7); ctx.quadraticCurveTo(40,-1,59,7);
-    ctx.lineTo(70,4); ctx.lineTo(67,9); ctx.lineTo(74,7);
-    ctx.lineTo(69,14); ctx.lineTo(74,16); ctx.lineTo(61,17);
-    ctx.quadraticCurveTo(40,26,19,17); ctx.lineTo(6,16); ctx.lineTo(11,14);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#9bd44c';
-    ctx.beginPath(); ctx.ellipse(40,13,24,8,0,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#f8dd66';
-    ctx.beginPath(); ctx.ellipse(29,10,7,2.4,.15,0,Math.PI*2);
-    ctx.ellipse(51,10,7,2.4,-.15,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#263a20'; ctx.fillRect(30,9,2,3); ctx.fillRect(48,9,2,3);
-    ctx.strokeStyle='#274921'; ctx.lineWidth=2; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(21,6); ctx.lineTo(35,9);
-    ctx.moveTo(59,6); ctx.lineTo(45,9);
-    ctx.moveTo(27,15); ctx.quadraticCurveTo(40,23,54,14); ctx.stroke();
-    ctx.fillStyle='#d94942';
-    ctx.beginPath(); ctx.moveTo(17,5); ctx.quadraticCurveTo(25,-3,34,4);
-    ctx.lineTo(30,6); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#fff5dc'; ctx.fillRect(17,5,14,2);
-    ctx.beginPath(); ctx.arc(34,4,2,0,Math.PI*2); ctx.fill();
     ctx.restore();
   }
   function drawHolidayBrickTrim(b) {
