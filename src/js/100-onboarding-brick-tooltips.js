@@ -17,8 +17,7 @@
   };
   function loadSeenBrickTips() {
     try {
-      const raw = readStoredValue(BRICK_TIPS_KEY);
-      return raw ? JSON.parse(raw) : {};
+      return readStoredJson(BRICK_TIPS_KEY, {});
     } catch (e) { return memorySeenBrickTips || {}; }
   }
   function showBrickTipOnce(type) {

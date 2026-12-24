@@ -9,8 +9,7 @@
   let memoryDailyStreak = null;
   function loadDailyStreak() {
     try {
-      const raw = readStoredValue(DAILY_STREAK_KEY);
-      return raw ? JSON.parse(raw) : {};
+      return readStoredJson(DAILY_STREAK_KEY, {});
     } catch (e) { return memoryDailyStreak || {}; }
   }
   function saveDailyStreak(s) {

@@ -158,4 +158,3 @@
     ctx.stroke();
     ctx.restore();
   }
-

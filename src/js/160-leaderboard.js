@@ -3,8 +3,7 @@
   let memoryScores = [];
   function loadScores() {
     try {
-      const raw = readStoredValue(LEADERBOARD_KEY);
-      return raw ? JSON.parse(raw) : [];
+      return readStoredJson(LEADERBOARD_KEY, []);
     } catch (e) { return memoryScores; }
   }
   function saveScoresList(list) {
@@ -44,8 +43,7 @@
   function loadDailyScores(dateKey = dailyDateKey()) {
     const key = DAILY_LEADERBOARD_PREFIX + dateKey;
     try {
-      const raw = readStoredValue(key);
-      return raw ? JSON.parse(raw) : [];
+      return readStoredJson(key, []);
     } catch (e) { return memoryDailyScores[key] || []; }
   }
   function addScoreToDailyLeaderboard(name, s, lvl, combo) {

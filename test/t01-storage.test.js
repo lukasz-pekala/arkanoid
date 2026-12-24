@@ -15,7 +15,7 @@ function fixture() {
     key(i) { return [...values.keys()][i]; }
   };
   const ctx = vm.createContext({ localStorage, markStorageUnavailable() { warnings++; } });
-  vm.runInContext(source + '\nthis.api = {readStoredValue, writeStoredValue, removeStoredValue, collectStoredValues};', ctx);
+  vm.runInContext(source + '\nthis.api = {readStoredValue, readStoredJson, writeStoredValue, removeStoredValue, collectStoredValues};', ctx);
   return { ...ctx.api, values, setWritable(v) { writable = v; }, setReadable(v) { readable = v; }, warnings: () => warnings };
 }
 test('failed write shadows stale persistent data and exports session value', () => {
@@ -46,4 +46,16 @@ test('failed removal hides persistent value', () => {
   f.removeStoredValue('galaxyBreakersScores');
   assert.equal(f.readStoredValue('galaxyBreakersScores'), null);
   assert.equal(f.collectStoredValues('galaxyBreakers').galaxyBreakersScores, undefined);
+});
+
+test('malformed or incorrectly shaped saves fall back safely', () => {
+  const f = fixture();
+  for (const raw of ['{broken', 'null', '42', '[]']) {
+    f.values.set('object', raw);
+    assert.equal(f.readStoredJson('object', null), null);
+  }
+  f.values.set('scores', '[null, {"score": 10}]');
+  assert.equal(f.readStoredJson('scores', []).length, 1);
+  f.values.set('scores', '{}');
+  assert.equal(f.readStoredJson('scores', []).length, 0);
 });

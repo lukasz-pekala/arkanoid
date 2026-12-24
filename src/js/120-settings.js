@@ -35,8 +35,7 @@
   let dragSensitivity = 1; // Mobile#6 — 0.5 to 1.5, scales incremental touch-drag movement on the paddle slider / spaceship steering
   function loadSettings() {
     try {
-      const raw = readStoredValue(SETTINGS_KEY);
-      return raw ? JSON.parse(raw) : null;
+      return readStoredJson(SETTINGS_KEY, null);
     } catch (e) { return memorySettings; }
   }
   let dailyChallengeSavedDifficulty = null; // the player's real difficulty, while a Daily Challenge run has it pinned

@@ -6,8 +6,7 @@
   function loadAchievements() {
     if (achievementsCache) return achievementsCache;
     try {
-      const raw = readStoredValue(ACHIEVEMENTS_KEY);
-      achievementsCache = raw ? JSON.parse(raw) : {};
+      achievementsCache = readStoredJson(ACHIEVEMENTS_KEY, {});
     } catch (e) { achievementsCache = memoryAchievements || {}; }
     return achievementsCache;
   }

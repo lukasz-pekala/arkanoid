@@ -10,6 +10,14 @@
       return value === null ? fallback : value;
     } catch (_) { return fallback; }
   }
+  // Saved JSON may be syntactically valid but have an unusable top-level shape.
+  function readStoredJson(key, fallback) {
+    try {
+      const value = JSON.parse(readStoredValue(key));
+      if (Array.isArray(fallback)) return Array.isArray(value) ? value.filter(v => v && typeof v === 'object' && !Array.isArray(v)) : fallback;
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : fallback;
+    } catch (_) { return fallback; }
+  }
   function writeStoredValue(key, value) {
     value = String(value);
     try {

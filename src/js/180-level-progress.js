@@ -3,8 +3,7 @@
   let memoryProgress = null;
   function loadAllProgress() {
     try {
-      const raw = readStoredValue(PROGRESS_KEY);
-      return raw ? JSON.parse(raw) : {};
+      return readStoredJson(PROGRESS_KEY, {});
     } catch (e) { return memoryProgress || {}; }
   }
   function saveAllProgress(all) {

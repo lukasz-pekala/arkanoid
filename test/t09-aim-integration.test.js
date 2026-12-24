@@ -38,4 +38,3 @@ test('landing guide draws a static suggested paddle only while beacon is active'
   sandbox.drawLandingGuide({x: 50, y: 50, vx: 0, vy: 1}, 2);
   assert.equal(markers, 0);
 });
-

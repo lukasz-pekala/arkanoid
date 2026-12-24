@@ -3,8 +3,7 @@
   let memoryStats = null;
   function loadStats() {
     try {
-      const raw = readStoredValue(STATS_KEY);
-      return raw ? JSON.parse(raw) : { bestCombo: 0 };
+      return readStoredJson(STATS_KEY, { bestCombo: 0 });
     } catch (e) { return memoryStats || { bestCombo: 0 }; }
   }
   function maybeUpdateBestCombo(n) {
