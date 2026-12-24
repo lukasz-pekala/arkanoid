@@ -24,6 +24,15 @@
   let swipeTouchId = null, swipeStartX = 0, swipeStartY = 0, swipeStartTime = 0;
   const SWIPE_PAUSE_MIN_DY = 70, SWIPE_PAUSE_MAX_DX = 60, SWIPE_PAUSE_MAX_MS = 600;
   let redTouchX = null, redTouchY = null;
+  let resetSliderTouch = () => {};
+  function clearTouchControls() {
+    resetSliderTouch();
+    redTouchX = redTouchY = null;
+    swipeTouchId = null;
+    for (const id of Object.keys(touchZone)) { delete touchZone[id]; delete touchLastPos[id]; }
+  }
+  window.addEventListener('blur', clearTouchControls);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) clearTouchControls(); });
 
   function canvasCoordsFromTouch(touch) {
     const rect = canvas.getBoundingClientRect();
@@ -151,27 +160,37 @@
     // near an edge gets you there immediately); sliderLastTouchX anchors subsequent touchmove
     // deltas so dragSensitivity scales only actual finger travel from there. At 100% (the
     // default) this reduces to the exact old 1:1 absolute-position-follows-finger behavior.
-    let sliderLastTouchX = null;
+    let sliderLastTouchX = null, activeSliderTouchId = null;
+    resetSliderTouch = function () {
+      if (activeSliderTouchId !== null) redTouchX = null;
+      activeSliderTouchId = null;
+      sliderLastTouchX = null;
+    };
     paddleSliderTrackEl.addEventListener('touchstart', e => {
       e.preventDefault();
+      if (activeSliderTouchId !== null) return;
       const t = e.changedTouches[0];
-      if (t) {
-        redTouchX = xFromSliderTouch(t);
-        sliderLastTouchX = redTouchX;
-      }
+      if (!t) return;
+      activeSliderTouchId = t.identifier;
+      redTouchX = xFromSliderTouch(t);
+      sliderLastTouchX = redTouchX;
     }, { passive: false });
     paddleSliderTrackEl.addEventListener('touchmove', e => {
       e.preventDefault();
-      const t = e.changedTouches[0];
+      const t = Array.from(e.changedTouches).find(t => t.identifier === activeSliderTouchId);
       if (t && sliderLastTouchX !== null) {
         const x = xFromSliderTouch(t);
         redTouchX = clamp(redTouchX + (x - sliderLastTouchX) * dragSensitivity, 0, W);
         sliderLastTouchX = x;
       }
     }, { passive: false });
-    const endSlider = e => { e.preventDefault(); redTouchX = null; sliderLastTouchX = null; };
+    const endSlider = e => {
+      e.preventDefault();
+      if (Array.from(e.changedTouches).some(t => t.identifier === activeSliderTouchId)) resetSliderTouch();
+    };
     paddleSliderTrackEl.addEventListener('touchend', endSlider, { passive: false });
     paddleSliderTrackEl.addEventListener('touchcancel', endSlider, { passive: false });
+
   }
 
   function launchBall() {
