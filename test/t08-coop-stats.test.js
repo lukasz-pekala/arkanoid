@@ -1,0 +1,23 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync('src/js/195-coop-stats.js', 'utf8');
+test('co-op returns and assists are independent and snapshots survive restart', () => {
+  const context = vm.createContext({});
+  vm.runInContext(source, context);
+  context.recordCoopReturn('red', null, 'coop');
+  context.recordCoopReturn('green', 'red', 'coop');
+  context.recordCoopReturn('green', 'green', 'coop');
+  context.recordCoopReturn('red', 'green', 'single');
+  const saved = context.snapshotCoopStats();
+  assert.equal(saved.red.returns, 1);
+  assert.equal(saved.green.returns, 2);
+  assert.equal(saved.green.assists, 1);
+  context.restoreCoopStats();
+  assert.equal(context.snapshotCoopStats().green.returns, 0);
+  context.restoreCoopStats(saved);
+  context.recordCoopReturn('red', 'green', 'coop');
+  assert.equal(saved.red.returns, 1);
+  assert.equal(context.snapshotCoopStats().red.assists, 1);
+});

@@ -168,6 +168,7 @@
       weaponAmmo = { ...levelStartSnapshot.weaponAmmo };
       runStats.peakCombo = levelStartSnapshot.peakCombo;
       runStats.bricksBroken = levelStartSnapshot.bricksBroken;
+      restoreCoopStats(levelStartSnapshot.coopStats);
     }
     combo = 0; comboTimer = 0;
     buildLevel(level);

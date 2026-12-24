@@ -30,7 +30,8 @@
     levelStartSnapshot = {
       score, cores, lives, specialMeter, weaponAmmo: { ...weaponAmmo },
       paddleStatus: { red: { ...paddles.red.status }, green: { ...paddles.green.status } },
-      holidayRunClean, peakCombo: runStats.peakCombo, bricksBroken: runStats.bricksBroken
+      holidayRunClean, peakCombo: runStats.peakCombo, bricksBroken: runStats.bricksBroken,
+      coopStats: snapshotCoopStats()
     };
     const rng = levelRng(n);
     const rules = currentCampaignRules(n);
@@ -202,6 +203,7 @@
     weaponTiers = { cannon: 1, doublecannon: 0, rocket: 0, field: 0 };
     weaponAmmo = { gun: STARTING_GUN_AMMO, rocket: 0 };
     runStats = { startTime: performance.now(), bricksBroken: 0, peakCombo: 0, levelsCleared: 0 };
+    restoreCoopStats();
     ACTIVE_KEYS = gameMode === 'single' ? ['red'] : ['red', 'green'];
     recomputeUpgradeEffects();
 
