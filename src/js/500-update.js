@@ -538,6 +538,7 @@
             ball.y + br >= PADDLE_Y && ball.y + br <= PADDLE_Y + PADDLE_H + 10 &&
             ball.x >= p.x - br && ball.x <= p.x + p.width + br) {
           if (p.equippedWeapon === 'field' && weaponsOwned.field) {
+            handleCoopPaddleReturn(ball, key);
             ball.held = key;
             ball.holdOffset = clamp(ball.x - (p.x + p.width / 2), -p.width / 2, p.width / 2);
             ball.holdTimer = 0;
@@ -554,23 +555,7 @@
             ball.y = PADDLE_Y - br - 1;
             spawnParticles(ball.x, ball.y, p.color);
             sfx.paddleHit(combo);
-            recordCoopReturn(key, ball.lastCoopPaddle, gameMode);
-            ball.lastCoopPaddle = key;
-            // A quiet "assist" cue when the ball crosses from one co-op paddle to the other
-            // without being lost in between — a little "nice save, your turn" between teammates.
-            if (gameMode !== 'single' && lastPaddleHitKey && lastPaddleHitKey !== key) {
-              sfx.paddleAssist();
-              // PLAY: paddle-assist on-screen callout — the sfx cue alone is easy to miss or
-              // not immediately connect to "the ball just crossed between us," especially the
-              // first time it happens. A toast spells it out in words, but only for the first
-              // few occurrences per run — once a co-op pair has seen it explained a couple of
-              // times, repeating it on every single cross-paddle rally would just be noise.
-              if (paddleAssistCalloutCount < PADDLE_ASSIST_CALLOUT_MAX) {
-                paddleAssistCalloutCount++;
-                showToast('Nice assist! Ball crossed paddles');
-              }
-            }
-            lastPaddleHitKey = key;
+            handleCoopPaddleReturn(ball, key);
             vibrate(8);
           }
         }
@@ -597,6 +582,7 @@
           sfx.brickHit();
           const promoted = extraBalls.shift();
           ball.x = promoted.x; ball.y = promoted.y; ball.vx = promoted.vx; ball.vy = promoted.vy;
+          ball.lastCoopPaddle = promoted.lastCoopPaddle || null;
           ball.bankArmed = promoted.bankArmed || false; ball.bankSide = promoted.bankSide || 0;
           ball.launched = true; ball.held = null; ball.holdTimer = 0; ball.holdOffset = 0;
         } else {

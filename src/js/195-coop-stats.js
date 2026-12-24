@@ -4,10 +4,21 @@
   }
   let coopStats = createCoopStats();
   function recordCoopReturn(player, previousPlayer, mode) {
-    if (mode === 'single' || !Object.hasOwn(coopStats, player)) return;
+    if (mode === 'single' || !Object.hasOwn(coopStats, player)) return false;
     coopStats[player].returns++;
-    if (previousPlayer && previousPlayer !== player && Object.hasOwn(coopStats, previousPlayer)) {
-      coopStats[player].assists++;
+    const assist = !!previousPlayer && previousPlayer !== player && Object.hasOwn(coopStats, previousPlayer);
+    if (assist) coopStats[player].assists++;
+    return assist;
+  }
+  function handleCoopPaddleReturn(ballLike, player) {
+    if (gameMode === 'single' || !Object.hasOwn(coopStats, player)) return;
+    const assist = recordCoopReturn(player, ballLike.lastCoopPaddle, gameMode);
+    ballLike.lastCoopPaddle = player;
+    if (!assist) return;
+    sfx.paddleAssist();
+    if (paddleAssistCalloutCount < PADDLE_ASSIST_CALLOUT_MAX) {
+      paddleAssistCalloutCount++;
+      showToast('Nice assist! Ball crossed paddles');
     }
   }
   function snapshotCoopStats() {
