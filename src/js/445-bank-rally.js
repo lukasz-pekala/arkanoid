@@ -102,7 +102,7 @@
     }
   }
   function drawLandingGuide(ballLike, radius) {
-    if (ballLike.held || ballLike.y < PADDLE_Y - 270) return;
+    if (state !== 'playing' || ballLike.held || ballLike.y < PADDLE_Y - 270) return;
     const x = rallyLandingX(ballLike.x, ballLike.y, ballLike.vx, ballLike.vy, PADDLE_Y, radius, W);
     if (x === null) return;
     ctx.save();
@@ -113,18 +113,49 @@
     ctx.setLineDash([]);
     ctx.beginPath(); ctx.moveTo(x - 5, PADDLE_Y - 8); ctx.lineTo(x, PADDLE_Y - 3);
     ctx.lineTo(x + 5, PADDLE_Y - 8); ctx.stroke();
-    if (salvageBeacon) {
-      const paddle = ACTIVE_KEYS.map(key => paddles[key]).find(p => x >= p.x - radius && x <= p.x + p.width + radius);
-      const fieldWillCatch = ballLike === ball && paddle && paddle.equippedWeapon === 'field' && weaponsOwned.field;
-      if (paddle && !fieldWillCatch && ballStatus.phase <= 0) {
-        const segments = rallyBouncePreview(x, paddle.x, paddle.width, PADDLE_Y, radius, W, bricks.filter(b => b.alive));
+    if (salvageBeacon && state === 'playing' && ballStatus.phase <= 0) {
+      const candidates = ACTIVE_KEYS.map(key => paddles[key]).filter(p =>
+        !(ballLike === ball && p.equippedWeapon === 'field' && weaponsOwned.field));
+      // Choose the paddle requiring the least movement to reach the intercept.
+      const paddle = candidates.reduce((best, p) => !best ||
+        Math.abs(p.x + p.width / 2 - x) < Math.abs(best.x + best.width / 2 - x) ? p : best, null);
+      if (paddle) {
+        const blockers = bricks.filter(b => b.alive);
+        const suggestion = rallyAimSuggestion(x, paddle.x, paddle.width, PADDLE_Y, radius, W, blockers);
+        const canCatch = x >= paddle.x - radius && x <= paddle.x + paddle.width + radius;
+        const segments = canCatch
+          ? rallyBouncePreview(x, paddle.x, paddle.width, PADDLE_Y, radius, W, blockers)
+          : [];
+        // The solid endpoint and dashed path describe the current paddle position.
         ctx.strokeStyle = '#b7f4df'; ctx.globalAlpha = .72; ctx.lineWidth = 1.5;
         ctx.setLineDash([7, 7]); ctx.beginPath();
         for (const segment of segments) { ctx.moveTo(segment.x1, segment.y1); ctx.lineTo(segment.x2, segment.y2); }
         ctx.stroke(); ctx.setLineDash([]);
         const last = segments[segments.length - 1];
         if (last && last.hit) { ctx.beginPath(); ctx.arc(last.x2, last.y2, 5, 0, Math.PI * 2); ctx.stroke(); }
+        if (suggestion && Math.abs(suggestion.paddleX - paddle.x) > 3) {
+          drawSuggestedPaddle(suggestion.paddleX, paddle.width, paddle.x);
+        }
       }
     }
     ctx.restore();
   }
+
+  // A static outline and direction arrow remain legible without color or animation.
+  function drawSuggestedPaddle(x, width, currentX) {
+    ctx.save();
+    ctx.globalAlpha = .9;
+    ctx.strokeStyle = '#101b26'; ctx.lineWidth = 4;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(x, PADDLE_Y + 2, width, PADDLE_H);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(x, PADDLE_Y + 2, width, PADDLE_H);
+    ctx.setLineDash([]);
+    const direction = Math.sign(x - currentX);
+    const cx = x + width / 2, y = PADDLE_Y + PADDLE_H + 7;
+    ctx.beginPath(); ctx.moveTo(cx - direction * 5, y - 3);
+    ctx.lineTo(cx, y); ctx.lineTo(cx - direction * 5, y + 3);
+    ctx.stroke();
+    ctx.restore();
+  }
+
