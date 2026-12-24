@@ -237,6 +237,12 @@ async function main() {
   step('daily streak recorded + new buttons present');
   await evalJs(`document.getElementById('dailyChallengeBtn').click()`);
   await waitFor(hidden('overlay'), 'daily run started');
+  // A first-seen mechanic may open a modal before play begins. Dismiss it
+  // explicitly before testing the game's pause shortcut.
+  await evalJs(`(() => {
+    const preview = document.getElementById('mechanicPreview');
+    if (preview.open) document.getElementById('mechanicPreviewContinue').click();
+  })()`);
   await sleep(300);
   const mut = await evalJs(`(() => ({
     badge: document.getElementById('modeDiffBadge').textContent,
