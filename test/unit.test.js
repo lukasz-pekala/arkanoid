@@ -5,6 +5,44 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 
+test('pause and resume exclude waiting and countdown from both clocks', () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname, '../src/js/360-pause.js'), 'utf8');
+  const pause = source.slice(source.indexOf('  function pauseGame()'), source.indexOf('  resumeBtn.addEventListener'));
+  let now = 100, pending;
+  const classList = { add() {}, remove() {} };
+  const element = { classList, style: {}, replaceChildren() {}, getBoundingClientRect() { return {}; } };
+  const context = vm.createContext({
+    performance: { now: () => now },
+    state: 'playing', runStats: { startTime: 10 }, levelStats: { startTime: 20 },
+    shake: {}, keys: {}, clearTouchControls() {}, updateHud() {}, updatePauseControls() {},
+    pauseMainViewEl: element, pauseRestartConfirmEl: element, pauseQuitConfirmEl: element,
+    pauseOverlay: element, restartLevelBtn: element, settingsOverlay: element,
+    brickLegendOverlay: element, capsuleLegendOverlay: element, collectionOverlay: element,
+    helpOverlay: element, resumeCountdownEl: element, canvas: element,
+    document: { activeElement: null, createElement: () => ({}) }, onscreenPauseBtn: {},
+    setTimeout: fn => { pending = fn; return 1; }, clearTimeout: () => { pending = null; },
+    pausedFromState: 'playing'
+  });
+  vm.runInContext('let pauseStartedAt = null;\n' + pause, context);
+  context.pauseGame();
+  now = 400;
+  context.resumeGame();
+  now = 500;
+  context.pauseGame(); // cancel countdown without resetting the pause start
+  now = 700;
+  context.resumeGame();
+  for (now = 800; pending; now += 100) {
+    const callback = pending;
+    pending = null;
+    callback();
+  }
+  assert.equal(context.state, 'playing');
+  assert.equal(context.runStats.startTime, 910);
+  assert.equal(context.levelStats.startTime, 920);
+});
+
 const rng = require('../src/pure/rng.js');
 const bricks = require('../src/pure/bricks.js');
 const economy = require('../src/pure/economy.js');

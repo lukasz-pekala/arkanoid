@@ -1,5 +1,6 @@
   // ---------- Pause ----------
   let pausedFromState = 'playing';
+  let pauseStartedAt = null;
   function stylePauseKeys(element, text, names) {
     const translated = tr(text);
     const candidates = [...new Set(names.map(name => tr(name)).filter(Boolean))].sort((a,b) => b.length-a.length);
@@ -81,7 +82,10 @@
     const wasCounting = resumeCountdownTimer !== null;
     cancelResumeCountdown();
     if (state === 'paused' && !wasCounting) return; // already paused — guards against blur + visibilitychange both firing
-    if (!wasCounting) pausedFromState = state;
+    if (!wasCounting) {
+      pausedFromState = state;
+      pauseStartedAt = performance.now();
+    }
     shake.time = 0;
     clearTouchControls();
     state = 'paused';
@@ -117,6 +121,13 @@
     let n = 3;
     const tick = () => {
       if (n === 0) {
+        const now = performance.now();
+        if (pauseStartedAt !== null) {
+          // A restart can create a new level clock while the game is paused.
+          runStats.startTime += now - Math.max(pauseStartedAt, runStats.startTime);
+          levelStats.startTime += now - Math.max(pauseStartedAt, levelStats.startTime);
+          pauseStartedAt = null;
+        }
         resumeCountdownTimer = null;
         resumeCountdownEl.classList.add('hidden');
         for (const k in keys) keys[k] = false; // drop anything pressed during the countdown
@@ -190,6 +201,7 @@
     returnToMenu();
   });
   function returnToMenu() {
+    pauseStartedAt = null;
     clearTouchControls();
     document.getElementById('holidayStory').classList.add('hidden');
     restoreHolidayFinishCard();
