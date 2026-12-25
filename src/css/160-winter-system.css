@@ -1,0 +1,60 @@
+/* Shared with the workshop and chapter results. Collection can also open from the main menu. */
+:root {
+  --winter-panel: #07182bf7;
+  --winter-text: #f0f9ff;
+  --winter-muted: #bdd6e6;
+  --winter-line: #e8c581b3;
+  --winter-gold: #ffda8b;
+  --winter-mint: #95f1d8;
+  --winter-radius: 18px;
+  --winter-surface: radial-gradient(ellipse at 70% 0, #20546185, transparent 45%), var(--winter-panel);
+  --winter-shadow: 0 12px 64px #010811cc, inset 0 1px 14px #9eeaff0d;
+}
+
+.winterPanel,
+.winterUI :is(#pausePanel, #helpPanel, #settingsPanel, #mechanicPreview, #howToPlayPanel,
+              #collectionPanel, #brickLegendPanel, #capsuleLegendPanel) {
+  color: var(--winter-text);
+  border: 1px solid var(--winter-line);
+  border-radius: var(--winter-radius);
+  background: var(--winter-surface);
+  box-shadow: var(--winter-shadow);
+  box-sizing: border-box;
+  scrollbar-color: #6094a7 #0a2337;
+  font-variant-numeric: tabular-nums;
+}
+.winterTitle,
+.winterUI :is(#pauseTitle, #helpTitle, #settingsTitle, #mechanicPreviewTitle, #howToPlayTitle,
+              #collectionTitle, #brickLegendTitle, #capsuleLegendTitle) {
+  color: #fff9eb;
+  text-shadow: 0 2px 0 #143656;
+  letter-spacing: -.015em;
+  line-height: 1.15;
+}
+.winterAction,
+.winterUI :is(#resumeBtn, #mechanicPreviewContinue, #helpBackBtn, #howToPlayCloseBtn,
+              #settingsCloseBtn, #brickLegendCloseBtn, #capsuleLegendCloseBtn, #collectionCloseBtn) {
+  background: linear-gradient(#acfae5, var(--winter-mint));
+  color: #092532;
+  border: 1px solid #c8fff3;
+  border-radius: 9px;
+  box-shadow: 0 3px #367d7e;
+  min-height: 42px;
+  font-weight: 800;
+  text-shadow: none;
+  cursor: pointer;
+}
+.winterUI :is(button, input, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--winter-gold);
+  outline-offset: 2px;
+}
+.winterBackdrop {
+  position: fixed; inset: 0; z-index: -1;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  border: 0; box-shadow: none; object-fit: cover; pointer-events: none;
+}
+.winterUI :is(#pauseOverlay, #settingsOverlay, #helpOverlay, #collectionOverlay,
+              #brickLegendOverlay, #capsuleLegendOverlay, #howToPlayOverlay),
+.winterUI #mechanicPreview::backdrop {
+  background: #020c1bc9;
+}

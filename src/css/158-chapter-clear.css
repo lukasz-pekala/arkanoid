@@ -76,7 +76,7 @@ body:not(.reduceMotion) #overlay.chapterClear::after { animation: chapterSnow 13
 #overlay.chapterClear .lcRow b { white-space: nowrap; }
 #overlay.chapterClear .lcTotal {
   order: -3; margin: 0; padding: 0; border: 0; flex-direction: column; gap: 0; align-items: center;
-  color: #ffdc86; font-size: 12px; text-transform: uppercase; letter-spacing: .15em;
+  color: var(--winter-gold); font-size: 12px; text-transform: uppercase; letter-spacing: .15em;
 }
 #overlay.chapterClear #lcTotal {
   font: 900 clamp(46px, 6vw, 68px)/1.07 'Segoe UI', sans-serif;

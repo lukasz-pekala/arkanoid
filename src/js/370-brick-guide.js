@@ -36,10 +36,12 @@
       previews.push({ ctx: sw.getContext('2d'), brick: { ...r.brick, x: 4, y: 4, w: SWATCH_W - 8, h: SWATCH_H - 8 } });
       const txt = document.createElement('span');
       const name = document.createElement('b');
-      name.textContent = r.label;
+      name.textContent = holidayActive && r.brick.type === 'wall' ? (language === 'pl' ? 'Ściana' : 'Wall')
+        : holidayActive && r.brick.type === 'metal' ? 'Metal' : r.label;
       const description = document.createElement('span');
       description.textContent = r.desc;
-      txt.append(name, document.createTextNode(' — '), description);
+      if (holidayActive) txt.append(name, description);
+      else txt.append(name, document.createTextNode(' — '), description);
       li.appendChild(sw); li.appendChild(txt);
       brickLegendListEl.appendChild(li);
     }
@@ -55,8 +57,9 @@
       for (const p of previews) {
         p.ctx.clearRect(0, 0, SWATCH_W, SWATCH_H);
         drawBrickVisual(p.ctx, p.brick, t);
+        if (holidayActive) drawHolidayBrickTrim(p.brick, p.ctx);
       }
-      brickGuideRAF = requestAnimationFrame(frame);
+      if (!holidayActive || !reduceMotion) brickGuideRAF = requestAnimationFrame(frame);
     }
     frame();
   }

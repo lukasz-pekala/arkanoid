@@ -73,7 +73,7 @@
     return c;
   }
   function shareScorecard() {
-    const c = buildScorecardCanvas();
+    const c = holidayActive && holidayFinishCard ? winterSouvenir() : buildScorecardCanvas();
     const dataUrl = c.toDataURL('image/png');
     const a = document.createElement('a');
     a.href = dataUrl;

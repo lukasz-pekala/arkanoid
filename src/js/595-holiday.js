@@ -43,11 +43,13 @@
     });
   });
   function showHolidayIntro() {
+    document.body.classList.add('winterUI');
     showOverlay('Holiday rescue', 'Break five gates blocking Santa. The comet is scenery. Watch out for the Grinch, then catch falling presents!',
       'Start holiday rescue', () => startGame(1, false, true), false);
     showHolidayStory(0);
     updateHolidayIntroGoal();
     mainMenuBtn.classList.remove('hidden');
+    showHolidayFinishCard('winterPrologue');
   }
   // Each chapter is revealed after its corresponding level is cleared.
   const HOLIDAY_STORY = [
@@ -95,7 +97,8 @@
     panel.classList.remove('hidden');
   }
   function holidayName(n) { return HOLIDAY_LEVELS[n - 1] ? HOLIDAY_LEVELS[n - 1][language === 'pl' ? 1 : 0] : ''; }
-  function drawGift(x, y, r, color) {
+  function drawGift(x, y, r, color, surface = ctx) {
+    const ctx = surface;
     const ribbon = GIFT_PALETTE.find(p => p[0] === color)?.[1] || '#ffe39a';
     ctx.fillStyle = color; ctx.fillRect(x-r, y-r, r*2, r*2);
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(x-r,y+r*.65,r*2,r*.35);
@@ -118,7 +121,8 @@
   }
   // Shared seated figure. The coat is anchored at the seat while the loose
   // ends of the scarf, beard and cap follow the sleigh's movement.
-  function drawSeatedSanta(lean, t, armLift) {
+  function drawSeatedSanta(lean, t, armLift, surface = ctx) {
+    const ctx = surface;
     ctx.save();
     ctx.rotate(lean);
     ctx.lineCap='round';
@@ -127,36 +131,37 @@
     ctx.strokeStyle='#ad1539'; ctx.lineWidth=5;
     ctx.beginPath(); ctx.moveTo(-6,-15);
     ctx.bezierCurveTo(-15,-18,-16,-10+wind,-22,-15+wind); ctx.stroke();
-    holidayOval(-2,-9,11,12,'#911b39');
-    holidayOval(0,-10,9,11,red);
+    holidayOval(-2,-9,11,12,'#911b39',ctx);
+    holidayOval(0,-10,9,11,red,ctx);
     ctx.fillStyle=ink; ctx.fillRect(-12,-7,20,4);
     ctx.fillStyle='#ffcb53'; ctx.fillRect(-1,-8,5,6);
-    holidayOval(9,0,7,3.5,ink);
-    holidayOval(-2,-23,10,10,'#c6daed');
-    holidayOval(1,-24,8,7,'#ffb17e');
-    holidayOval(4,-25,1.35,t%4 > 3.86 ? .4 : 1.75,ink);
-    holidayOval(0,-23,2,1.5,'#ff8065');
+    holidayOval(9,0,7,3.5,ink,ctx);
+    holidayOval(-2,-23,10,10,'#c6daed',ctx);
+    holidayOval(1,-24,8,7,'#ffb17e',ctx);
+    holidayOval(4,-25,1.35,t%4 > 3.86 ? .4 : 1.75,ink,ctx);
+    holidayOval(0,-23,2,1.5,'#ff8065',ctx);
     ctx.fillStyle=fur; ctx.beginPath(); ctx.moveTo(-8,-23);
     ctx.quadraticCurveTo(-1,-18,9,-22);
     ctx.quadraticCurveTo(13,-11,wind-3,-9);
     ctx.quadraticCurveTo(-10,-13,-8,-23); ctx.fill();
-    holidayOval(5,-19,2.2,1.7,'#802038');
-    holidayOval(2,-21,4,1.8,fur); holidayOval(8,-21,3,1.8,fur);
-    holidayOval(7,-23,3,2.3,'#ff896c');
+    holidayOval(5,-19,2.2,1.7,'#802038',ctx);
+    holidayOval(2,-21,4,1.8,fur,ctx); holidayOval(8,-21,3,1.8,fur,ctx);
+    holidayOval(7,-23,3,2.3,'#ff896c',ctx);
     ctx.fillStyle=red; ctx.beginPath(); ctx.moveTo(-11,-29);
     ctx.lineTo(-16+wind,-31); ctx.quadraticCurveTo(-5,-48,8,-29); ctx.fill();
-    holidayOval(-16+wind,-31,3.5,3.5,fur);
+    holidayOval(-16+wind,-31,3.5,3.5,fur,ctx);
     ctx.strokeStyle=fur; ctx.lineWidth=5;
     ctx.beginPath(); ctx.moveTo(-10,-29); ctx.quadraticCurveTo(-3,-31,8,-29); ctx.stroke();
     ctx.strokeStyle=red; ctx.lineWidth=7;
     ctx.beginPath(); ctx.moveTo(-7,-12); ctx.quadraticCurveTo(-2,-6,6,-9-armLift); ctx.stroke();
-    holidayOval(6,-9-armLift,3,4,fur);
-    holidayOval(10,-9-armLift,4,3.6,'#147061');
-    holidayOval(10,-11-armLift,2,1,'#6ed8aa');
+    holidayOval(6,-9-armLift,3,4,fur,ctx);
+    holidayOval(10,-9-armLift,4,3.6,'#147061',ctx);
+    holidayOval(10,-11-armLift,2,1,'#6ed8aa',ctx);
     ctx.restore();
   }
 
-  function drawRunner(x,y,width,lean,t,trim,drop=6) {
+  function drawRunner(x,y,width,lean,t,trim,drop=6,surface=ctx) {
+    const ctx = surface;
     ctx.save(); ctx.translate(x,y);
     ctx.strokeStyle=trim; ctx.lineCap='round'; ctx.lineWidth=2.5;
     ctx.beginPath();
@@ -183,12 +188,13 @@
     ctx.restore();
   }
 
-  function drawSantaSleigh(s) {
+  function drawSantaSleigh(s, surface = ctx) {
+    const ctx = surface;
     const t=reduceMotion ? 0 : s.holidayTime || 0;
     const lean=reduceMotion ? 0 : s.holidayLean || 0;
     const gold='#ffda78';
     ctx.save(); ctx.translate(s.x,s.y); ctx.rotate(lean*.24);
-    drawRunner(-42,21,68,lean,t,gold);
+    drawRunner(-42,21,68,lean,t,gold,6,ctx);
     ctx.lineCap='round'; ctx.strokeStyle='#cf9150'; ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(-6,-8); ctx.quadraticCurveTo(24,16,58,-4); ctx.stroke();
     ctx.save(); ctx.translate(51,Math.sin(t*8)*2);
@@ -197,26 +203,26 @@
         const x=side*8, stride=leg*(4+Math.sin(t*8)*4);
         ctx.strokeStyle=leg<0?'#693643':'#c47c44'; ctx.lineWidth=3;
         ctx.beginPath(); ctx.moveTo(x,2); ctx.lineTo(x+stride,11); ctx.stroke();
-        holidayOval(x+stride,12,2,1.6,'#462638');
+        holidayOval(x+stride,12,2,1.6,'#462638',ctx);
       }
     }
-    holidayOval(-13,-3,4,3,'#fff0cc');
-    holidayOval(0,0,14,8,'#b86a3c'); holidayOval(2,4,9,3,'#f3c790');
+    holidayOval(-13,-3,4,3,'#fff0cc',ctx);
+    holidayOval(0,0,14,8,'#b86a3c',ctx); holidayOval(2,4,9,3,'#f3c790',ctx);
     ctx.strokeStyle=gold; ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(9,-15); ctx.lineTo(4,-26); ctx.lineTo(0,-28);
     ctx.moveTo(5,-23); ctx.lineTo(8,-27); ctx.moveTo(14,-16); ctx.lineTo(17,-26); ctx.stroke();
-    holidayOval(9,-3,5,3,'#e42b44'); holidayOval(11,0,2,2,gold);
-    holidayOval(4,-14,5,3,'#ba764a'); holidayOval(11,-10,8,7,'#ce8850');
-    holidayOval(15,-7,5,3,'#ffe2a8'); holidayOval(12,-12,1.5,2,'#241730');
+    holidayOval(9,-3,5,3,'#e42b44',ctx); holidayOval(11,0,2,2,gold,ctx);
+    holidayOval(4,-14,5,3,'#ba764a',ctx); holidayOval(11,-10,8,7,'#ce8850',ctx);
+    holidayOval(15,-7,5,3,'#ffe2a8',ctx); holidayOval(12,-12,1.5,2,'#241730',ctx);
     ctx.shadowColor='#ff243c'; ctx.shadowBlur=7;
-    holidayOval(18,-9,3.5,3.5,'#ff3547'); ctx.restore();
-    ctx.save(); ctx.translate(-12,5); drawSeatedSanta(lean,t,0); ctx.restore();
-    drawGift(-32,-2,8,'#1ea987');
+    holidayOval(18,-9,3.5,3.5,'#ff3547',ctx); ctx.restore();
+    ctx.save(); ctx.translate(-12,5); drawSeatedSanta(lean,t,0,ctx); ctx.restore();
+    drawGift(-32,-2,8,'#1ea987',ctx);
     ctx.fillStyle=(SLEIGH_SKINS.find(skin=>skin[0]===holidayProgress().skin)||SLEIGH_SKINS[0])[1];
     ctx.strokeStyle=gold; ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(-42,-5); ctx.quadraticCurveTo(-39,19,10,14);
     ctx.lineTo(22,-4); ctx.quadraticCurveTo(-6,9,-42,-5); ctx.fill(); ctx.stroke();
-    for (const x of [-21,-10,1]) holidayOval(x,8,2,2,gold);
+    for (const x of [-21,-10,1]) holidayOval(x,8,2,2,gold,ctx);
     ctx.restore();
   }
   // The rider sits on the paddle itself. Keep the central play area clear.
@@ -292,7 +298,8 @@
     ctx.closePath(); ctx.fill(); ctx.restore();
   }
   // Stable, layered snow contours. No frame-to-frame random sampling.
-  function drawSnowCap(x, y, w, depth, seed) {
+  function drawSnowCap(x, y, w, depth, seed, surface = ctx) {
+    const ctx = surface;
     ctx.save();
     const edge = i => Math.sin(i*2.17+seed)*0.20 + Math.sin(i*.83+seed*2)*0.23;
     const n = Math.max(5, Math.ceil(w/5));
@@ -308,7 +315,8 @@
     shade.addColorStop(1,'#93b7d0'); ctx.fillStyle=shade; ctx.fill();
     ctx.restore();
   }
-  function drawHolidayBrickTrim(b) {
+  function drawHolidayBrickTrim(b, surface = ctx) {
+    const ctx = surface;
     const {x,y,w,h} = b;
     ctx.save(); ctx.beginPath(); ctx.rect(x+1,y+1,w-2,h-2); ctx.clip();
     if (level === 2 && b.type === 'normal') {
@@ -320,7 +328,7 @@
       ctx.moveTo(x+w*.75,y+h/2); ctx.lineTo(x+w*.75,y+h); ctx.stroke();
     }
     const icy = b.frozen || b.wasFrozen;
-    drawSnowCap(x+1,y+2,w-2,icy ? 5 : 3,b.crackSeed || 0);
+    drawSnowCap(x+1,y+2,w-2,icy ? 5 : 3,b.crackSeed || 0, ctx);
     ctx.fillStyle = icy ? '#9feaff' : '#f1f8ff';
     const depth = icy ? 3 : 1;
     ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+w,y); ctx.lineTo(x+w,y+depth);
@@ -419,7 +427,7 @@
     }
     let count = 0;
     function frame(time) {
-      if (!overlay.classList.contains('holidayFinish') || overlay.classList.contains('hidden')) {
+      if (!canvas.isConnected || !overlay.classList.contains('holidayFinish') || overlay.classList.contains('hidden')) {
         canvas.remove(); return;
       }
       resize();

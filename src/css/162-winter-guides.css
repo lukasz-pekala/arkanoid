@@ -1,0 +1,83 @@
+/* A field guide on the same navy stock as chapter postcards. */
+.winterHelpArt, .winterTopic { display: none; }
+.winterUI #mechanicPreview[open] {
+  display: flex; flex-direction: column; text-align: center;
+  width: min(540px, 94vw); max-height: 92dvh; padding: clamp(14px, 3vw, 24px);
+}
+.winterUI #mechanicPreview::backdrop { background: #020c1bc2; }
+.winterUI #mechanicPreviewLevel { color: var(--winter-gold); letter-spacing: .16em; }
+.winterUI #mechanicPreviewTitle { font-size: clamp(21px, 4vw, 28px); }
+.winterUI #mechanicPreviewItems {
+  display: grid; gap: 8px; overflow-y: auto; overscroll-behavior: contain; cursor: pointer;
+}
+.winterUI .mechanicItem {
+  border: 1px solid #335973; background: #102b42; border-radius: 12px;
+  padding: 10px; text-align: left; gap: 14px;
+}
+.winterUI .mechanicItem strong { color: var(--winter-gold); font-size: 18px; }
+.winterUI .mechanicItem p { color: var(--winter-text); font-size: 15px; line-height: 1.4; }
+.winterUI #mechanicPreviewItems .mechanicIcon {
+  flex: 0 0 min(31vw,150px); height: auto; animation: none; box-shadow: none; border: 0;
+  background: radial-gradient(ellipse at center,#1d4d69,#06182a); border-radius: 8px;
+}
+.winterUI .mechanicIcon canvas { width: 100%; touch-action: pan-y; cursor: pointer; }
+.winterUI #mechanicPreviewContinue { margin-top: 16px; flex: none; }
+.winterUI #helpPanel { width: min(510px,94vw); }
+.winterUI #helpPanel #helpButtons { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.winterUI .winterHelpArt { display: block; margin-bottom: 5px; }
+.winterUI #helpButtons button {
+  background: linear-gradient(160deg,#1b4159,#10273e); color: var(--winter-text);
+  border: 1px solid #426b86; border-radius: 12px; font-size: 16px; padding: 14px 8px;
+}
+.winterUI #helpButtons button:is(:hover,:focus-visible) { background: #20505c; border-color: var(--winter-mint); }
+.winterUI :is(#helpBackBtn,#brickLegendCloseBtn,#howToPlayCloseBtn,#capsuleLegendCloseBtn) {
+  width: min(100%,320px); font-size: 16px; margin: 0 auto 4px; flex: none;
+}
+.winterUI :is(#brickLegendPanel,#howToPlayPanel,#capsuleLegendPanel) {
+  display: flex; flex-direction: column; width: min(820px,94vw); max-height: 92dvh;
+}
+.winterUI :is(#brickLegendList,#howToPlayList,#capsuleLegendList) {
+  overflow-y: auto; overscroll-behavior: contain; margin-bottom: 14px;
+  scrollbar-color: #6094a7 #0a2337; padding-right: 4px;
+}
+.winterUI :is(#brickLegendList,#howToPlayList) {
+  display: grid; gap: 8px; grid-template-columns: repeat(2,minmax(0,1fr));
+}
+.winterUI #howToPlayList .howToPlayRow:not(.winterTopic):not(:has(#howToPlayControlsText)) { display: none; }
+.winterUI .winterTopic { display: block; }
+.winterUI #howToPlayList .howToPlayRow, .winterUI #brickLegendList li {
+  border: 1px solid #294c68; border-radius: 10px; background: #112a42; padding: 13px;
+  font-size: 14px; line-height: 1.48; color: var(--winter-muted);
+}
+.winterUI #brickLegendList li { align-items: flex-start; }
+.winterUI #brickLegendList .swatch { width: 62px; height: auto; margin: 0; touch-action: pan-y; }
+.winterUI #brickLegendList b, .winterUI #howToPlayList h2 {
+  display: block; color: var(--winter-gold); margin: 0 0 4px;
+  text-transform: none; letter-spacing: 0; font-size: 16px; font-weight: 750;
+}
+.winterUI #howToPlayList p { font: inherit; color: inherit; }
+.winterUI #howToPlayList kbd { color: var(--winter-mint); border-color: #3a647c; background: #07182b; }
+.winterUI #capsuleLegendDropHint {
+  color: var(--winter-muted); border: 0; background: #123048; font-size: 14px; line-height: 1.4;
+}
+.winterUI #capsuleLegendList .capsuleLegendSectionTitle {
+  font-size: 13px; font-weight: bold; color: var(--winter-mint); margin: 0; padding: 10px 0;
+}
+.winterUI #capsuleLegendList .capsuleLegendColumn + div h2 { color: #ffad9f; }
+.winterUI #capsuleLegendList .capsuleLegendRow {
+  gap: 12px; color: var(--winter-text); font-size: 15px; padding: 7px 4px; border-color: #20455b;
+}
+.winterUI #capsuleLegendList .capsuleSwatch { background: #0c253a; padding: 2px; }
+.winterUI .capsuleSwatch canvas { max-width: none; touch-action: pan-y; }
+@media (max-width: 670px) {
+  .winterUI :is(#brickLegendList,#howToPlayList,#capsuleLegendList) { grid-template-columns: 1fr; }
+  .winterUI .mechanicItem { flex-wrap: wrap; justify-content: center; text-align: center; gap: 8px; }
+  .winterUI #mechanicPreviewItems .mechanicIcon { flex-basis: 145px; }
+  .winterUI #helpButtons button { font-size: 14px; overflow-wrap: anywhere; }
+}
+@media (max-height: 500px) {
+  .winterUI :is(#helpPanel,#brickLegendPanel,#capsuleLegendPanel,#howToPlayPanel) h1 { font-size: 20px; margin-bottom: 8px; }
+  .winterUI #capsuleLegendDropHint { font-size: 12px; margin-bottom: 4px; padding: 6px; }
+  .winterUI #helpButtons button { padding: 6px; }
+  .winterUI .winterHelpArt { display: none; }
+}

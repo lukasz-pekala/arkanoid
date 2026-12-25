@@ -14,30 +14,42 @@
     chapterCombo.classList.toggle('hidden', !comboPoints);
     chapterCounts.set(chapterCombo.querySelector('b'), comboPoints);
     lcLifeEl.parentElement.classList.toggle('chapterZero', !lifeBonus);
+    paintGateRoute(level);
+    localizeChapterClear();
+  }
+
+  function paintGateRoute(cleared) {
     chapterMap.replaceChildren();
     // Five gates, followed by the gift flight. The sleigh marks the next destination.
     for (let i = 0; i < HOLIDAY_STORY.length; i++) {
       const stop = document.createElement('span');
-      if (i < level) {
+      if (i < cleared) {
         stop.className = 'complete';
         stop.textContent = '✓';
-      } else if (i === level) {
+      } else if (i === cleared) {
         stop.className = 'next';
         stop.innerHTML = sleighPreview((SLEIGH_SKINS.find(s => s[0] === holidayProgress().skin) || SLEIGH_SKINS[0])[1]);
       } else stop.textContent = i === HOLIDAY_LEVELS.length ? '★' : i + 1;
       chapterMap.append(stop);
     }
-    localizeChapterClear();
+    localizeGateRoute(cleared);
   }
 
   function localizeChapterClear() {
     const pl = language === 'pl';
     overlay.querySelector('h1').textContent = pl ? 'ROZDZIAŁ UKOŃCZONY' : 'CHAPTER COMPLETE';
     chapterSkip.textContent = pl ? 'Pomiń' : 'Skip';
-    chapterMap.setAttribute('aria-label', (pl ? 'Otwarte bramy ' : 'Gates opened ') + level + ' / ' + HOLIDAY_LEVELS.length);
+    localizeGateRoute(level);
+    localizeGateRewards(pl);
+  }
+  function localizeGateRoute(cleared) {
+    const pl = language === 'pl';
+    chapterMap.setAttribute('aria-label', (pl ? 'Otwarte bramy ' : 'Gates opened ') + cleared + ' / ' + HOLIDAY_LEVELS.length);
     Array.from(chapterMap.children).forEach((stop, i) => {
       stop.title = HOLIDAY_LEVELS[i]?.[pl ? 1 : 0] || tr('Catch gifts');
     });
+  }
+  function localizeGateRewards(pl) {
     chapterRewards.replaceChildren();
     function award(icon, title, value) {
       const prize = document.createElement('div');

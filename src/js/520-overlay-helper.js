@@ -33,7 +33,6 @@
     // of the level you just died on.
     const retryDaily = dailyChallengeActive, retryHoliday = holidayActive;
     showOverlay(title, text, 'New Game', () => startGame(1, retryDaily, retryHoliday), false);
-    if (retryHoliday) renderHolidayRunSummary();
     mainMenuBtn.classList.remove('hidden');
     rsTimeEl.textContent = formatTime((performance.now() - runStats.startTime) / 1000);
     rsLevelsEl.textContent = String(runStats.levelsCleared);
@@ -60,5 +59,6 @@
       setTimeout(() => initialsInput.focus(), 50);
     }
     renderMenuStats();
+    if (retryHoliday) showHolidayFinishCard('winterLoss');
   }
 

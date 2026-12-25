@@ -16,7 +16,7 @@
     return `Galaxy Breakers — ${kind}${streakNote} · Sector ${level} · Score ${fmtNum(score)} · Peak combo ${runStats.peakCombo || 0}x · ${runStats.bricksBroken || 0} bricks broken`;
   }
   function copyResultText() {
-    const text = buildResultText();
+    const text = holidayActive && holidayFinishCard ? winterResultText() : buildResultText();
     const done = () => showToast('Result copied — paste it anywhere', false);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));

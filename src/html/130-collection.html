@@ -2,7 +2,7 @@
   <div id="collectionPanel">
     <h1 id="collectionTitle">COLLECTION</h1>
     <section id="holidayCollection" aria-label="Holiday collection"></section>
-    <div class="collectionColumns">
+    <div class="collectionColumns" id="collectionExtras">
       <div class="collectionColumn">
         <h2 class="collectionSectionTitle">Achievements <span id="collectionAchievementCount"></span></h2>
         <ul id="collectionAchievements" class="collectionList"></ul>
@@ -12,6 +12,9 @@
         <ul id="collectionCosmetics" class="collectionList"></ul>
       </div>
     </div>
-    <button id="collectionCloseBtn">← Back</button>
+    <div class="collectionActions">
+      <button type="button" id="collectionExtrasBtn" aria-controls="collectionExtras"></button>
+      <button id="collectionCloseBtn">← Back</button>
+    </div>
   </div>
 </div>

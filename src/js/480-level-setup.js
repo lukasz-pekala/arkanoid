@@ -183,8 +183,10 @@
     resetMechanicPreviews();
     holidayGiftsCaught = 0;
     holidayActive = holiday;
+    document.body.classList.toggle('winterUI', holiday);
     if (holiday) preloadWinterSounds();
     holidayRunClean = true;
+    if (holiday) winterStartingAwards = new Set(Object.keys(loadAchievements()).filter(k => loadAchievements()[k]));
     level = startLevel || 1; score = 0; cores = 0;
     dailyChallengeActive = !!isDaily;
     setDailyRunDate(dailyChallengeActive ? new Date() : null);

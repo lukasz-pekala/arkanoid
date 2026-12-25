@@ -28,6 +28,7 @@
     badge.classList.add('brickSwatch');
   }
   function closeMechanicPreview() {
+    cancelAnimationFrame(winterGuideFrame);
     if (previewOpenedAt !== null) {
       const elapsed = performance.now() - previewOpenedAt;
       runStats.startTime += elapsed;
@@ -73,7 +74,7 @@
         badge.dataset.kind = k;
         badge.style.setProperty('--mechanic-color', color); badge.textContent = icon;
         badge.setAttribute('aria-hidden', 'true');
-        drawMechanicSwatch(badge, k);
+        if (!holidayActive) drawMechanicSwatch(badge, k);
         const copy = document.createElement('div'), title = document.createElement('strong'), detail = document.createElement('p');
         title.textContent = pl ? namePl : en;
         detail.textContent = k === 'gold' && holidayActive
@@ -88,6 +89,7 @@
         for (const b of levelBricks) b.spawnProgress = 1;
       }
       previewDialog.showModal();
+      if (holidayActive) startWinterGuide(items);
       fresh.forEach(k => seenMechanics.add(k));
       updateHud();
     });

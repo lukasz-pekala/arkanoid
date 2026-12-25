@@ -56,24 +56,33 @@
     const p = holidayProgress(), pl = language === 'pl';
     root.replaceChildren();
     root.setAttribute('aria-label', pl ? 'Kolekcja świąteczna' : 'Holiday collection');
-    const title = document.createElement('h2');
-    title.className = 'collectionSectionTitle';
-    title.textContent = (pl ? 'Ozdoby świąteczne' : 'Holiday ornaments') + ' · ' + p.ornaments.length + '/5';
-    root.appendChild(title);
-    const row = document.createElement('div'); row.className = 'holidayOrnaments';
-    ORNAMENTS.forEach((o,i) => {
-      const item = document.createElement('div');
-      const earned = p.ornaments.includes(i+1);
-      item.className = 'holidayOrnament' + (earned ? '' : ' locked');
-      const icon = document.createElement('span'); icon.className = 'ornamentIcon';
-      icon.textContent = earned ? o[0] : '🔒'; icon.setAttribute('aria-hidden','true');
-      const label = document.createElement('small'); label.textContent = o[pl ? 2 : 1];
-      item.title = earned ? label.textContent : (pl ? 'Ukończ poziom ' : 'Clear level ') + (i+1);
-      item.append(icon,label); row.appendChild(item);
-    });
-    root.appendChild(row);
-    const skinTitle = document.createElement('h2'); skinTitle.className = 'collectionSectionTitle';
-    skinTitle.textContent = pl ? 'Wygląd sań' : 'Sleigh skins'; root.appendChild(skinTitle);
+    showCollectionExtras(collectionExtrasBtn.getAttribute('aria-expanded') === 'true');
+    const tree = document.createElement('section');
+    tree.className = 'winterTreeSection';
+    tree.innerHTML = '<h2>' + (pl ? 'Świąteczna choinka' : 'Christmas tree') + ' · ' + p.ornaments.length + '/5</h2>' +
+      winterTreeMarkup(p.ornaments, true) + '<p id="ornamentDetail" aria-live="polite"></p>';
+    const detail = tree.querySelector('#ornamentDetail');
+    detail.textContent = pl ? 'Wybierz ozdobę, aby sprawdzić, gdzie ją zdobyć.' : 'Select an ornament to see where to earn it.';
+    const ornaments = tree.querySelectorAll('button');
+    ornaments.forEach(button => button.addEventListener('click', () => {
+      const gate = Number(button.dataset.gate);
+      ornaments.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+      const earned = p.ornaments.includes(gate);
+      detail.textContent = ORNAMENTS[gate-1][pl ? 2 : 1] + ' · ' +
+        (earned ? (pl ? 'Zdobyto w rozdziale' : 'Earned') : (pl ? 'Ukończ rozdział' : 'Clear chapter')) +
+        ' ' + gate + ' · ' + holidayName(gate);
+    }));
+    const models = document.createElement('section');
+    models.className = 'winterModels';
+    models.innerHTML = '<h2>' + (pl ? 'Wygląd sań' : 'Sleigh skins') + '</h2>';
+    const preview = document.createElement('canvas');
+    preview.width = 640; preview.height = 292;
+    preview.setAttribute('aria-hidden', 'true');
+    const paint = preview.getContext('2d');
+    paint.translate(246,157); paint.scale(4.5,4.5);
+    drawSantaSleigh({x:0, y:0}, paint);
+    models.appendChild(preview);
+    root.append(tree, models);
     const skins = document.createElement('div'); skins.className = 'holidaySkinChoices';
     SLEIGH_SKINS.forEach(s => {
       const b = document.createElement('button');
@@ -91,8 +100,8 @@
       });
       skins.appendChild(b);
     });
-    root.appendChild(skins);
+    models.appendChild(skins);
     const achievement = document.createElement('p'); achievement.className = 'holidayAward';
     achievement.textContent = (p.clean ? '🏆 ' : '🔒 ') + (pl ? 'Idealny ratunek · ukończ misję świąteczną bez utraty życia' : 'Flawless rescue · finish the holiday run without losing a life');
-    root.appendChild(achievement);
+    models.appendChild(achievement);
   }

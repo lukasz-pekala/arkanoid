@@ -25,6 +25,7 @@
     }
   }
   function updatePauseControls() {
+    if (holidayActive) renderWinterPause();
     const restartExplanation = document.getElementById('restartExplanation');
     restartExplanation.textContent = holidayActive
       ? (language === 'pl' ? 'Powtórzyć poziom? Wynik, pierniki i rozbite klocki z tej próby zostaną cofnięte.'
@@ -223,6 +224,7 @@
     }
     stopAllRocketFlightSfx();
     holidayActive = false;
+    document.body.classList.remove('winterUI');
     selectedCampaign = 'classic';
     sceneMode = 'breakout';
     pendingContinue = null;

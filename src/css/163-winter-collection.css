@@ -1,0 +1,134 @@
+/* Holiday collection, also reachable through Help outside a run. */
+#shopCollectionBtn { display:none; }
+#shopPanel.holidayShop #shopCollectionBtn {
+  display:flex; align-items:center; gap:7px; margin-left:auto; padding:8px 13px;
+  min-height:44px; border:1px solid #518e96; border-radius:10px;
+  background:#113749; color:var(--winter-mint); font-size:15px; font-weight:700;
+  svg { width:24px; height:24px; flex:none; }
+}
+#collectionOverlay #collectionPanel {
+  width:min(820px, calc((100vw - 20px) / var(--panel-zoom,1)));
+  color:var(--winter-text); background:var(--winter-surface); border:1px solid var(--winter-line);
+  border-radius:var(--winter-radius); box-shadow:var(--winter-shadow); padding-bottom:0;
+  h1 { color:var(--winter-text); text-shadow:none; letter-spacing:1px; margin-bottom:16px; }
+  h2 { color:var(--winter-gold); font-size:16px; margin:0 0 8px; }
+  .collectionRow { border-color:#325265; font-size:14px; }
+  .collectionRow.locked { color:var(--winter-muted); opacity:1; }
+  .collectionActions {
+    position:sticky; bottom:0; z-index:1; display:flex; justify-content:center;
+    padding:13px 0 16px; gap:10px; background:#0a1e31; border-top:1px solid #38586c;
+  }
+  .collectionActions button {
+    margin:0; padding:8px 12px; font-size:14px; font-weight:bold; min-height:44px;
+    color:var(--winter-text); background:#183750; border:1px solid #426986; border-radius:9px;
+  }
+  #collectionCloseBtn { color:#05253a; background:var(--winter-mint); min-width:95px; }
+  button:not(:disabled):hover { filter:brightness(1.15); }
+  button:focus-visible { outline:2px solid var(--winter-gold); outline-offset:2px; }
+}
+#collectionPanel #holidayCollection {
+  display:grid; grid-template-columns: 1fr 1.15fr; align-items:stretch; gap:18px;
+  padding:0; border:0; margin-bottom:16px; background:none; text-align:center;
+  section {
+    min-width:0; padding:14px 12px; border:1px solid #39617b; border-radius:14px;
+    background:radial-gradient(ellipse at 50% 30%, #19516b, #0c253e 76%);
+  }
+  .winterModels { display:flex; flex-direction:column; justify-content:space-between; }
+  .winterModels canvas {
+    width:100%; height:auto; max-width:295px; max-height:none; margin:auto;
+    border:none; box-shadow:none; background:none; cursor:auto; touch-action:auto;
+  }
+  .holidaySkinChoices button { font-size:14px; gap:6px; justify-content:center; }
+  .holidaySkinChoices small { font-size:12px; }
+  .holidayAward { background:#091e30; color:var(--winter-muted); line-height:1.45; }
+  #ornamentDetail { font-size:14px; color:var(--winter-text); margin:4px 0 0; min-height:2.8em; line-height:1.4; }
+}
+.winterTree {
+  position:relative; width:100%; aspect-ratio:1; margin:auto;
+  svg { width:100%; height:100%; display:block; }
+  .winterLights { filter:drop-shadow(0 0 4px #ffdc80); }
+  .holidayOrnament {
+    position:absolute; transform:translate(-50%,-50%); width:15%; height:15%;
+    display:grid; place-items:center; border-radius:50%; padding:0; line-height:1;
+    color:#fff; border:1px solid #ffe4a3; background:#10374e; box-shadow:0 0 12px #ffc45977;
+  }
+  .holidayOrnament.locked { border:1px dashed #c3e3ed; background:#122f43; box-shadow:none; }
+  .locked span { filter:grayscale(1); opacity:.5; }
+}
+#collectionPanel .winterTree {
+  max-width:310px;
+  button.holidayOrnament { min-width:40px; min-height:40px; font-size:24px; }
+  button[aria-pressed=true] { outline:2px solid var(--winter-mint); outline-offset:2px; }
+}
+@keyframes treeLights { to { opacity:.62; } }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.reduceMotion) .winterTree .winterLights circle:nth-child(odd) { animation:treeLights 1.65s ease-in-out infinite alternate; }
+  body:not(.reduceMotion) .winterTree .winterLights circle:nth-child(even) { animation:treeLights 1.65s ease-in-out infinite alternate-reverse; }
+}
+
+/* Rest and configure the sleigh without losing track of the run. */
+#winterPauseSummary { display:none; }
+.winterUI #pausePanel {
+  width: min(475px, calc((100vw - 18px) / var(--panel-zoom,1)));
+  #pauseTitle { font-size:26px; margin-bottom:9px; }
+  #winterPauseSummary { display:block; }
+  h2 { font-size:19px; margin:0; color:var(--winter-gold); }
+  .winterStops {
+    display:flex; justify-content:space-between; max-width:280px; margin:12px auto; align-items:center;
+    background:linear-gradient(#58849a,#58849a) center / 96% 2px no-repeat;
+  }
+  .winterStops span { display:grid; place-items:center; border-radius:50%; background:#123049; border:1px solid #527a96; color:#d5e6f3; font-size:14px; font-weight:700; width:28px; height:28px; }
+  .winterStops .done { background:var(--winter-mint); color:#042829; }
+  .winterStops .active { background:var(--winter-gold); color:#142338; }
+  dl { display:grid; grid-template-columns:repeat(3, 1fr); margin:12px 0 16px; background:#14324b; padding:10px 0; border-radius:12px; }
+  dl div + div { border-left:1px solid #34627a; }
+  dt { color:var(--winter-muted); font-size:13px; }
+  dd { margin:3px 0 0; font-weight:bold; font-size:19px; color:var(--winter-gold); }
+  dl div:last-child dd { color:#ffadae; }
+  #pauseControls, .pauseHint { color:var(--winter-muted); font-size:14px; margin:12px 0; }
+  #pauseButtons button:not(#resumeBtn), #pauseQuitConfirm button, #pauseRestartConfirm button {
+    background:#13334a !important; color:var(--winter-text); border:1px solid #46748b;
+    padding:10px 6px; font-size:14px; min-height:44px;
+  }
+  #pauseQuitConfirm p, #pauseRestartConfirm p { color:var(--winter-text); font-size:16px; line-height:1.45; }
+  #pauseQuitConfirm #confirmQuitBtn { background:#8d3437 !important; border-color:#ea918a; }
+  #pauseRestartConfirm #confirmRestartBtn { color:#18263c; background:var(--winter-gold) !important; }
+}
+.winterUI #settingsPanel {
+  width: min(525px, calc((100vw - 18px) / var(--panel-zoom,1)));
+  #settingsTabs { border-color:#3a6680; margin-bottom:14px; }
+  .settingsRow, .holidayLanguageSetting, .keybindLabel { color:var(--winter-text); }
+  .settingsRow, .keybindRow { margin-bottom:10px; flex-wrap:wrap; gap:8px; }
+  .settingsRow:has(.toggleHit) { flex-wrap:nowrap; }
+  .settingsRow .selectorBtns { flex-wrap:wrap; }
+  .settingsRow input[type=range] { accent-color:var(--winter-mint); margin:0; }
+  select, button:where(:not(.swatchBtn):not(#settingsCloseBtn)) {
+    background:#15334a; color:var(--winter-text); border:1px solid #416683;
+    font-size:14px; padding:8px; min-height:40px; border-radius:8px; max-width:100%;
+  }
+  button:not(.swatchBtn):is(.active,.listening,[aria-selected=true]) {
+    background:#174947; border-color:var(--winter-mint); color:var(--winter-mint);
+  }
+  button:not(:disabled):hover { filter:brightness(1.2); }
+  .swatchBtn.active { box-shadow:0 0 0 3px #95f1d880; }
+  .toggleSwitch { border-color:#538398; }
+  .toggleSwitch::before { background:#e2f5ff; }
+  .toggleSwitch:checked { background:#227e75; border-color:var(--winter-mint); }
+  #settingsCloseBtn { padding:9px 24px; }
+}
+@media (max-width:740px) {
+  #collectionPanel #holidayCollection { grid-template-columns:1fr; }
+  #collectionPanel .winterTree { max-width:245px; }
+  #shopPanel.holidayShop #shopCollectionBtn {
+    padding:6px; min-width:40px; justify-content:center;
+    span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  }
+  .winterUI #settingsPanel #settingsTabs { gap:4px; flex-wrap:wrap; }
+  .winterUI #settingsPanel #settingsTabs button { padding:6px 4px; font-size:13px; }
+  .winterUI #pausePanel { padding:14px; }
+}
+@media (max-width:420px) {
+  #collectionOverlay #collectionPanel { padding:12px 9px 0; }
+  #collectionPanel #holidayCollection .holidaySkinChoices button { font-size:12px; }
+  #shopPanel.holidayShop h1 { font-size:18px; }
+}

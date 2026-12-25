@@ -16,14 +16,14 @@
   }
 }
 #shopPanel.holidayShop {
-  --gold: #ffda8b;
-  --mint: #95f1d8;
-  color: #f0f9ff;
+  --gold: var(--winter-gold);
+  --mint: var(--winter-mint);
+  color: var(--winter-text);
   width: min(1120px, calc((100vw - 24px) / var(--panel-zoom, 1)));
   padding: clamp(14px, 1.55vw, 22px);
-  border: 1px solid #e8c581b3; border-radius: 18px;
-  background: radial-gradient(ellipse at 70% 0, #20546185, transparent 45%), #07182bf7;
-  box-shadow: 0 12px 64px #010811cc, inset 0 1px 14px #9eeaff0d;
+  border: 1px solid var(--winter-line); border-radius: var(--winter-radius);
+  background: var(--winter-surface);
+  box-shadow: var(--winter-shadow);
   .shopHeader { align-items: center; padding-bottom: 0; }
   .shopHeading { padding: 0; border: 0; }
   h1 { font-size: clamp(24px, 2.4vw, 34px); color: #fff9eb; letter-spacing: -.025em; }

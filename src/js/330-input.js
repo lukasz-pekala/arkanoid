@@ -38,7 +38,15 @@
     if (greenSelectIdx !== undefined && state === 'playing' && gameMode !== 'single') { e.preventDefault(); selectWeaponByIndex('green', greenSelectIdx); }
     if (e.key.toLowerCase() === 'p' || e.key === 'Escape') {
       if (state === 'playing' || state === 'spaceship') { e.preventDefault(); pauseGame(); }
-      else if (state === 'paused') { e.preventDefault(); if (resumeCountdownTimer !== null) pauseGame(); else resumeGame(); }
+      else if (state === 'paused') {
+        e.preventDefault();
+        if (e.key === 'Escape' && holidayActive && resumeCountdownTimer === null) {
+          if (topmostA11yOverlay() !== pauseOverlay) { closeTopOverlay(); return; }
+          if (!pauseRestartConfirmEl.classList.contains('hidden')) { cancelRestartBtn.click(); return; }
+          if (!pauseQuitConfirmEl.classList.contains('hidden')) { cancelQuitBtn.click(); return; }
+        }
+        if (resumeCountdownTimer !== null) pauseGame(); else resumeGame();
+      }
       else if (e.key === 'Escape') { if (closeTopOverlay()) e.preventDefault(); }
     }
     if (e.key.toLowerCase() === 'v' && state === 'playing') { e.preventDefault(); triggerSpecialBurst(); }

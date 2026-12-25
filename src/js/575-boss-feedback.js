@@ -10,9 +10,9 @@
     };
   }
 
-  function holidayOval(x,y,w,h,color) {
-    ctx.fillStyle=color;
-    ctx.beginPath(); ctx.ellipse(x,y,w,h,0,0,Math.PI*2); ctx.fill();
+  function holidayOval(x,y,w,h,color,paint = ctx) {
+    paint.fillStyle=color;
+    paint.beginPath(); paint.ellipse(x,y,w,h,0,0,Math.PI*2); paint.fill();
   }
 
   function winterBossPose(b, time, targetX, still) {

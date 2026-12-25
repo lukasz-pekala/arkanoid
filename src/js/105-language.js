@@ -268,6 +268,7 @@
       if (overlay.classList.contains('chapterClear')) localizeChapterClear();
       if (state === 'menu' && story.dataset.chapter === '0') updateHolidayIntroGoal();
     }
+    if (holidayFinishCard) localizeWinterStory();
     updateSpecialMeterCopy(specialMeter >= SPECIAL_METER_MAX);
     if (!collectionOverlay.classList.contains('hidden')) openCollection();
     document.getElementById('currencyLabel').textContent = tr(holidayActive ? 'Gingerbread:' : 'Cores:');

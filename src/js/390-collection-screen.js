@@ -54,6 +54,7 @@
       li.appendChild(swatch); li.appendChild(txt);
       collectionCosmeticsEl.appendChild(li);
     }
+    if (collectionOverlay.classList.contains('hidden')) showCollectionExtras(false);
     renderHolidayCollection();
     collectionOverlay.classList.remove('hidden');
   }
