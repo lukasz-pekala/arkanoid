@@ -24,7 +24,10 @@
   function renderLevelClear(elapsedSec, baseScore, comboInfo, dodgeBonus, dodgeLabel, lifeBonus, bestInfo, btnLabel, onContinue) {
     overlay.querySelector('h1').textContent = holidayActive
       ? (language === 'pl' ? 'ROZDZIAŁ UKOŃCZONY' : 'CHAPTER COMPLETE') : 'SECTOR CLEARED';
-    if (holidayActive) showHolidayStory(level);
+    if (holidayActive) {
+      showHolidayStory(level);
+      beginChapterClear(comboInfo, lifeBonus);
+    }
     specialMeterWrapEl.classList.add('hidden');
     introBlockEl.classList.add('hidden');
     overlayMessageEl.classList.add('hidden');
@@ -42,16 +45,20 @@
     lcDodgeLabelEl.textContent = dodgeLabel ? `Hazard Dodge Bonus (${dodgeLabel})` : 'Hazard Dodge Bonus';
     lcBestBadgeEl.classList.toggle('hidden', !(bestInfo.isNewBestScore || bestInfo.isNewBestTime));
 
+    function countPoints(el, points) {
+      if (holidayActive) chapterCounts.set(el, points);
+      else animateCount(el, 0, points, 900);
+    }
     const total = baseScore + dodgeBonus + lifeBonus;
     lcBaseEl.textContent = '0';
-    animateCount(lcBaseEl, 0, comboInfo.base, 900);
+    countPoints(lcBaseEl, comboInfo.base);
     const accounted = comboInfo.base + comboInfo.bank +
       Object.values(comboInfo.tiers).reduce((sum, tier) => sum + tier.points, 0);
     const otherPoints = Math.max(0, baseScore - accounted);
     document.getElementById('lcOtherRow').classList.toggle('hidden', !otherPoints);
-    if (otherPoints) animateCount(document.getElementById('lcOther'), 0, otherPoints, 900);
+    if (otherPoints) countPoints(document.getElementById('lcOther'), otherPoints);
     document.getElementById('lcBankRow').classList.toggle('hidden', !comboInfo.bank);
-    if (comboInfo.bank) animateCount(document.getElementById('lcBank'), 0, comboInfo.bank, 900);
+    if (comboInfo.bank) countPoints(document.getElementById('lcBank'), comboInfo.bank);
 
     // Combo tiers: 3x and 4x are exact hit counts; 5 is "5x or higher" since combo can climb
     // past that (the per-kill score multiplier itself caps at combo 10, i.e. 2.5x — see
@@ -68,17 +75,17 @@
           `${data.count} × ${avgMult.toFixed(2)}× × ${COMBO_BASE_POINTS}`;
         const valEl = document.getElementById(`lcCombo${t}`);
         valEl.textContent = '0';
-        animateCount(valEl, 0, data.points, 900);
+        countPoints(valEl, data.points);
       }
     });
 
     lcDodgeEl.textContent = '0';
-    animateCount(lcDodgeEl, 0, dodgeBonus, 900);
+    countPoints(lcDodgeEl, dodgeBonus);
     lcLifeEl.textContent = '0';
-    animateCount(lcLifeEl, 0, lifeBonus, 900);
+    countPoints(lcLifeEl, lifeBonus);
     lcTotalEl.textContent = '0';
     // Keep the total in step with its components, which all use the same easing.
-    animateCount(lcTotalEl, 0, total, 900);
+    countPoints(lcTotalEl, total);
 
     lcBarBaseEl.style.width = '0%';
     lcBarDodgeEl.style.width = '0%';
@@ -94,6 +101,13 @@
 
     overlay.classList.remove('hidden');
     pendingContinue = onContinue || startGame;
+    if (holidayActive) {
+      showChapterPostcard();
+      pendingContinue = () => {
+        closeChapterClear();
+        (onContinue || startGame)();
+      };
+    }
   }
   // Onboarding #4: a brief one-time "who plays what" confirmation the first time a player
   // launches Co-op, instead of relying entirely on the always-visible-but-easy-to-ignore

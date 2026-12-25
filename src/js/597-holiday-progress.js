@@ -29,19 +29,17 @@
     try { writeStoredValue(HOLIDAY_SAVE_KEY, JSON.stringify(holidayProgress())); }
     catch (_) { markStorageUnavailable(); }
   }
+  let chapterPrize;
   function collectHolidayOrnament(n) {
     // Gate rewards are paid on each run, even if the ornament was collected earlier.
     const reward = currentCampaignRules(n).reward;
-    if (reward) {
-      cores += reward;
-      showToast(language === 'pl' ? `+${reward} pierników za otwarcie bramy` : `+${reward} gingerbread for opening the gate`, true);
-    }
+    cores += reward;
+    chapterPrize = { reward, ornament: null };
     const p = holidayProgress();
     if (n < 1 || n > 5 || p.ornaments.includes(n)) return;
     p.ornaments.push(n);
     saveHolidayProgress();
-    const o = ORNAMENTS[n-1];
-    showToast(o[0] + ' ' + o[language === 'pl' ? 2 : 1], true);
+    chapterPrize.ornament = ORNAMENTS[n-1];
   }
   function sleighPreview(color) {
     // The same hull and runner colors used in flight.

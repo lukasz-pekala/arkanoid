@@ -1,0 +1,151 @@
+/* The chapter postcard uses the standard score, story and menu controls. */
+#overlay:not(.chapterClear) .chapterOnly,
+#overlay.chapterClear .chapterZero,
+#overlay.chapterClear #chapterCombo[aria-expanded=false] ~ .lcComboRow,
+#overlay.chapterClear #chapterRewards:empty { display: none; }
+
+#overlay.chapterClear:has(#holidayStory) {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 410px));
+  grid-template-areas: "hero hero" "trail trail" "score story" "prizes prizes" "action action";
+  grid-auto-rows: max-content;
+  align-content: safe center;
+  justify-content: center;
+  align-items: stretch;
+  gap: clamp(12px, 2vh, 23px) 20px;
+  padding: 54px 20px 30px;
+  background: #051226;
+}
+#holidayBackdrop, #holidayIllustration {
+  max-width: none; max-height: none; border: 0; box-shadow: none; cursor: auto; touch-action: auto;
+}
+#holidayBackdrop, #overlay.chapterClear::after {
+  position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none;
+}
+#holidayBackdrop { object-fit: cover; }
+#overlay.chapterClear::after {
+  content: ""; z-index: -1;
+  background:
+    radial-gradient(circle at 30px 25px, #fff9 1px, transparent 2px) 0 0 / 127px 151px,
+    radial-gradient(circle at 76px 51px, #fff6 1.6px, transparent 3px) 0 0 / 193px 227px,
+    radial-gradient(ellipse at center, #041022be 5%, #04102252 60%, transparent 90%);
+}
+body:not(.reduceMotion) #overlay.chapterClear::after { animation: chapterSnow 13s linear infinite; }
+@keyframes chapterSnow { to { background-position: 0 151px, 0 227px, 0 0; } }
+#overlay.chapterClear #menuHero { grid-area: hero; }
+#overlay.chapterClear #menuHero h1 {
+  font-size: clamp(25px, 3.6vw, 46px); color: #f5fcff; font-weight: 900;
+  letter-spacing: .03em; text-shadow: 0 3px #204a69, 0 4px 18px #011426;
+}
+#overlay.chapterClear #menuHero h1::before, #overlay.chapterClear #menuHero h1::after {
+  content: "✦"; color: #ffda80; margin: 0 .65em; font-size: .73em; vertical-align: .12em;
+}
+#overlay.chapterClear #chapterSkip {
+  position: fixed; top: 8px; left: 10px; padding: 9px 13px; font-size: 14px; z-index: 1;
+}
+#chapterSkip::after { content: "  »"; }
+#chapterMap {
+  grid-area: trail; display: flex; align-items: center; justify-content: space-between;
+  width: min(475px, 95%); justify-self: center; position: relative;
+}
+#chapterMap::before {
+  content: ""; position: absolute; width: 100%; border-bottom: 3px dotted #9bc0d8;
+}
+#chapterMap span {
+  position: relative; display: grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 50%; border: 2px solid #6795b2; background: #0c2b43; font-size: 15px; font-weight: bold;
+}
+#chapterMap .complete { color: #422917; border-color: #ffeda7; background: #ffc968; }
+#chapterMap .next {
+  width: 58px; height: 40px; background: #11415c; border-color: #ffdc87;
+  box-shadow: 0 0 17px #ffc26166;
+}
+#chapterMap svg { width: 55px; }
+#overlay.chapterClear:has(#holidayStory) :is(#levelClearPanel, #holidayStory) {
+  width: 100%; max-width: none; min-width: 0; border-radius: 16px; box-sizing: border-box;
+  background: linear-gradient(155deg,#12344bee,#081932fa);
+  border: 1px solid #6590a8; box-shadow: 0 14px 34px #020f2566, inset 0 1px #ffffff12;
+}
+#overlay.chapterClear:has(#holidayStory) #levelClearPanel {
+  grid-area: score; padding: 18px 26px; display: flex; flex-direction: column; justify-content: center;
+}
+#overlay.chapterClear .lcRow {
+  gap: 8px; text-align: left; font-size: 15px; padding: 5px 0; color: #e6f4ff; align-items: baseline;
+}
+#overlay.chapterClear .lcRow b { white-space: nowrap; }
+#overlay.chapterClear .lcTotal {
+  order: -3; margin: 0; padding: 0; border: 0; flex-direction: column; gap: 0; align-items: center;
+  color: #ffdc86; font-size: 12px; text-transform: uppercase; letter-spacing: .15em;
+}
+#overlay.chapterClear #lcTotal {
+  font: 900 clamp(46px, 6vw, 68px)/1.07 'Segoe UI', sans-serif;
+  letter-spacing: -.025em; color: #ffdd88; text-shadow: 0 2px #a77035, 0 0 30px #ffc56c33;
+}
+#overlay.chapterClear #lcTimeRow { order: -2; color: #cdf3ff; margin: 5px 0; }
+#overlay.chapterClear #lcBar { order: -1; height: 5px; margin: 8px 0 12px; }
+#overlay.chapterClear:not(.chapterIntro) #lcBar div { transition: none; }
+#overlay.chapterClear button#chapterCombo {
+  background: none; border: none; margin: 0; box-shadow: none; color: #e0c3ff; font-weight: bold;
+}
+#chapterCombo span::after { content: "  ▾"; }
+#chapterCombo[aria-expanded=true] span::after { content: "  ▴"; }
+#overlay.chapterClear .lcComboRow { padding-left: 10px; color: #e0c3ff; font-size: 14px; }
+#overlay.chapterClear .lcFormula { color: #becfe6; font-size: 12px; }
+#overlay.chapterClear #holidayStory {
+  grid-area: story; min-height: max-content; padding: 0 0 18px; border-color: #d3a768;
+  text-align: left; display: flex; flex-direction: column;
+}
+#holidayIllustration { border-radius: 15px 15px 0 0; width: 100%; height: 142px; flex-grow: 1; margin-bottom: 16px; object-fit: cover; }
+#overlay.chapterClear #holidayStory :is(.storyTitle,.storyChapter,.storyText) { padding: 0 22px; }
+#overlay.chapterClear #holidayStory .storyTitle { font: bold 25px/1.1 Georgia,serif; color: #fff3d4; }
+#overlay.chapterClear #holidayStory .storyText { font-size: 15px; line-height: 1.45; }
+#chapterRewards {
+  grid-area: prizes; box-sizing: border-box; justify-self: center; display: flex; align-items: center; justify-content: center;
+  background: #081b30eb; border: 1px solid #b99250; border-radius: 14px; padding: 12px 0;
+}
+#chapterRewards > div {
+  padding: 0 26px; text-align: left; display: grid; grid-template-columns: auto 1fr;
+  gap: 2px 12px; align-items: center; color: #ffe2a2;
+}
+#chapterRewards > div + div { border-left: 1px solid #b992506b; }
+#chapterRewards span { grid-row: span 2; font-size: 34px; filter: drop-shadow(0 0 7px #ffcd6355); }
+#chapterRewards small { font-size: 11px; font-weight: bold; color: #c3dbed; letter-spacing: .07em; text-transform: uppercase; }
+#chapterRewards b { font-size: 18px; }
+#overlay.chapterClear:has(#holidayStory) #menuButtons {
+  grid-area: action; width: min(360px, 100%); justify-self: center; margin: 0;
+}
+#overlay.chapterClear #startBtn::after { content: "  →"; }
+.chapterIntro #chapterRewards > div { animation: chapterAward .5s .65s backwards; }
+.chapterIntro #chapterRewards > div + div { animation-delay: 1.05s; }
+.chapterIntro #chapterMap .next { animation: chapterAward .45s backwards; }
+@keyframes chapterAward {
+  from { transform: translateY(10px) scale(.8); opacity: 0; }
+  65% { transform: translateY(-2px) scale(1.05); }
+}
+@media (max-width: 740px) {
+  #overlay.chapterClear:has(#holidayStory) {
+    grid-template-columns: minmax(0, 440px);
+    grid-template-areas: "hero" "trail" "score" "prizes" "story" "action";
+    gap: 10px; padding: 54px 12px 18px;
+  }
+  #overlay.chapterClear #menuHero h1 { font-size: clamp(19px, 5.2vw, 28px); }
+  #overlay.chapterClear #menuHero h1::before, #overlay.chapterClear #menuHero h1::after { display: none; }
+  #overlay.chapterClear:has(#holidayStory) #levelClearPanel { padding: 12px 16px; }
+  #overlay.chapterClear .lcRow:not(.lcTotal) { font-size: 14px; padding: 3px 0; }
+  #overlay.chapterClear #lcTimeRow { margin: 3px 0; }
+  #overlay.chapterClear #lcBar { margin: 4px 0 6px; }
+  #holidayIllustration { height: 110px; margin-bottom: 10px; }
+  #overlay.chapterClear #holidayStory { padding-bottom: 12px; }
+  #overlay.chapterClear #holidayStory :is(.storyTitle,.storyChapter,.storyText) { padding: 0 14px; }
+  #overlay.chapterClear #holidayStory .storyTitle { margin: 5px 0; font-size: 21px; }
+  #overlay.chapterClear #holidayStory .storyText { font-size: 14px; line-height: 1.35; }
+  #chapterRewards { padding: 9px 0; width: 100%; }
+  #chapterRewards > div { padding: 0 9px; gap: 2px 6px; }
+  #chapterRewards b { font-size: 14px; }
+  #chapterRewards small { font-size: 10px; letter-spacing: 0; }
+  #chapterRewards span { font-size: 24px; }
+}
+@media (max-width: 640px), (max-height: 500px) {
+  #overlay.chapterClear:has(#holidayStory) { padding-top: 12px; }
+}

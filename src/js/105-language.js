@@ -4,6 +4,7 @@
     if (savedLanguage === 'pl' || savedLanguage === 'en') language = savedLanguage;
   } catch {}
   const PL = {
+    'Skip':'Pomiń', 'Combo':'Serie combo',
     'Targets highlighted. Press V or tap the burst panel for vulnerable bricks.':'Cele podświetlone. Naciśnij V lub dotknij impulsu, aby zniszczyć podatne klocki.',
     'Targets highlighted. Aim with your paddle or use a charged burst.':'Cele podświetlone. Celuj paletką lub użyj naładowanego impulsu.',
     'Targets highlighted. Move under the ball to preview its bounce.':'Cele podświetlone. Ustaw paletkę pod piłką, aby zobaczyć kierunek odbicia.',
@@ -258,6 +259,7 @@
     const story = document.getElementById('holidayStory');
     if (!story.classList.contains('hidden') && story.dataset.chapter !== undefined) {
       showHolidayStory(Number(story.dataset.chapter));
+      if (overlay.classList.contains('chapterClear')) localizeChapterClear();
       if (state === 'menu' && story.dataset.chapter === '0') updateHolidayIntroGoal();
     }
     updateSpecialMeterCopy(specialMeter >= SPECIAL_METER_MAX);

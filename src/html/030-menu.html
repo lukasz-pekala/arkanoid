@@ -1,4 +1,8 @@
 <div id="overlay">
+  <canvas class="chapterOnly" id="holidayBackdrop" aria-hidden="true" width="1600" height="960"></canvas>
+  <button class="chapterOnly hidden" id="chapterSkip" type="button">Skip</button>
+  <div class="chapterOnly" id="chapterMap" role="img"></div>
+  <section class="chapterOnly" id="chapterRewards" aria-live="polite"></section>
   <div id="menuHero">
     <h1>GALAXY BREAKERS</h1>
     <div id="introBlock">
@@ -10,6 +14,7 @@
   <p id="menuStats" class="hidden"><span class="statStar">★</span> <span id="menuStatsText"></span></p>
   <p id="overlayMessage" class="hidden"></p>
   <section id="holidayStory" class="hidden" aria-live="polite">
+    <canvas class="chapterOnly" id="holidayIllustration" width="900" height="370" aria-hidden="true"></canvas>
     <div class="storyChapter"></div>
     <h2 class="storyTitle"></h2>
     <p class="storyText"></p>
@@ -23,6 +28,7 @@
     <div class="lcRow"><span>Brick Clears</span><b id="lcBase">0</b></div>
     <div class="lcRow hidden" id="lcOtherRow"><span>Hits &amp; Boss Bonuses</span><b id="lcOther">0</b></div>
     <div class="lcRow hidden" id="lcBankRow"><span>Bank Returns</span><b id="lcBank">0</b></div>
+    <button class="chapterOnly lcRow" id="chapterCombo" type="button" aria-expanded="false" aria-controls="lcCombo5Row lcCombo4Row lcCombo3Row"><span>Combo</span><b>0</b></button>
     <div class="lcRow lcComboRow hidden" id="lcCombo5Row"><span>5x+ Combo <span class="lcFormula" id="lcCombo5Formula"></span></span><b id="lcCombo5">0</b></div>
     <div class="lcRow lcComboRow hidden" id="lcCombo4Row"><span>4x Combo <span class="lcFormula" id="lcCombo4Formula"></span></span><b id="lcCombo4">0</b></div>
     <div class="lcRow lcComboRow hidden" id="lcCombo3Row"><span>3x Combo <span class="lcFormula" id="lcCombo3Formula"></span></span><b id="lcCombo3">0</b></div>
