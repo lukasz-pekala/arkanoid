@@ -14,6 +14,10 @@
     'Launches a snowball fan using shared snowball ammo. Each snowball costs one round. Unlock and upgrades include enough ammo for one volley.':'Wystrzeliwuje wachlarz śnieżek ze wspólnej amunicji. Każda śnieżka kosztuje jedną sztukę amunicji. Odblokowanie i ulepszenia zapewniają amunicję na jedną salwę.',
     'Refills snowball cannon ammunition.':'Uzupełnia amunicję działa na śnieżki.',
     'Santa’s Workshop':'Warsztat Mikołaja',
+    'Start next chapter':'Rozpocznij następny rozdział',
+    'Fire up to three snowballs per shot. Each uses one round.':'Strzelaj nawet trzema śnieżkami naraz. Każda zużywa jeden nabój.',
+    'Fire a fan of snowballs. Each purchase includes one volley.':'Wystrzel wachlarz śnieżek. Każdy zakup daje amunicję na jedną salwę.',
+    'Hold the ball to aim. Upgrades extend the hold.':'Zatrzymaj piłkę, by wycelować. Ulepszenia wydłużają czas celowania.',
     'Single Snowball Cannon':'Pojedyncze działo śnieżne', 'Double Snowball Cannon':'Podwójne działo śnieżne', 'Triple Snowball Cannon':'Potrójne działo śnieżne',
     'Upgrade from one to two, then three snowballs per shot. Each snowball uses one round of Gun Ammo.':'Ulepsz działo z jednej do dwóch, a potem trzech śnieżek na strzał. Każda śnieżka zużywa jedną sztukę amunicji.',
     'Gingerbread:':'Pierniki:', 'Gingerbread available:':'Dostępne pierniki:',
@@ -123,7 +127,9 @@
     const connectedPad = /^(.*) connected — left stick\/D-pad to steer, A to fire$/.exec(s);
     if (connectedPad) return connectedPad[1] + ' podłączono — steruj lewą gałką lub krzyżakiem, strzelaj przyciskiem A';
     if (/^\+\d+ — \d+(?: (?:piernik|pierniki|pierników|rdzeń|rdzenie|rdzeni|cores|gingerbread))? \(20% off\)$/.test(s)) return s.replace('(20% off)', '(20% taniej)');
-    if (/^(Buy|Unlock) — /.test(s)) return s.replace(/^Buy/, 'Kup').replace(/^Unlock/, 'Odblokuj').replace(' (+1 rocket)', ' (+1 rakieta)').replace(' (+1 volley)', ' (+1 salwa)');
+    if (/^(Buy|Unlock) — /.test(s)) return s.replace(/^Buy/, 'Kup').replace(/^Unlock/, 'Odblokuj')
+      .replace(' (+1 rocket)', ' (+1 rakieta)').replace(' (+1 volley)', ' (+1 salwa)')
+      .replace(/\(\+(\d+) snowballs\)/, (_, n) => '(+' + n + (n === '3' ? ' śnieżki)' : ' śnieżek)'));
     if (/^Lv \d+\/\d+$/.test(s)) return s.replace('Lv ', 'Poz. ');
     if (s.startsWith('Current: ') || s.startsWith('Next tier: ') || s.startsWith('Unlocks at: ')) {
       return s.replace('Current: ', 'Teraz: ').replace('Next tier: ', 'Następny poziom: ')

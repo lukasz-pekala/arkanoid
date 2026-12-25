@@ -1,76 +1,169 @@
-/* Santa's workshop */
+/* Holiday catalogue. Only the inventory scrolls, keeping the wallet and exit visible. */
+#workshopScene { display: none; }
+#shopOverlay:has(.holidayShop) {
+  isolation: isolate;
+  background: #051426;
+  #workshopScene {
+    display: block; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+    width: 100%; height: 100%; max-width: none; max-height: none;
+    object-fit: cover; border: 0; box-shadow: none; filter: brightness(.77);
+  }
+  &::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1;
+    background:
+      radial-gradient(circle at 16px 21px,#f5ffffa6 1px, transparent 2px) 0 0/143px 123px,
+      radial-gradient(circle at 70px 41px,#e6ffffa0 1.2px, transparent 2px) 0 0/173px 171px;
+  }
+}
 #shopPanel.holidayShop {
-  color: #fff4dc;
-  border: 1px solid #d5ab69;
-  background:
-    radial-gradient(ellipse at 95% 0%, #724334 0, transparent 38%),
-    linear-gradient(155deg, #173e39, #102d30 58%, #172b32);
-  box-shadow: 0 0 0 3px #264d46, 0 0 0 4px #a88755, 0 18px 60px #071a20bb;
+  --gold: #ffda8b;
+  --mint: #95f1d8;
+  color: #f0f9ff;
+  width: min(1120px, calc((100vw - 24px) / var(--panel-zoom, 1)));
+  padding: clamp(14px, 1.55vw, 22px);
+  border: 1px solid #e8c581b3; border-radius: 18px;
+  background: radial-gradient(ellipse at 70% 0, #20546185, transparent 45%), #07182bf7;
+  box-shadow: 0 12px 64px #010811cc, inset 0 1px 14px #9eeaff0d;
+  .shopHeader { align-items: center; padding-bottom: 0; }
+  .shopHeading { padding: 0; border: 0; }
+  h1 { font-size: clamp(24px, 2.4vw, 34px); color: #fff9eb; letter-spacing: -.025em; }
+  h1::before { content: "✦"; color: var(--gold); margin-right: .4em; }
+  #shopCores {
+    display: flex; align-items: center; gap: 8px; padding: 6px 14px; margin: 0;
+    border-radius: 12px; background: #101f32; border-color: #b8935b;
+    color: #ffeac0; font-size: 13px;
+  }
+  #shopCores b { color: var(--gold); font-size: 26px; margin: 0; }
+  .gingerbreadCurrency { display: flex; align-items: center; gap: 6px; }
+  .gingerbreadCurrency::before { width: 30px; height: 30px; filter: drop-shadow(0 0 5px #ffbd553d); }
+  .shopBrief {
+    align-items: center; background: #173c50; border-left: 3px solid var(--mint);
+    border-radius: 4px 10px 10px 4px; padding: 8px 12px; margin: 10px 0 6px;
+  }
+  .shopBriefIcon { color: var(--mint); }
+  .shopBrief p { font-size: 14px; color: #e4faff; }
+  #shopScroll { scrollbar-color: #498291 #102435; scrollbar-width: thin; margin-bottom: 2px; }
+  #shopItems { gap: 10px; }
+  .shopSection { align-items: center; margin: 5px 0 0; border: 0; padding: 0; }
+  .shopSection h2 { color: var(--gold); font-size: 13px; }
+  .shopSection h2::before { content: "✦ "; color: var(--gold); }
+  .shopSection::after { content: ""; height: 1px; background: #436579; flex: 1; }
+  .shopItem {
+    padding: 13px 15px; border-radius: 12px; border: 1px solid #355875;
+    background: linear-gradient(130deg,#142f49,#0e243b);
+  }
+  .shopItem.holidayRecommended {
+    border-color: #edbe67; background: linear-gradient(135deg,#223d4c,#132840);
+  }
+  .holidayShopBadge { color: var(--gold); margin-bottom: 6px; }
+  .holidayShopBadge::before { content: "★ "; }
+  .shopItem .icon { width: 44px; height: 44px; background: none; border: 0; padding: 0; }
+  .icon svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 3px #020e22ad); }
+  .shopItem .head { margin-bottom: 5px; }
+  .shopItem h3 { color: #f7fbff; line-height: 1.15; }
+  .shopItem p { color: #c6d9e8; font-size: 14px; margin-bottom: 8px; }
+  .shopItem .current { color: #a4f3df; }
+  .shopItem .next { color: var(--gold); }
+  .shopItem .pips .pip { background: #355069; }
+  .shopItem .pips .pip.filled { background: var(--mint); }
+  .shopItem .level { color: #b4cde1; }
+  .shopItem:not([data-shop-art="ammo"]) {
+    .row { flex-wrap: nowrap; order: 2; }
+    .pips { order: 1; }
+    .level { flex: none; }
+    .shopAvailability { margin: 0 0 7px; }
+    .row button { padding-inline: 8px; }
+  }
+  .shopItem button {
+    border-radius: 8px; padding: 8px 11px; max-width: 100%; white-space: normal;
+    line-height: 1.25; min-height: 42px; font-size: 14px;
+    background: #1d3448; border-color: #466076; color: #bad1e2;
+  }
+  .shopItem button:enabled { color: #102338; border-color: #ffe5ac; background: var(--gold); }
+  .shopItem:has(button:enabled):is(:hover,:focus-within) { border-color: #89decf; }
+  .shopItem button:enabled:hover { background: #ffecc1; }
+  .shopItem button:enabled:active { transform: translateY(1px); }
+  .shopAvailability { color: #ffcc91; }
+  [data-shop-art="ammo"] {
+    grid-column: 1/-1;
+    display: grid; align-items: center; gap: 4px 16px;
+    grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "head actions" "desc actions" "count actions" "note note";
+    .head { grid-area: head; margin: 0; }
+    p { grid-area: desc; margin: 0; }
+    .current { grid-area: count; margin: 0; }
+    .row { grid-area: actions; justify-content: flex-end; }
+    .shopAvailability { grid-area: note; }
+  }
+  .shopFooter { border-top-color: #456b80; justify-content: center; }
+  .shopFooter span { display: none; }
+  #shopContinueBtn {
+    background: var(--mint); color: #0c3036; box-shadow: 0 4px 0 #3f978d;
+    width: min(100%, 410px); margin: 0 0 4px; font-weight: 800;
+  }
+  #shopContinueBtn::after { content: "  →"; }
 }
-.holidayShop .shopHeader {
-  position: relative;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #b68b53;
+@media (min-width: 1000px) and (min-height: 600px) {
+  #shopPanel.holidayShop #shopItems {
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    .shopItem:not([data-shop-art="ammo"]) { grid-column: span 2; }
+    .shopItem:is([data-shop-art="shipSpeed"],[data-shop-art="life"]) { grid-column: span 3; }
+  }
 }
-.holidayShop .shopHeading {
-  border-left: 4px solid #e4ba76 !important;
-  padding-left: 13px;
+@keyframes workshopSpark {
+  from { transform: scale(.2); opacity: 1; }
+  to { transform: scale(1.6) rotate(15deg); opacity: 0; }
 }
-#shopPanel.holidayShop h1 { color: #fff1d2; text-shadow: 0 2px 0 #673d32; }
-.holidayShop #shopCores {
-  border: 1px solid #d5ab69;
-  border-radius: 12px;
-  background: #59382d;
-  color: #ffe4ae;
+@keyframes workshopFill { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduceMotion) #shopOverlay:has(.holidayShop)::before { animation: workshopSnow 20s linear infinite; }
+  body:not(.reduceMotion) .holidayShop .justBought {
+    .icon { position: relative; }
+    .icon::after {
+      content: "✦"; pointer-events: none; position: absolute; right: 0; top: 3px;
+      color: #fff4bb; text-shadow: -20px -4px #ffdd71, 8px 19px #76ffee, -20px 24px white;
+      animation: workshopSpark .65s ease-out both;
+    }
+    .pip.filled:nth-last-child(1 of .filled) { animation: workshopFill .45s ease-out; transform-origin: left; }
+  }
 }
-.holidayShop #shopCores b { color: #fff2ca; }
-#shopPanel.holidayShop .shopBrief {
-  background: #244b43;
-  border-left: 3px solid #e5ba77;
-  border-radius: 4px 12px 12px 4px;
+@keyframes workshopSnow { to { background-position: 0 123px, 0 171px; } }
+body.reduceMotion .holidayShop .shopItem { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .holidayShop .shopItem { animation: none; }
 }
-.holidayShop .shopSection { border-bottom-color: #936f49; }
-.holidayShop .shopSection h2 { color: #f5d399; }
-.holidayShop .shopItem {
-  position: relative;
-  background: linear-gradient(145deg, #284b42, #193630);
-  border: 1px solid #577767;
-  border-top: 3px solid #b38a54;
-  border-radius: 12px;
-  box-shadow: 0 3px 8px #081c1b66;
+@media (max-width: 830px) {
+  #shopPanel.holidayShop [data-shop-art="ammo"] {
+    grid-template-columns: 1fr; grid-template-areas: "head" "desc" "count" "actions" "note";
+    .row { justify-content: flex-start; }
+  }
 }
-.holidayShop .shopItem:hover { border-color: #e6bd77; }
-.holidayShop .shopItem .icon {
-  background: #633d32;
-  color: #ffe0a2;
-  border: 1px solid #ab7951;
-  border-radius: 9px;
+@media (max-width: 640px) {
+  #shopPanel.holidayShop {
+    padding: 12px; width: calc((100vw - 12px) / var(--panel-zoom,1));
+    max-height: calc((100dvh - 12px) / var(--panel-zoom,1));
+    h1 { font-size: 22px; }
+    h1::before { display: none; }
+    #shopCores { font-size: 0; gap: 0; padding: 5px 8px; }
+    #shopCores b { font-size: 22px; }
+    .shopBrief { padding: 7px 10px; gap: 7px; }
+    .shopBrief p { font-size: 13px; }
+    .shopItem { padding: 12px; }
+    .shopItem .row button { flex: 1; }
+    #shopContinueBtn { padding: 10px 8px; }
+  }
 }
-#shopPanel.holidayShop .shopItem h3 { color: #fff0d4; }
-#shopPanel.holidayShop .shopItem p { color: #d3dfd3; }
-.holidayShop .shopItem .current { color: #a9e3ce; }
-.holidayShop .shopItem .next { color: #f5ce8b; }
-.holidayShop .shopItem .pip { background: #3e584d; }
-.holidayShop .shopItem .pip.filled { background: linear-gradient(90deg, #bb844c, #f7d494); }
-.holidayShop .shopItem button:not(:disabled), .holidayShop #shopContinueBtn {
-  background: #813e35;
-  border: 1px solid #e0aa72;
-  color: #fff1d8;
-}
-.holidayShop .shopItem button:focus-visible, .holidayShop #shopContinueBtn:focus-visible {
-  outline: 3px solid #fff3bf;
-  outline-offset: 2px;
-}
-.holidayShop .shopFooter { border-top-color: #936f49; }
-
-.holidayShop .snowCannonCard {
-  border-color: #dfb674;
-  background: linear-gradient(145deg, #365d50, #203e38);
-}
-.holidayShop .snowCannonCard .icon {
-  width: auto;
-  min-width: 32px;
-  padding: 0 6px;
-  background: #d3edf1;
-  color: #295562;
+@media (max-height: 500px) {
+  #shopPanel.holidayShop {
+    padding: 8px 12px;
+    h1 { font-size: 20px; }
+    #shopCores { padding: 2px 8px; }
+    #shopCores b { font-size: 20px; }
+    .shopBrief { padding: 4px 8px; margin: 5px 0; }
+    .shopBrief p { font-size: 12px; }
+    .shopItem { padding: 8px; }
+    .shopItem .icon { width: 30px; height: 30px; }
+    .shopItem p { font-size: 13px; }
+    .shopFooter { padding-top: 5px; }
+    #shopContinueBtn { padding: 7px 8px; }
+  }
 }

@@ -90,18 +90,31 @@
       const title = card.querySelector('h3')?.textContent || '';
       const buttons = [...card.querySelectorAll('button')];
       const icon = card.querySelector('.icon');
-      if (icon && title === 'Snowball Launcher') icon.textContent = '❄⁺';
-      if (icon && title === 'Gun Ammo') icon.textContent = '❄▤';
+      if (icon && workshopArt[card.dataset.shopArt]) {
+        icon.setAttribute('aria-hidden', 'true');
+        icon.innerHTML = '<svg viewBox="0 0 48 48" stroke-linecap="round" stroke-linejoin="round">' +
+          workshopArt[card.dataset.shopArt] + '</svg>';
+      }
       const life = title === 'Reinforced Hull';
       const ammo = title === 'Gun Ammo' || title === 'Snowball volleys';
+      for (const stat of card.querySelectorAll('.current, .next')) {
+        if (card.dataset.shopArt === 'dropRate') {
+          stat.textContent = stat.textContent.replace('% drop chance', pl ? ' p.p. szansy na bonus' : ' percentage points');
+        } else if (pl && card.dataset.shopArt === 'field') {
+          stat.textContent = stat.textContent.replace(/([\d.]+)s hold per catch/, (_, seconds) =>
+            seconds.replace('.', ',') + ' s na celowanie');
+        } else if (pl && card.dataset.shopArt === 'cannonDamage') {
+          stat.textContent = stat.textContent.replace(' damage', ' do obrażeń');
+        }
+      }
       if (pl) {
         const labels = {
-          'Paddle Plating': ['Szersza paletka', '+8% szerokości paletki na poziom.'],
-          'Cannon Rounds': ['Moc działa', '+1 do obrażeń działa na poziom.'],
-          'Salvage Scanner': ['Szansa na bonus', '+6 punktów procentowych szansy na bonus na poziom.'],
-          'Thruster Boost': ['Szybsze sanie', '+15% szybkości sań na poziom.'],
+          'Paddle Plating': ['Szersza paletka', 'Łatwiej odbijesz piłkę przy krawędzi.'],
+          'Cannon Rounds': ['Moc działa', 'Każde trafienie zada więcej obrażeń.'],
+          'Salvage Scanner': ['Szansa na bonus', 'Z rozbitych klocków częściej wypadną bonusy.'],
+          'Thruster Boost': ['Szybsze sanie', 'Łatwiej dogonisz prezenty podczas lotu.'],
           'Reinforced Hull': ['Dodatkowe życie', '+1 życie natychmiast.'],
-          'Gun Ammo': ['Amunicja do śnieżek', 'Uzupełnia wspólną amunicję działa.']
+          'Gun Ammo': ['Amunicja do śnieżek', 'Wspólna dla działa i wyrzutni. Jedna śnieżka zużywa jeden nabój.']
         };
         if (labels[title]) {
           card.querySelector('h3').textContent = labels[title][0];
@@ -113,6 +126,8 @@
           'Salvage Scanner':'Bonus chance','Thruster Boost':'Faster sleigh','Reinforced Hull':'Extra life',
           'Gun Ammo':'Snowball ammo'};
         if (names[title]) card.querySelector('h3').textContent = names[title];
+        if (title === 'Thruster Boost') card.querySelector('p').textContent = 'Catch up to falling presents faster in flight.';
+        if (title === 'Cannon Rounds') card.querySelector('p').textContent = 'Deal more damage with each cannon hit.';
       }
       const available = buttons.some(button => !button.disabled);
       const recommended = available && ((level === 1 && title === 'Paddle Plating' && upgrades.paddleWidth < 4) ||

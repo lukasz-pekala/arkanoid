@@ -82,6 +82,7 @@
     state = 'shop';
     document.getElementById('shopCurrencyLabel').classList.toggle('gingerbreadCurrency', holidayActive);
     document.getElementById('shopPanel').classList.toggle('holidayShop', holidayActive);
+    if (holidayActive) paintChapterScene(document.getElementById('workshopScene'), 1, true);
     document.querySelector('.shopEyebrow').textContent = holidayActive ? '✦ SANTA’S WORKSHOP' : '✦ MISSION WORKSHOP';
     document.querySelector('.shopBriefIcon').textContent = holidayActive ? '❄' : '✦';
     document.getElementById('shopTitle').textContent = tr(holidayActive ? 'Santa’s Workshop' : 'SUPPLY DEPOT');
@@ -198,7 +199,8 @@
   }
 
   function renderShop(animateFromCores) {
-    if (animateFromCores !== undefined) animateCount(shopCoresValEl, animateFromCores, cores, 500);
+    shopContinueBtn.textContent = tr(holidayActive ? 'Start next chapter' : 'Launch Next Sector');
+    if (animateFromCores !== undefined && !(holidayActive && reduceMotion)) animateCount(shopCoresValEl, animateFromCores, cores, 500);
     else shopCoresValEl.textContent = fmtNum(cores);
     // DESKTOP: keyboard-only shop navigation — every buy button here gets torn down and
     // rebuilt from scratch on EVERY purchase (shopItemsEl.innerHTml below), which used to
@@ -227,12 +229,18 @@
       const maxed = tier >= maxTier;
       const cost = weaponNextCost(type);
       const card = document.createElement('div');
+      if (holidayActive) card.dataset.shopArt = type;
       card.className = 'shopItem' + (holidayActive && type === 'cannon' ? ' snowCannonCard' : '') + (maxed ? ' maxed' : '') + (lastBoughtKey === 'weapon:' + type ? ' justBought' : '') + (lastMaxedKey === 'weapon:' + type ? ' justMaxed' : '');
       const head = document.createElement('div'); head.className = 'head';
       const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = holidayCannonCount(type) ? '❄'.repeat(holidayCannonCount(type)) : holidayActive && type === 'rocket' ? '❄' : def.icon;
       const h3 = document.createElement('h3'); h3.textContent = weaponDisplayName(type);
       head.appendChild(icon); head.appendChild(h3);
-      const p = document.createElement('p'); p.textContent = holidayActive && type === 'cannon' ? 'Upgrade from one to two, then three snowballs per shot. Each snowball uses one round of Gun Ammo.' : holidayActive && type === 'rocket' ? 'Launches a snowball fan using shared snowball ammo. Each snowball costs one round. Unlock and upgrades include enough ammo for one volley.' : WEAPON_SHOP_DESC[type];
+      const p = document.createElement('p');
+      p.textContent = holidayActive ? ({
+        cannon: 'Fire up to three snowballs per shot. Each uses one round.',
+        rocket: 'Fire a fan of snowballs. Each purchase includes one volley.',
+        field: 'Hold the ball to aim. Upgrades extend the hold.'
+      })[type] : WEAPON_SHOP_DESC[type];
       const current = document.createElement('div'); current.className = 'current';
       current.textContent = weaponCurrentText(type);
       const next = document.createElement('div'); next.className = 'next';
@@ -258,12 +266,13 @@
     // Gun Ammo card — two pack sizes, always available since Single Cannon is always owned.
     {
       const card = document.createElement('div');
+      if (holidayActive) card.dataset.shopArt = 'ammo';
       card.className = 'shopItem' + (lastBoughtKey && lastBoughtKey.indexOf('ammo:gun:') === 0 ? ' justBought' : '');
       const head = document.createElement('div'); head.className = 'head';
       const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = '▤';
       const h3 = document.createElement('h3'); h3.textContent = 'Gun Ammo';
       head.appendChild(icon); head.appendChild(h3);
-      const p = document.createElement('p'); p.textContent = holidayActive ? 'Refills the shared snowball ammunition for the cannon and fan launcher. Each snowball costs one round.' : 'Refills the shared Single/Double Cannon pool.';
+      const p = document.createElement('p'); p.textContent = holidayActive ? 'Shared by the cannon and launcher. One round per snowball.' : 'Refills the shared Single/Double Cannon pool.';
       const current = document.createElement('div'); current.className = 'current';
       current.textContent = `Current: ${weaponAmmo.gun} rounds`;
       const row = document.createElement('div'); row.className = 'row';
@@ -315,6 +324,7 @@
       const maxed = level >= def.max;
       const cost = upgradeCost(def);
       const card = document.createElement('div');
+      if (holidayActive) card.dataset.shopArt = def.key;
       card.className = 'shopItem' + (maxed ? ' maxed' : '') + (lastBoughtKey === def.key ? ' justBought' : '') + (lastMaxedKey === def.key ? ' justMaxed' : '');
       const head = document.createElement('div'); head.className = 'head';
       const icon = document.createElement('div'); icon.className = 'icon';
@@ -345,6 +355,7 @@
     // Extra life card
     const lifeCost = extraLifeCost();
     const card = document.createElement('div');
+    if (holidayActive) card.dataset.shopArt = 'life';
     card.className = 'shopItem' + (lastBoughtKey === 'extraLife' ? ' justBought' : '');
     const head = document.createElement('div'); head.className = 'head';
     const icon = document.createElement('div'); icon.className = 'icon'; icon.textContent = '♥';
@@ -374,7 +385,13 @@
     // rather than silently failing when the exact old index no longer exists.
     if (focusedBtnIndex >= 0) {
       const freshBtns = Array.from(shopItemsEl.querySelectorAll('button'));
-      if (freshBtns.length) freshBtns[Math.min(focusedBtnIndex, freshBtns.length - 1)].focus();
+      const target = freshBtns[Math.min(focusedBtnIndex, freshBtns.length - 1)];
+      if (holidayActive && target?.disabled) {
+        // Keep Tab navigation at the purchased item when its new price is out of reach.
+        const card = target.closest('.shopItem');
+        card.tabIndex = -1;
+        card.focus({preventScroll: true});
+      } else target?.focus();
     }
   }
 
