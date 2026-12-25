@@ -72,7 +72,23 @@
     for (const p of particles) {
       ctx.globalAlpha = Math.max(0, p.life / (p.maxLife || 0.8));
       ctx.fillStyle = p.color;
-      if (p.kind === 'shard') {
+      if (p.kind === 'crystal' || p.kind === 'chip') {
+        const ice = p.kind === 'crystal';
+        const size = p.size * (.45 + .55 * ctx.globalAlpha);
+        ctx.save();
+        ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+        ctx.scale(size,size);
+        ctx.beginPath(); ctx.moveTo(-1,-.5); ctx.lineTo(1,-.65);
+        ctx.lineTo(ice ? -.3 : .65,.9); ctx.lineTo(-.85,.3);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle=ice ? '#dffaff' : 'rgba(255,255,255,.62)';
+        ctx.beginPath(); ctx.moveTo(-1,-.5); ctx.lineTo(1,-.65);
+        ctx.lineTo(-.35,ice ? .65 : -.12); ctx.fill();
+        ctx.fillStyle='rgba(20,25,65,.4)';
+        ctx.beginPath(); ctx.moveTo(-.85,.3); ctx.lineTo(ice ? -.3 : .65,.9);
+        ctx.lineTo(1,-.65); ctx.fill();
+        ctx.restore();
+      } else if (p.kind === 'shard') {
         // Angular glass/ice/metal-chip shard, tumbling as it flies
         ctx.save();
         ctx.translate(p.x, p.y);

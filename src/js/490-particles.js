@@ -37,6 +37,34 @@
     }
   }
 
+  // Reuse the ten particles of a standard break, including its random draws.
+  // Spread the pieces across the old face and peel the snow off its top edge.
+  function spawnHolidayFragments(b, color) {
+    const start = particles.length;
+    const ice = b.frozen || b.wasFrozen;
+    const heavy = b.type === 'metal';
+    const tint = ice ? '#65c9f3' : level === 2 && b.type === 'normal' ? '#c75743' : color;
+    spawnParticles(b.x+b.w/2, b.y+b.h/2, tint);
+    for (let i=start; i<particles.length; i++) {
+      const p=particles[i], j=i-start;
+      const offset=((j*7)%10+.5)/10-.5;
+      p.x += offset*b.w;
+      p.vx = p.vx*.32 + offset*145;
+      if (j>=7) {
+        p.kind='snow'; p.color='#f1fcff'; p.y=b.y+2;
+        p.gravity=130; p.drift=16; p.vy=-Math.abs(p.vy)*.24;
+        p.size=1.8;
+      } else {
+        p.kind=ice ? 'crystal' : 'chip';
+        p.vy=p.vy*.5-48;
+        p.gravity=heavy ? 570 : 360;
+        p.size=4+p.life*3;
+        p.vrot=Math.sin(p.driftPhase)*11;
+        p.life=p.maxLife=p.life*.78;
+      }
+    }
+  }
+
   // Snow shed from a cracking ice brick: gentle downward kick, then real gravity takes over
   // while it wobbles side to side and fades out — per the "dust the physics" ask.
   function spawnSnow(x, y, count) {
