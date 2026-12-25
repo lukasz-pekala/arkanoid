@@ -142,7 +142,7 @@
       c.shadowBlur = 0;
     }
     const layer = winterLandscape(chapter).layer;
-    const crop = wide ? 80 : [0, 0, 115, 115, 76, 62, 170][chapter];
+    const crop = wide ? 80 : [0, 92, 115, 115, 76, 62, 170][chapter];
     c.drawImage(layer, 20 * DPR, crop * DPR, 900 * DPR, (wide ? 475 : 405) * DPR, 0, 0, w, h);
     if (chapter === 6) {
       // Presents in flight over the clouds.

@@ -1,4 +1,5 @@
 <div id="overlay">
+  <canvas id="menuSky" aria-hidden="true" width="1800" height="1080"></canvas>
   <canvas class="chapterOnly" id="holidayBackdrop" aria-hidden="true" width="1600" height="960"></canvas>
   <button class="chapterOnly hidden" id="chapterSkip" type="button">Skip</button>
   <div class="chapterOnly" id="chapterMap" role="img"></div>
@@ -97,8 +98,14 @@
     <section id="campaignSelect" aria-labelledby="campaignLabel">
       <h2 id="campaignLabel">Campaign</h2>
       <div class="campaignActions">
-        <button type="button" class="campaignBtn" data-campaign="classic"><span>Classic</span><small id="classicCampaignHint">Play the classic campaign</small></button>
-        <button type="button" class="campaignBtn" data-campaign="christmas"><span>Christmas</span><small>Explore the Christmas story</small></button>
+        <button type="button" class="campaignBtn" data-campaign="classic">
+          <i class="campaignArt" aria-hidden="true"></i>
+          <span>Classic</span><small id="classicCampaignHint">Play the classic campaign</small>
+        </button>
+        <button type="button" class="campaignBtn" data-campaign="christmas">
+          <i class="campaignArt" aria-hidden="true"><canvas id="menuVillage" width="900" height="405"></canvas></i>
+          <span>Christmas</span><small>Explore the Christmas story</small>
+        </button>
       </div>
       <button id="levelSelectBtn" class="hidden">Level Select</button>
     </section>

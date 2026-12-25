@@ -1,0 +1,183 @@
+/* Only the launch menu has both selectors and the title visible. */
+#menuSky { display: none; }
+#overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
+  --deck: min(940px, 100%);
+  isolation: isolate;
+  align-items: center;
+  text-align: center;
+  padding: 54px 24px 32px;
+  background: #030c1c;
+  gap: clamp(12px, 2vh, 22px);
+
+  #menuSky {
+    display: block; position: fixed; inset: 0; z-index: -1;
+    width: 100%; height: 100%; max-height: none; max-width: none; object-fit: cover;
+    border: 0; box-shadow: none; pointer-events: none;
+  }
+  #menuHero, #introBlock { align-items: center; gap: 7px; }
+  #menuHero::after { display: none; }
+  #menuHero::before { color: #85eedc; letter-spacing: .3em; }
+  #menuHero h1 {
+    font-size: clamp(26px, 6vw, 66px);
+    font-weight: 900; letter-spacing: .035em;
+    background: linear-gradient(#fff 25%, #c5f9ff 66%, #78bfcf);
+    background-clip: text; -webkit-text-fill-color: transparent;
+    text-shadow: none; filter: drop-shadow(0 4px #25556c) drop-shadow(0 0 20px #5feaff33);
+    transform: skew(-6deg);
+  }
+  #introBlock p { max-width: 580px; color: #c1d9e8; font-size: 15px; }
+  #firstRunHint { order: 1; background: none; border: 0; padding: 0; font-size: 13px; color: #a4eadd; }
+  #menuStats { align-self: center; color: #ebfdf9; background: #0c243aba; border-color: #487889; }
+  #menuStats .statStar { color: #ffd780; }
+  #menuConfigPanel, #menuButtons {
+    display: grid; width: var(--deck); margin: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px; text-align: left;
+  }
+  #menuConfigPanel {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center; gap: 12px 30px;
+    background: #0b1c31ed; border-color: #325976;
+    border-radius: 14px; padding: 15px 20px;
+  }
+  .selectorDivider { display: none; }
+  .selectorLabel, #campaignLabel { font-size: 12px; color: #9dcadd; letter-spacing: .16em; }
+  #modeSelect { align-content: space-between; align-self: stretch; }
+  #modeSelect button { font-size: 15px; opacity: 1; height: 46px; }
+  #modeSelect button:disabled { opacity: .58; }
+  #modeSelect .active { background: #1a514f; color: #b7ffea; border-color: #62d7bd; }
+  #coopMobileHint { grid-column: 1 / -1; grid-row: 2; font-size: 12px; text-align: left; }
+  #difficultySelect { gap: 5px; }
+  #difficultySelect .diffBtn { font-size: 14px; color: #c4dce9; }
+  #difficultySelect .diffBtn.active { background: #1a514f; color: #b7ffea; }
+  #campaignSelect { grid-column: 1 / -1; }
+  #campaignLabel {
+    display: flex; align-items: center; gap: 16px; margin: 0 0 12px;
+    color: #c2e9f4; text-align: center;
+  }
+  #campaignLabel::before, #campaignLabel::after {
+    content: ""; height: 1px; background: #5887a582; flex: 1;
+  }
+  .campaignActions { gap: 18px; }
+  .campaignBtn {
+    --accent-card: #8af3d9;
+    --base: #0a2b36;
+    overflow: hidden; justify-content: flex-start;
+    padding: 0 0 17px; gap: 0; border-radius: 16px;
+    border: 1px solid var(--accent-card); color: #fff;
+    background: var(--base); box-shadow: 0 4px 0 #23565c, 0 10px 24px #02071188;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .campaignBtn[data-campaign="christmas"] {
+    --accent-card: #ffda8b;
+    --base: #30243c;
+    box-shadow: 0 4px 0 #836045, 0 10px 24px #02071188;
+  }
+  .campaignArt {
+    width: 100%; height: clamp(150px, 22vh, 214px);
+    background: radial-gradient(ellipse at 68% 60%, #214e6d, #0d1b3c 60%, #030a19);
+    border-bottom: 1px solid #ffffff26; overflow: hidden; position: relative;
+  }
+  [data-campaign="classic"] .campaignArt::before {
+    content: ""; position: absolute; inset: -10%;
+    background: url("data:image/svg+xml,__ORBITAL_ART__") center / auto 131% no-repeat;
+  }
+  #menuVillage {
+    display: block; width: 100%; height: 100%; max-width: none; max-height: none;
+    object-fit: cover; object-position: center 70%; border: 0; box-shadow: none; pointer-events: none;
+  }
+  .campaignArt::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 12px 6px, #fff9 1px, transparent 1.6px) 0 0/103px 81px,
+      radial-gradient(circle at 47px 25px, #cceeffab 1px, transparent 2px) 0 0/129px 97px;
+  }
+  .campaignBtn span, .campaignBtn small { margin: 0 65px 0 20px; }
+  .campaignBtn span { font-size: clamp(20px, 2.4vw, 29px); margin-top: 12px; color: var(--accent-card); }
+  .campaignBtn small { margin-top: 4px; font-size: 14px; color: #edf5ff; }
+  .campaignBtn::after {
+    content: "▶"; display: grid; place-items: center; color: #061626; background: var(--accent-card);
+    font-size: 17px; height: 40px; width: 40px; border-radius: 50%;
+    transform: none; top: auto; right: 16px; bottom: 21px;
+  }
+  .campaignBtn:is(:hover, :focus-visible) { transform: translateY(-3px); box-shadow: 0 0 22px #81cbf655; }
+  .campaignBtn:active { transform: translateY(1px); }
+  .campaignBtn.christmasShimmer::before { opacity: .45; z-index: 1; }
+  .menuSection h2 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  #quickGame { border: 0; padding: 0; }
+  #dailyMutatorNote { font-size: 13px; margin-top: 6px; color: #cadeeb; text-align: center; }
+  #menuSecondaryRow button, #dailyChallengeBtn, #levelSelectBtn {
+    padding: 9px; font-size: 15px; font-weight: 600; background: #102a41ec; border-color: #42627c;
+  }
+  #levelSelectBtn { width: calc(50% - 9px); }
+  #dailyChallengeBtn::before { content: "✦"; color: #ffda8b; margin-right: 9px; }
+}
+@keyframes menuOrbit { to { transform: translateY(3%) rotate(3deg); } }
+@keyframes menuSnow { to { background-position: 0 81px, 0 97px; } }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduceMotion) [data-campaign="classic"] .campaignArt::before { animation: menuOrbit 6s ease-in-out infinite alternate; }
+  body:not(.reduceMotion) [data-campaign="christmas"] .campaignArt::after { animation: menuSnow 8s linear infinite; }
+}
+body.reduceMotion #overlay .campaignBtn.christmasShimmer::before { animation: none; }
+@media (max-width: 760px), (max-height: 640px) {
+  #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
+    gap: 11px; padding: 52px 14px 22px;
+    #menuHero::before, #introBlock .tagline { display: none; }
+    #menuHero h1 { font-size: clamp(23px, 8vw, 38px); }
+    #menuConfigPanel { padding: 12px; gap: 8px; }
+    #menuButtons, .campaignActions { gap: 13px; }
+    #modeSelect button, #difficultySelect .diffBtn { font-size: 13px; }
+    .campaignArt { height: 125px; }
+    .campaignBtn span, .campaignBtn small { margin-inline: 12px 49px; }
+    .campaignBtn span { font-size: 19px; }
+    .campaignBtn small { font-size: 13px; }
+    .campaignBtn::after { width: 32px; height: 32px; right: 10px; font-size: 14px; }
+  }
+}
+@media (max-width: 640px), (max-height: 500px) {
+  #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) { padding-top: 14px; }
+}
+@media (max-width: 640px) {
+  #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
+    --deck: min(450px, 100%);
+    #menuConfigPanel, #menuButtons, .campaignActions { grid-template-columns: 1fr; }
+    #modeSelect { grid-template-columns: auto 1fr; }
+    #modeSelect button { height: 40px; min-height: 40px; }
+    #coopMobileHint { font-size: 11px; }
+    #difficultySelect .diffBtn { font-size: 12px; }
+    #campaignLabel { margin-bottom: 8px; }
+  }
+}
+@media (max-width: 640px), (max-height: 500px) {
+  #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
+    .campaignBtn {
+      display: grid; grid-template-columns: 32% minmax(0,1fr); grid-template-rows: 1fr 1fr;
+      align-items: center; min-height: 98px; padding: 0;
+    }
+    .campaignArt { grid-row: span 2; height: 100%; border: 0; }
+    [data-campaign="classic"] .campaignArt::before { background-size: 130% auto; }
+    #menuVillage { position: absolute; object-fit: cover; object-position: 2% center; }
+    .campaignBtn span, .campaignBtn small { margin: 0 43px 0 10px; }
+    .campaignBtn span { font-size: clamp(15px, 4.2vw, 19px); align-self: end; padding: 8px 0 3px; }
+    .campaignBtn small { align-self: start; padding: 0 0 7px; font-size: 12px; }
+    .campaignBtn::after { bottom: 50%; transform: translateY(50%); }
+    #levelSelectBtn { width: 100%; }
+  }
+}
+@media (max-height: 600px) {
+  #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
+    gap: 8px;
+    #menuHero { gap: 4px; }
+    #introBlock #firstRunHint { font-size: 12px; }
+    #menuConfigPanel { padding: 8px 10px; }
+    #menuConfigPanel .selectorRow { gap: 4px; }
+    #coopMobileHint { max-width: none; }
+    .campaignBtn { min-height: 84px; }
+  }
+}
+@media (min-width: 641px) and (max-height: 500px) {
+  #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
+    #menuHero h1 { font-size: 25px; }
+    #menuConfigPanel { gap: 6px 12px; }
+    #campaignLabel { margin-bottom: 6px; }
+  }
+}

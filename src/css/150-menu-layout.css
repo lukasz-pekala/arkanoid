@@ -1,12 +1,3 @@
-
-  /* Keep menu controls on a shared grid at every viewport width. */
-  #overlay:has(#menuConfigPanel:not(.hidden)) #menuConfigPanel,
-  #overlay:has(#menuConfigPanel:not(.hidden)) #menuButtons {
-    width: min(440px, 100%); max-width: 100%; margin: 0;
-  }
-  #overlay:has(#menuConfigPanel:not(.hidden)) #menuConfigPanel {
-    padding: 18px; gap: 14px;
-  }
   #menuConfigPanel .selectorRow { display: grid; grid-template-columns: 1fr; gap: 8px; }
   #menuConfigPanel .selectorBtns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   #menuConfigPanel .selectorBtns button { width: 100%; min-width: 0; padding: 8px 6px; }
@@ -28,41 +19,4 @@
   #overlay:has(#menuConfigPanel.hidden) #menuHero { padding: 0; }
   #overlay:has(#menuConfigPanel.hidden) #menuHero h1 { font-size: clamp(26px, 5vw, 48px); overflow-wrap: anywhere; }
   #overlayMessage { max-width: min(440px, 100%); }
-  @media (min-width: 1050px) and (min-height: 600px) {
-    #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
-      padding-left: max(5vw, calc((100vw - 1380px) / 2));
-      padding-right: 55vw; gap: 16px;
-    }
-  }
-  @media (max-width: 640px), (max-height: 599px) {
-    #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
-      padding: 16px max(16px, env(safe-area-inset-right)) 20px max(16px, env(safe-area-inset-left));
-      gap: 12px; align-items: stretch; text-align: left;
-    }
-    #overlay:has(#menuConfigPanel:not(.hidden)) #menuHero,
-    #overlay:has(#menuConfigPanel:not(.hidden)) #introBlock { align-items: flex-start; }
-    #overlay:has(#menuConfigPanel:not(.hidden)) #menuHero::after { display: none; }
-    #overlay:has(#menuConfigPanel:not(.hidden)) #menuHero h1 { font-size: clamp(28px, 9vw, 44px); }
-    #overlay:has(#menuConfigPanel:not(.hidden)) #menuStats { align-self: flex-start; }
-    #overlay:has(#menuConfigPanel.hidden) { padding: 16px; }
-  }
-
-  @media (min-width: 900px) and (min-height: 600px) {
-    #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
-      align-items: flex-start; text-align: left; gap: 14px;
-      padding-left: 5vw; padding-right: 55vw;
-      background-image: url("data:image/svg+xml,__ORBITAL_ART__"),
-        linear-gradient(90deg, #091522 0%, #091522dd 35%, transparent 68%),
-        radial-gradient(ellipse at 70% 30%, #1a3645, #091522 65%, #060e18);
-      background-repeat: no-repeat;
-      background-position: right 3vw center, center, center;
-      background-size: min(60vw, 88vh), cover, cover;
-    }
-    #overlay:has(#menuConfigPanel:not(.hidden)) #menuHero,
-    #overlay:has(#menuConfigPanel:not(.hidden)) #introBlock { align-items: flex-start; }
-    #overlay:has(#menuConfigPanel:not(.hidden)) #menuHero::after { display: none; }
-    #overlay:has(#menuConfigPanel:not(.hidden)) #menuButtons,
-    #overlay:has(#menuConfigPanel:not(.hidden)) #menuConfigPanel { margin: 0; }
-  }
-
   #overlay:has(#menuConfigPanel.hidden) #menuSecondaryRow { grid-template-columns: 1fr; }

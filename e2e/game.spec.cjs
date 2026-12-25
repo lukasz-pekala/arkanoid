@@ -45,3 +45,26 @@ test('settings persist after reload', async ({ page }) => {
   await page.locator('#settingsBtn').click();
   await expect(page.locator('#settingsMuteBtn')).toHaveText(/unmute/i);
 });
+
+test('Polish main menu keeps both campaigns reachable on narrow screens', async ({page}) => {
+  await page.locator('#languageFlag').click();
+  await page.locator('#languageSelect [data-language="pl"]').click();
+  for (const [width, height] of [[1366, 768], [390, 844], [320, 568], [844, 390]]) {
+    await page.setViewportSize({width, height});
+    const menu = page.locator('#overlay');
+    await expect(menu.locator('[data-campaign]')).toHaveCount(2);
+    for (const button of await menu.locator('[data-campaign]').all()) {
+
+      await expect(button).toBeInViewport({ratio: 0.99});
+      await button.click({trial: true});
+    }
+    expect(await menu.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  }
+  await page.locator('[data-diff="veryhard"]').click();
+  await expect(page.locator('#difficultySlider')).toHaveValue('3');
+  await page.locator('#helpBtn').click();
+  await expect(page.locator('#helpOverlay')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('#difficultySlider')).toHaveValue('3');
+  await expect(page.locator('[data-campaign="christmas"]')).toContainText('Bożonarodzeniowa');
+});

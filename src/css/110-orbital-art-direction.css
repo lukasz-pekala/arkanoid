@@ -35,14 +35,6 @@
   #overlay {
     background: radial-gradient(ellipse at 70% 20%, #193344, #091522 60%, #060e18);
   }
-  #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
-    background-image: url("data:image/svg+xml,__ORBITAL_ART__"),
-      linear-gradient(90deg, #091522 0%, #091522dd 35%, transparent 68%),
-      radial-gradient(ellipse at 75% 30%, #1a3645, #091522 65%, #060e18);
-    background-repeat: no-repeat;
-    background-position: right 3vw center, center, center;
-    background-size: min(60vw, 88vh), cover, cover;
-  }
   #menuHero {
     background: none;
     border: 0;
@@ -98,34 +90,7 @@
     border-radius: 6px; padding: 8px 12px; font: inherit;
   }
   #soundtrackSelect:focus-visible { outline: 2px solid var(--warm); outline-offset: 3px; }
-  @media (min-width: 1050px) and (min-height: 600px) {
-    #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
-      align-items: flex-start;
-      text-align: left;
-      padding-left: max(6vw, calc((100vw - 1380px) / 2));
-      padding-right: 58vw;
-      gap: 22px;
-    }
-    #overlay:has(#menuConfigPanel:not(.hidden)) #menuHero,
-    #overlay:has(#menuConfigPanel:not(.hidden)) #introBlock { align-items: flex-start; }
-    #overlay:has(#menuConfigPanel:not(.hidden)) #menuButtons { margin: 0; }
-    #overlay:has(#menuConfigPanel:not(.hidden)) #menuConfigPanel { margin: 0; }
-  }
-  @media (max-width: 1049px), (max-height: 599px) {
-    #overlay:has(#menuConfigPanel:not(.hidden)):has(#menuHero:not(.hidden)) {
-      background-image: radial-gradient(ellipse at 50% 0%, #214555, #091522 65%, #060e18);
-      background-size: cover;
-    }
-    #overlay:has(#menuConfigPanel:not(.hidden)) #menuHero::after {
-      content: '';
-      display: block;
-      width: min(280px, 70vw);
-      height: 110px;
-      background: url("data:image/svg+xml,__ORBITAL_ART__") center / contain no-repeat;
-    }
-  }
   @media (max-height: 599px) {
     #overlay { gap: 10px; }
-    #overlay:has(#menuConfigPanel:not(.hidden)) #menuHero::after { display: none; }
     #menuHero h1 { font-size: 30px; }
   }
